@@ -32,8 +32,14 @@
 [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/gbln-org/gbln-perl)
 [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/gbln-org/gbln-tcl)
 
+**Unix (Linux, macOS, FreeBSD):**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gbln-org/start/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/gbln-org/start/main/install.ps1 | iex
 ```
 
 </div>
@@ -304,7 +310,7 @@ curl -fsSL https://raw.githubusercontent.com/gbln-org/start/main/install.sh | ba
 
 **Windows (PowerShell):**
 ```powershell
-irm https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/gbln-org/start/main/install.ps1 | iex
 ```
 
 **What it does:**
