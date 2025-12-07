@@ -10,6 +10,10 @@
 [![Ecosystem](https://img.shields.io/badge/ecosystem-active%20development-blue)](docs/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
+```bash
+curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
+```
+
 </div>
 
 ---
