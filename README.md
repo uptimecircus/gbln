@@ -12,9 +12,9 @@
 
 [![FreeBSD x64](https://img.shields.io/badge/FreeBSD-x64-red?logo=freebsd&logoColor=white)](#)
 [![FreeBSD ARM64](https://img.shields.io/badge/FreeBSD-ARM64-red?logo=freebsd&logoColor=white)](#)
-[![Linux x64](https://img.shields.io/badge/Linux-x64-orange?logo=linux&logoColor=white)](#)
-[![Linux ARM64](https://img.shields.io/badge/Linux-ARM64-orange?logo=linux&logoColor=white)](#)
-[![macOS ARM64](https://img.shields.io/badge/macOS-ARM64-lightgrey?logo=apple&logoColor=white)](#)
+[![Linux x64](https://img.shields.io/badge/Linux-x64-yellow?logo=linux&logoColor=black)](#)
+[![Linux ARM64](https://img.shields.io/badge/Linux-ARM64-yellow?logo=linux&logoColor=black)](#)
+[![macOS ARM64](https://img.shields.io/badge/macOS-ARM64-lightgrey?logo=apple&logoColor=black)](#)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-blue?logo=windows&logoColor=white)](#)
 
 [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/gbln-org/gbln-rust)
