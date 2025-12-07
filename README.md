@@ -350,27 +350,6 @@ sensor{device_id<s16>(SENS-001)temperature<f32>(22.5)humidity<u8>(65)battery<u8>
 
 ## 🚀 Getting Started
 
-### Read the Specification
-```bash
-# Start with the introduction
-cat docs/00-introduction.md
-
-# Complete specification
-cat docs/01-specification.md
-```
-
-### Try Examples
-```bash
-# See comprehensive examples
-cat docs/02-examples.md
-```
-
-### Understand LLM Benefits
-```bash
-# Token efficiency analysis
-cat docs/04-llm-optimisation.md
-```
-
 ### Install CLI Tools (v0.9.0)
 
 **Quick Install - One-liner for all platforms:**
@@ -430,6 +409,45 @@ git clone https://github.com/gbln-org/gbln-kotlin.git
 
 # C# (.NET)
 dotnet add package GBLN --version 0.9.0
+```
+
+### Next Steps
+
+**Read the Specification:**
+```bash
+# Start with the introduction
+cat docs/00-introduction.md
+
+# Complete specification
+cat docs/01-specification.md
+```
+
+**Try Examples:**
+```bash
+# See comprehensive examples
+cat docs/02-examples.md
+```
+
+**Understand LLM Benefits:**
+```bash
+# Token efficiency analysis
+cat docs/04-llm-optimisation.md
+```
+
+**Use the CLI:**
+```bash
+# Validate a GBLN file
+gbln parse config.gbln
+
+# Format for readability
+gbln format config.gbln
+
+# Generate optimized I/O format
+gbln write config.gbln
+
+# Convert to/from JSON
+gbln convert config.gbln -o config.json
+gbln convert data.json -o data.gbln --infer-types
 ```
 
 ---
