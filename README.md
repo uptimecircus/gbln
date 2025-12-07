@@ -66,7 +66,7 @@ server{
 }
 ```
 
-**I/O Format (`.io.gbln.xz`)** - Optimised:
+**I/O Data Exchange Format (`.io.gbln.xz`)** - XZ Optimised:
 ```gbln
 server{host<s64>(api.example.com)port<u16>(8080)workers<u8>(4)}
 ```
