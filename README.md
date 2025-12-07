@@ -352,7 +352,7 @@ sensor{device_id<s16>(SENS-001)temperature<f32>(22.5)humidity<u8>(65)battery<u8>
 
 ### Install CLI Tools (v0.9.0)
 
-**Quick Install - One-liner for all platforms:**
+**Recommended: One-liner install**
 
 ```bash
 # Linux, FreeBSD, macOS
@@ -365,6 +365,15 @@ irm https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1
 ```
 
 The installer automatically detects your platform and installs the latest binary.
+
+**Alternative: Build from source**
+
+```bash
+git clone https://github.com/gbln-org/gbln-cli.git
+cd gbln-cli
+cargo build --release
+cargo install --path .
+```
 
 **Verify installation:**
 ```bash
