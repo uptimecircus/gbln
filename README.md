@@ -41,8 +41,8 @@ This repository serves as the central hub for the GBLN ecosystem. All implementa
 | [![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/gbln-org/gbln-cpp) | **[C++](https://github.com/gbln-org/gbln-cpp)** - C++17/20 bindings (FS-enabled, XZ, RAII, std::variant, 8 platforms) | ✅ v0.9.0 |
 | [![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/gbln-org/gbln-ruby) | **[Ruby](https://github.com/gbln-org/gbln-ruby)** - Ruby bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
 | [![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/gbln-org/gbln-php) | **[PHP](https://github.com/gbln-org/gbln-php)** - PHP bindings (FS-enabled, XZ, FFI, 8 platforms) | ✅ v0.9.0 |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![Perl](https://img.shields.io/badge/Perl-planned-blue?logo=perl&logoColor=white)](https://github.com/gbln-org/gbln-perl)</span> | **[Perl](https://github.com/gbln-org/gbln-perl)** - Perl bindings | 📋 Planned |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![Tcl](https://img.shields.io/badge/Tcl-planned-blue?logo=tcl&logoColor=white)](https://github.com/gbln-org/gbln-tcl)</span> | **[Tcl](https://github.com/gbln-org/gbln-tcl)** - Tcl bindings | 📋 Planned |
+| [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/gbln-org/gbln-perl) | **[Perl](https://github.com/gbln-org/gbln-perl)** - Perl bindings (FS-enabled, XZ, FFI::Platypus, 8 platforms) | ✅ v0.9.0 |
+| [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/gbln-org/gbln-tcl) | **[Tcl](https://github.com/gbln-org/gbln-tcl)** - Tcl bindings (FS-enabled, XZ, TEA-compliant, 8 platforms) | ✅ v0.9.0 |
 
 ### Editor Support
 
