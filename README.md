@@ -62,6 +62,26 @@ This repository serves as the central hub for the GBLN ecosystem. All implementa
 
 ### Getting Started
 
+**🎯 Recommended: One-Line Installation**
+
+**Linux / macOS / FreeBSD:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1 | iex
+```
+
+**What it does:**
+- ✅ Downloads pre-built binary for your platform
+- ✅ Installs to `~/.local/bin` (Unix) or `%USERPROFILE%\.gbln\bin` (Windows)
+- ✅ Automatically configures your PATH
+- ✅ Ready to use immediately
+
+**Alternative: From Source**
+
 ```bash
 # Clone only the specification
 git clone https://github.com/gbln-org/gbln.git
@@ -69,8 +89,10 @@ git clone https://github.com/gbln-org/gbln.git
 # Clone with all implementation repositories
 git clone --recursive https://github.com/gbln-org/gbln.git
 
-# Clone a specific implementation
-git clone https://github.com/gbln-org/gbln-rust.git
+# Clone and build CLI from source
+git clone https://github.com/gbln-org/gbln-cli.git
+cd gbln-cli
+cargo install --path .
 ```
 
 ---
