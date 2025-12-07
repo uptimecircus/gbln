@@ -33,7 +33,7 @@
 [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/gbln-org/gbln-tcl)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gbln-org/start/main/install.sh | bash
 ```
 
 </div>
@@ -284,7 +284,7 @@ sensor{device_id<s16>(SENS-001)temperature<f32>(22.5)humidity<u8>(65)battery<u8>
 
 **Linux / macOS / FreeBSD:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/gbln-org/start/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
