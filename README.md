@@ -364,7 +364,13 @@ curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/inst
 irm https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1 | iex
 ```
 
-The installer automatically detects your platform and installs the latest binary.
+**What it does:**
+- ✅ Auto-detects your platform (Linux/FreeBSD/macOS x64/ARM64, Windows x64)
+- ✅ Downloads latest pre-built binary from GitHub
+- ✅ Installs to `~/.local/bin` (Unix) or `%USERPROFILE%\.gbln\bin` (Windows)
+- ✅ Configures PATH automatically (Windows) or shows instructions (Unix)
+- ✅ Verifies installation
+- ✅ Ready to use immediately - just run `gbln`!
 
 **Alternative: Build from source**
 
