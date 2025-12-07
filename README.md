@@ -7,8 +7,21 @@
 **The first type-safe LLM-native data format: Deterministic, Token-Efficient, Memory-Bounded**
 
 [![Specification](https://img.shields.io/badge/specification-v1.0-green)](docs/01-specification.md)
-[![Ecosystem](https://img.shields.io/badge/ecosystem-active%20development-blue)](docs/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+
+[![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/gbln-org/gbln-rust)
+[![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/gbln-org/gbln-python)
+[![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/gbln-org/gbln-javascript)
+[![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/gbln-org/gbln-go)
+[![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/gbln-org/gbln-swift)
+[![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/gbln-org/gbln-kotlin)
+[![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/gbln-org/gbln-java)
+[![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/gbln-org/gbln-csharp)
+[![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/gbln-org/gbln-cpp)
+[![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/gbln-org/gbln-ruby)
+[![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/gbln-org/gbln-php)
+[![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/gbln-org/gbln-perl)
+[![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/gbln-org/gbln-tcl)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
