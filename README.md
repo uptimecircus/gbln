@@ -14,89 +14,6 @@
 
 ---
 
-## 🗂️ Project Components
-
-This repository serves as the central hub for the GBLN ecosystem. All implementation repositories are included as Git submodules.
-
-### Core Implementation
-
-| Badge | Component | Status |
-|-------|-----------|--------|
-| | **[📋 Specification](docs/)** - The GBLN format specification (this repo) | ✅ v1.0 |
-| [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/gbln-org/gbln-rust) | **[Rust Core](https://github.com/gbln-org/gbln-rust)** - Reference implementation and parser library | ✅ v0.9.0 |
-| [![C FFI](https://img.shields.io/badge/C%20FFI-v0.9.0-green?logo=c&logoColor=white)](https://github.com/gbln-org/gbln-ffi) | **[C FFI](https://github.com/gbln-org/gbln-ffi)** - C interface layer for language bindings (8 platforms) | ✅ v0.9.0 |
-| [![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/gbln-org/gbln-cli) | **[CLI Tools](https://github.com/gbln-org/gbln-cli)** - Command-line tools (parse, write, read, format, convert, watch, info, batch, init, completions) | ✅ v0.9.0 |
-
-### Language Bindings
-
-| Badge | Component | Status |
-|-------|-----------|--------|
-| [![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/gbln-org/gbln-python) | **[Python](https://github.com/gbln-org/gbln-python)** - Python bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/gbln-org/gbln-javascript) | **[JavaScript/TS](https://github.com/gbln-org/gbln-javascript)** - WASM bindings (FS-disabled) | ✅ v0.9.0 |
-| [![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/gbln-org/gbln-kotlin) | **[Kotlin](https://github.com/gbln-org/gbln-kotlin)** - Android/JVM bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/gbln-org/gbln-go) | **[Go](https://github.com/gbln-org/gbln-go)** - Go bindings (FS-enabled, XZ, bidirectional, 8 platforms) | ✅ v0.9.0 |
-| [![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/gbln-org/gbln-swift) | **[Swift](https://github.com/gbln-org/gbln-swift)** - iOS/macOS/watchOS/tvOS bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/gbln-org/gbln-java) | **[Java](https://github.com/gbln-org/gbln-java)** - Java bindings (FS-enabled, XZ, JNA-based, 8 platforms) | ✅ v0.9.0 |
-| [![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/gbln-org/gbln-csharp) | **[C#](https://github.com/gbln-org/gbln-csharp)** - .NET 6/7/8 bindings (FS-enabled, XZ, P/Invoke, 8 platforms) | ✅ v0.9.0 |
-| [![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/gbln-org/gbln-cpp) | **[C++](https://github.com/gbln-org/gbln-cpp)** - C++17/20 bindings (FS-enabled, XZ, RAII, std::variant, 8 platforms) | ✅ v0.9.0 |
-| [![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/gbln-org/gbln-ruby) | **[Ruby](https://github.com/gbln-org/gbln-ruby)** - Ruby bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/gbln-org/gbln-php) | **[PHP](https://github.com/gbln-org/gbln-php)** - PHP bindings (FS-enabled, XZ, FFI, 8 platforms) | ✅ v0.9.0 |
-| [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/gbln-org/gbln-perl) | **[Perl](https://github.com/gbln-org/gbln-perl)** - Perl bindings (FS-enabled, XZ, FFI::Platypus, 8 platforms) | ✅ v0.9.0 |
-| [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/gbln-org/gbln-tcl) | **[Tcl](https://github.com/gbln-org/gbln-tcl)** - Tcl bindings (FS-enabled, XZ, TEA-compliant, 8 platforms) | ✅ v0.9.0 |
-
-### Editor Support
-
-| Badge | Component | Status |
-|-------|-----------|--------|
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![VSCode](https://img.shields.io/badge/VSCode-planned-blue?logo=visualstudiocode&logoColor=white)](https://github.com/gbln-org/gbln-vscode)</span> | **[VSCode](https://github.com/gbln-org/gbln-vscode)** - VS Code extension | 📋 Planned |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![Vim](https://img.shields.io/badge/Vim-planned-blue?logo=vim&logoColor=white)](https://github.com/gbln-org/gbln-vim)</span> | **[Vim](https://github.com/gbln-org/gbln-vim)** - Vim/Neovim plugin | 📋 Planned |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![JetBrains](https://img.shields.io/badge/JetBrains-planned-blue?logo=jetbrains&logoColor=white)](https://github.com/gbln-org/gbln-jetbrains)</span> | **[JetBrains](https://github.com/gbln-org/gbln-jetbrains)** - IntelliJ, PyCharm, etc. | 📋 Planned |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![Sublime](https://img.shields.io/badge/Sublime-planned-blue?logo=sublimetext&logoColor=white)](https://github.com/gbln-org/gbln-sublime)</span> | **[Sublime](https://github.com/gbln-org/gbln-sublime)** - Sublime Text plugin | 📋 Planned |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![Zed](https://img.shields.io/badge/Zed-planned-blue?logo=zedindustries&logoColor=white)](https://github.com/gbln-org/gbln-zed)</span> | **[Zed](https://github.com/gbln-org/gbln-zed)** - Zed editor extension | 📋 Planned |
-
-### Website
-
-| Badge | Component | Status |
-|-------|-----------|--------|
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![Website](https://img.shields.io/badge/gbln.dev-planned-blue?logo=html5&logoColor=white)](https://github.com/gbln-org/gbln-website)</span> | **[gbln.dev](https://github.com/gbln-org/gbln-website)** - Official website & playground | 📋 Planned |
-
-### Getting Started
-
-**🎯 Recommended: One-Line Installation**
-
-**Linux / macOS / FreeBSD:**
-```bash
-curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
-```
-
-**Windows (PowerShell):**
-```powershell
-irm https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1 | iex
-```
-
-**What it does:**
-- ✅ Downloads pre-built binary for your platform
-- ✅ Installs to `~/.local/bin` (Unix) or `%USERPROFILE%\.gbln\bin` (Windows)
-- ✅ Automatically configures your PATH
-- ✅ Ready to use immediately
-
-**Alternative: From Source**
-
-```bash
-# Clone only the specification
-git clone https://github.com/gbln-org/gbln.git
-
-# Clone with all implementation repositories
-git clone --recursive https://github.com/gbln-org/gbln.git
-
-# Clone and build CLI from source
-git clone https://github.com/gbln-org/gbln-cli.git
-cd gbln-cli
-cargo install --path .
-```
-
----
-
 ## 🎯 The Problem
 
 Text-based data formats weren't designed for the AI era:
@@ -329,44 +246,7 @@ sensor{device_id<s16>(SENS-001)temperature<f32>(22.5)humidity<u8>(65)battery<u8>
 
 ---
 
-**Key Takeaway**: GBLN is always compact. Formatting with indentation is optional and only for developers editing files. The `gbln write` tool generates optimized I/O files, while `gbln read` uses smart lookup to find the best available format.
-
----
-
-## 📚 Documentation
-
-### Core Documents
-- **[00-introduction.md](docs/00-introduction.md)** - Overview and motivation
-- **[01-specification.md](docs/01-specification.md)** - Complete formal specification
-- **[02-examples.md](docs/02-examples.md)** - Comprehensive examples
-- **[03-comparison.md](docs/03-comparison.md)** - vs JSON, YAML, TOML
-- **[04-llm-optimisation.md](docs/04-llm-optimisation.md)** - LLM token efficiency guide
-
-### Quick Links
-- [Type System Reference](docs/01-specification.md#type-system)
-- [Grammar (EBNF)](docs/01-specification.md#grammar-ebnf)
-- [Validation Rules](docs/01-specification.md#validation-rules)
-- [Best Practises](docs/02-examples.md#best-practises)
-- [Migration Guides](docs/03-comparison.md#migration-guides)
-
----
-
-## 🎯 Use Cases
-
-### ✅ Perfect For
-
-- **LLM Contexts** - RAG systems, prompts, fine-tuning
-- **Configuration Files** - Type-safe, validated configs
-- **API Responses** - Compact, type-safe data exchange
-- **IoT Communication** - Memory-efficient, bounded types
-- **Mobile Apps** - Low bandwidth, type validation
-- **Database Exports** - Type-preserved, human-readable
-
-### ⚠️ Consider Carefully
-
-- **Ultra-high-throughput** (>1M ops/sec) - Protocol Buffers may be faster
-- **Very large files** (>100MB) - Streaming parsers needed
-- **Legacy systems** - If they only speak JSON/XML
+**Key Takeaway**: GBLN is always compact. Formatting with indentation is optional and only for developers editing files. The `gbln write` tool generates optimised I/O files, whilst `gbln read` uses smart lookup to find the best available format.
 
 ---
 
@@ -374,15 +254,15 @@ sensor{device_id<s16>(SENS-001)temperature<f32>(22.5)humidity<u8>(65)battery<u8>
 
 ### Install CLI Tools (v0.9.0)
 
-**Recommended: One-liner install**
+**🎯 Recommended: One-liner installation**
 
+**Linux / macOS / FreeBSD:**
 ```bash
-# Linux, FreeBSD, macOS
 curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
 ```
 
+**Windows (PowerShell):**
 ```powershell
-# Windows (PowerShell)
 irm https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1 | iex
 ```
 
@@ -409,83 +289,231 @@ gbln --version
 gbln --help
 ```
 
-See [gbln-cli](https://github.com/gbln-org/gbln-cli) for all 8 commands: parse, write, read, format, convert, watch, info, batch.
+### CLI Commands (10 Available)
 
-### Install Parser Libraries (v0.9.0 Beta)
+The GBLN CLI provides comprehensive tools for working with GBLN files:
+
+1. **`gbln parse`** - Validate GBLN syntax and types
+2. **`gbln write`** - Generate optimised I/O format (`.io.gbln.xz`)
+3. **`gbln read`** - Display human-readable format with smart lookup
+4. **`gbln format`** - Format files with consistent style
+5. **`gbln convert`** - Convert between GBLN, JSON, YAML, TOML
+6. **`gbln watch`** - Auto-format/validate on file changes
+7. **`gbln info`** - Show file statistics and token counts
+8. **`gbln batch`** - Process multiple files in parallel
+9. **`gbln init`** - Initialise GBLN in your project (14 languages supported)
+10. **`gbln completions`** - Generate shell auto-completion scripts (bash, zsh, fish, powershell, elvish)
+
+See [gbln-cli](https://github.com/gbln-org/gbln-cli) for complete documentation.
+
+### Install Parser Libraries (v0.9.0)
 
 ```bash
 # Rust
 cargo add gbln
 
-# Python (coming soon to PyPI)
-# Currently: clone and build from source
-git clone https://github.com/gbln-org/gbln-python.git
+# Python
+pip install gbln  # Coming soon to PyPI
 
-# JavaScript (coming soon to npm)
-# Currently: clone and build from source
-git clone https://github.com/gbln-org/gbln-javascript.git
+# JavaScript/TypeScript
+npm install gbln  # Coming soon to npm
 
 # Go
 go get github.com/gbln-org/gbln-go@v0.9.0
 
-# Kotlin (coming soon to Maven Central)
-# Currently: clone and build from source
-git clone https://github.com/gbln-org/gbln-kotlin.git
-
-# Swift (Swift Package Manager)
-# Add to Package.swift dependencies:
+# Swift (Package.swift)
 .package(url: "https://github.com/gbln-org/gbln-swift.git", from: "0.9.0")
 
-# Java (Maven)
-# Add to pom.xml:
+# Kotlin/Java (Maven)
 <dependency>
     <groupId>dev.gbln</groupId>
-    <artifactId>gbln-java</artifactId>
+    <artifactId>gbln-kotlin</artifactId>
     <version>0.9.0</version>
 </dependency>
 
 # C# (.NET)
 dotnet add package GBLN --version 0.9.0
+
+# C++
+git clone https://github.com/gbln-org/gbln-cpp.git
+
+# Ruby
+gem install gbln  # Coming soon to RubyGems
+
+# PHP
+composer require gbln/gbln  # Coming soon to Packagist
+```
+
+All bindings support:
+- ✅ Full type system (i8-i64, u8-u64, f32/f64, s2-s1024, bool, null)
+- ✅ Parse-time validation
+- ✅ Cross-platform (8 platforms: Linux/FreeBSD/macOS x64/ARM64, Windows x64)
+- ✅ File I/O with XZ compression (except WASM builds)
+
+### Quick Start Example
+
+```bash
+# 1. Initialise GBLN in your project
+gbln init python  # Creates config.gbln and example.py
+
+# 2. Edit the config file
+vim config.gbln
+
+# 3. Validate it
+gbln parse config.gbln
+
+# 4. Generate optimised I/O format
+gbln write config.gbln
+
+# 5. Use in your application
+python example.py
 ```
 
 ### Next Steps
 
-**Read the Specification:**
-```bash
-# Start with the introduction
-cat docs/00-introduction.md
+**Read the Documentation:**
+- [Introduction](docs/00-introduction.md) - Overview and motivation
+- [Specification](docs/01-specification.md) - Complete formal specification
+- [Examples](docs/02-examples.md) - Comprehensive examples
+- [Comparison](docs/03-comparison.md) - vs JSON, YAML, TOML
+- [LLM Optimisation](docs/04-llm-optimisation.md) - Token efficiency guide
 
-# Complete specification
-cat docs/01-specification.md
-```
-
-**Try Examples:**
+**Try the Examples:**
 ```bash
-# See comprehensive examples
-cat docs/02-examples.md
-```
+# Clone with examples
+git clone https://github.com/gbln-org/gbln.git
+cd gbln/benchmarks
 
-**Understand LLM Benefits:**
-```bash
-# Token efficiency analysis
-cat docs/04-llm-optimisation.md
+# Examine real-world data
+cat employees-100.gbln
+cat employees-100.pretty.gbln
+
+# See size comparisons
+ls -lh employees-100.*
 ```
 
 **Use the CLI:**
 ```bash
-# Validate a GBLN file
-gbln parse config.gbln
-
 # Format for readability
-gbln format config.gbln
-
-# Generate optimized I/O format
-gbln write config.gbln
+gbln format config.gbln --sort-keys --align-types
 
 # Convert to/from JSON
 gbln convert config.gbln -o config.json
 gbln convert data.json -o data.gbln --infer-types
+
+# Generate shell completions
+gbln completions zsh > ~/.zsh/completions/_gbln
 ```
+
+---
+
+## 🎯 Use Cases
+
+### ✅ Perfect For
+
+- **LLM Contexts** - RAG systems, prompts, fine-tuning
+- **Configuration Files** - Type-safe, validated configs
+- **API Responses** - Compact, type-safe data exchange
+- **IoT Communication** - Memory-efficient, bounded types
+- **Mobile Apps** - Low bandwidth, type validation
+- **Database Exports** - Type-preserved, human-readable
+
+### ⚠️ Consider Alternatives
+
+- **Ultra-high-throughput** (>1M ops/sec) - Protocol Buffers may be faster
+- **Very large files** (>100MB) - Streaming parsers needed
+- **Legacy systems** - If they only speak JSON/XML
+
+---
+
+## 📚 Documentation
+
+### Core Documents
+- **[00-introduction.md](docs/00-introduction.md)** - Overview and motivation
+- **[01-specification.md](docs/01-specification.md)** - Complete formal specification
+- **[02-examples.md](docs/02-examples.md)** - Comprehensive examples
+- **[03-comparison.md](docs/03-comparison.md)** - vs JSON, YAML, TOML
+- **[04-llm-optimisation.md](docs/04-llm-optimisation.md)** - LLM token efficiency guide
+
+### Quick Links
+- [Type System Reference](docs/01-specification.md#type-system)
+- [Grammar (EBNF)](docs/01-specification.md#grammar-ebnf)
+- [Validation Rules](docs/01-specification.md#validation-rules)
+- [Best Practises](docs/02-examples.md#best-practises)
+- [Migration Guides](docs/03-comparison.md#migration-guides)
+
+---
+
+## 🗂️ Project Components
+
+This repository serves as the central hub for the GBLN ecosystem. All implementation repositories are included as Git submodules.
+
+### Core Implementation
+
+| Badge | Component | Status |
+|-------|-----------|--------|
+| | **[📋 Specification](docs/)** - The GBLN format specification (this repo) | ✅ v1.0 |
+| [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/gbln-org/gbln-rust) | **[Rust Core](https://github.com/gbln-org/gbln-rust)** - Reference implementation and parser library | ✅ v0.9.0 |
+| [![C FFI](https://img.shields.io/badge/C%20FFI-v0.9.0-green?logo=c&logoColor=white)](https://github.com/gbln-org/gbln-ffi) | **[C FFI](https://github.com/gbln-org/gbln-ffi)** - C interface layer for language bindings (8 platforms) | ✅ v0.9.0 |
+| [![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/gbln-org/gbln-cli) | **[CLI Tools](https://github.com/gbln-org/gbln-cli)** - Command-line tools (parse, write, read, format, convert, watch, info, batch, init, completions) | ✅ v0.9.0 |
+
+### Language Bindings
+
+| Badge | Component | Status |
+|-------|-----------|--------|
+| [![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/gbln-org/gbln-python) | **[Python](https://github.com/gbln-org/gbln-python)** - Python bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/gbln-org/gbln-javascript) | **[JavaScript/TS](https://github.com/gbln-org/gbln-javascript)** - WASM bindings (FS-disabled) | ✅ v0.9.0 |
+| [![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/gbln-org/gbln-kotlin) | **[Kotlin](https://github.com/gbln-org/gbln-kotlin)** - Android/JVM bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/gbln-org/gbln-go) | **[Go](https://github.com/gbln-org/gbln-go)** - Go bindings (FS-enabled, XZ, bidirectional, 8 platforms) | ✅ v0.9.0 |
+| [![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/gbln-org/gbln-swift) | **[Swift](https://github.com/gbln-org/gbln-swift)** - iOS/macOS/watchOS/tvOS bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/gbln-org/gbln-java) | **[Java](https://github.com/gbln-org/gbln-java)** - Java bindings (FS-enabled, XZ, JNA-based, 8 platforms) | ✅ v0.9.0 |
+| [![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/gbln-org/gbln-csharp) | **[C#](https://github.com/gbln-org/gbln-csharp)** - .NET 6/7/8 bindings (FS-enabled, XZ, P/Invoke, 8 platforms) | ✅ v0.9.0 |
+| [![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/gbln-org/gbln-cpp) | **[C++](https://github.com/gbln-org/gbln-cpp)** - C++17/20 bindings (FS-enabled, XZ, RAII, std::variant, 8 platforms) | ✅ v0.9.0 |
+| [![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/gbln-org/gbln-ruby) | **[Ruby](https://github.com/gbln-org/gbln-ruby)** - Ruby bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/gbln-org/gbln-php) | **[PHP](https://github.com/gbln-org/gbln-php)** - PHP bindings (FS-enabled, XZ, FFI, 8 platforms) | ✅ v0.9.0 |
+| [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/gbln-org/gbln-perl) | **[Perl](https://github.com/gbln-org/gbln-perl)** - Perl bindings (FS-enabled, XZ, FFI::Platypus, 8 platforms) | ✅ v0.9.0 |
+| [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/gbln-org/gbln-tcl) | **[Tcl](https://github.com/gbln-org/gbln-tcl)** - Tcl bindings (FS-enabled, XZ, TEA-compliant, 8 platforms) | ✅ v0.9.0 |
+
+### Editor Support
+
+| Badge | Component | Status |
+|-------|-----------|--------|
+| <span style="filter: grayscale(100%); opacity: 0.6;">[![VSCode](https://img.shields.io/badge/VSCode-planned-blue?logo=visualstudiocode&logoColor=white)](https://github.com/gbln-org/gbln-vscode)</span> | **[VSCode](https://github.com/gbln-org/gbln-vscode)** - VS Code extension | 📋 Planned |
+| <span style="filter: grayscale(100%); opacity: 0.6;">[![Vim](https://img.shields.io/badge/Vim-planned-blue?logo=vim&logoColor=white)](https://github.com/gbln-org/gbln-vim)</span> | **[Vim](https://github.com/gbln-org/gbln-vim)** - Vim/Neovim plugin | 📋 Planned |
+| <span style="filter: grayscale(100%); opacity: 0.6;">[![JetBrains](https://img.shields.io/badge/JetBrains-planned-blue?logo=jetbrains&logoColor=white)](https://github.com/gbln-org/gbln-jetbrains)</span> | **[JetBrains](https://github.com/gbln-org/gbln-jetbrains)** - IntelliJ, PyCharm, etc. | 📋 Planned |
+| <span style="filter: grayscale(100%); opacity: 0.6;">[![Sublime](https://img.shields.io/badge/Sublime-planned-blue?logo=sublimetext&logoColor=white)](https://github.com/gbln-org/gbln-sublime)</span> | **[Sublime](https://github.com/gbln-org/gbln-sublime)** - Sublime Text plugin | 📋 Planned |
+| <span style="filter: grayscale(100%); opacity: 0.6;">[![Zed](https://img.shields.io/badge/Zed-planned-blue?logo=zedindustries&logoColor=white)](https://github.com/gbln-org/gbln-zed)</span> | **[Zed](https://github.com/gbln-org/gbln-zed)** - Zed editor extension | 📋 Planned |
+
+### Website
+
+| Badge | Component | Status |
+|-------|-----------|--------|
+| <span style="filter: grayscale(100%); opacity: 0.6;">[![Website](https://img.shields.io/badge/gbln.dev-planned-blue?logo=html5&logoColor=white)](https://github.com/gbln-org/gbln-website)</span> | **[gbln.dev](https://github.com/gbln-org/gbln-website)** - Official website & playground | 📋 Planned |
+
+### Working with the Repository
+
+```bash
+# Clone only the specification
+git clone https://github.com/gbln-org/gbln.git
+
+# Clone with all implementation repositories
+git clone --recursive https://github.com/gbln-org/gbln.git
+
+# Clone a specific implementation
+git clone https://github.com/gbln-org/gbln-rust.git
+
+# Initialise submodules after regular clone
+git submodule update --init --recursive
+
+# Update all submodules to latest
+git submodule update --remote
+```
+
+**Important Notes:**
+- Each submodule is a fully independent repository
+- Each has its own issues, releases, and contributors
+- Submodules allow independent release cycles per language
+- Central hub (this repo) contains spec, docs, and benchmarks
 
 ---
 
