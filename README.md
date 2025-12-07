@@ -7,6 +7,7 @@
 **The first type-safe LLM-native data format: Deterministic, Token-Efficient, Memory-Bounded**
 
 [![Specification](https://img.shields.io/badge/specification-v1.0-green)](docs/01-specification.md)
+[![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/gbln-org/gbln-cli)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/gbln-org/gbln-rust)
