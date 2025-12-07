@@ -72,7 +72,8 @@ server{host<s64>(api.example.com)port<u16>(8080)workers<u8>(4)}
 ```
 *(Then XZ compressed to binary)*
 
-**The trick:** Chain everything without whitespace - zero information loss. Can't get more compact than that!
+**The trick:** Chain everything without whitespace - zero information loss. Can't get more compact than that!  
+*Note: Automatically used by all language bindings except JavaScript (filesystem disabled in WASM).*
 
 **Workflow:**
 ```bash
