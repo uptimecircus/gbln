@@ -25,7 +25,7 @@ This repository serves as the central hub for the GBLN ecosystem. All implementa
 | | **[📋 Specification](docs/)** - The GBLN format specification (this repo) | ✅ v1.0 |
 | [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/gbln-org/gbln-rust) | **[Rust Core](https://github.com/gbln-org/gbln-rust)** - Reference implementation and parser library | ✅ v0.9.0 |
 | [![C FFI](https://img.shields.io/badge/C%20FFI-v0.9.0-green?logo=c&logoColor=white)](https://github.com/gbln-org/gbln-ffi) | **[C FFI](https://github.com/gbln-org/gbln-ffi)** - C interface layer for language bindings (8 platforms) | ✅ v0.9.0 |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![CLI](https://img.shields.io/badge/CLI-planned-blue?logo=gnubash&logoColor=white)](https://github.com/gbln-org/gbln-tools)</span> | **[CLI Tools](https://github.com/gbln-org/gbln-tools)** - Command-line tools (fmt, validate, convert) | 📋 Planned |
+| [![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/gbln-org/gbln-cli) | **[CLI Tools](https://github.com/gbln-org/gbln-cli)** - Command-line tools (parse, write, read, format, convert, watch, info, batch) | ✅ v0.9.0 |
 
 ### Language Bindings
 
