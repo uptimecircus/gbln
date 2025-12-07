@@ -371,7 +371,32 @@ cat docs/02-examples.md
 cat docs/04-llm-optimisation.md
 ```
 
-### Install Parser (v0.9.0 Beta)
+### Install CLI Tools (v0.9.0)
+
+**Quick Install - One-liner for all platforms:**
+
+```bash
+# Linux, FreeBSD, macOS
+curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1 | iex
+```
+
+The installer automatically detects your platform and installs the latest binary.
+
+**Verify installation:**
+```bash
+gbln --version
+gbln --help
+```
+
+See [gbln-cli](https://github.com/gbln-org/gbln-cli) for all 8 commands: parse, write, read, format, convert, watch, info, batch.
+
+### Install Parser Libraries (v0.9.0 Beta)
+
 ```bash
 # Rust
 cargo add gbln
