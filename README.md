@@ -120,6 +120,19 @@ myapp --config config.gbln
 - Mix typed and untyped in same file
 - **Unique**: JSON has no types, Protobuf/TOON force types everywhere
 
+### 6. Universal Language & Platform Support
+- **13 languages**: Rust, C, C++, Python, JavaScript, Go, Swift, Kotlin, Java, C#, Ruby, PHP, Perl, Tcl
+- **6 platforms**: FreeBSD, Linux, macOS, Windows (x64 & ARM64)
+- **Single C FFI layer** - consistent behaviour across all bindings
+- **Production-ready** v0.9.0 across the entire ecosystem
+
+### 7. Embedded Systems Ready
+- **Alongside Protobuf** - text-based alternative with type safety
+- **Minimal dependencies** - no regex, no complex parsers
+- **Bounded memory** - known allocation at parse-time
+- **Small footprint** - lightweight runtime
+- Perfect for **IoT, microcontrollers, resource-constrained devices**
+
 ---
 
 ## 📊 Comparison - Real Benchmarks
