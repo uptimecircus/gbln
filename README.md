@@ -80,12 +80,11 @@ server{host<s64>(api.example.com)port<u16>(8080)workers<u8>(4)}
 # 1. Edit human-readable
 vim config.gbln
 
-# 2. Generate I/O format
-gbln write config.gbln  # → config.io.gbln.xz (73% smaller)
-
-# 3. App uses I/O format
-myapp --config config.io.gbln.xz
+# 2. Use in your app (library handles optimization automatically)
+myapp --config config.gbln
 ```
+
+*The library automatically uses `.io.gbln.xz` if available, or creates it on-the-fly for optimal performance.*
 
 ---
 
