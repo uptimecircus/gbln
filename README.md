@@ -1,14 +1,7 @@
 <div align="center">
 
-<svg width="120" height="120" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="4" y="4" width="56" height="56" rx="8" ry="8"
-        fill="#2d5016" stroke="#4a7c2c" stroke-width="2"/>
-  <circle cx="22" cy="28" r="2.5" fill="#a8d88f"/>
-  <circle cx="22" cy="40" r="2.5" fill="#a8d88f"/>
-  <rect x="30" y="24" width="4" height="20" fill="#a8d88f"/>
-</svg>
-
 # GBLN - Goblin Bounded Lean Notation
+**🦇 Goblin Bounded Lean Notation**
 
 **The first type-safe LLM-native data format: Deterministic, Token-Efficient, Memory-Bounded**
 
