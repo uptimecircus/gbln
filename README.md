@@ -605,7 +605,7 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 
 <div align="center">
 
-<img src="logo.svg" alt="GBLN" width="80" height="80">
+<img src="https://i.imgur.com/0l5alUS.png" alt="GBLN" width="80" height="80">
 
 *GBLN - Goblin Bounded Lean Notation*  
 *The first type-safe, memory-bounded LLM-native data format*
