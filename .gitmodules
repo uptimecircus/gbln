@@ -110,3 +110,8 @@
 	path = website
 	url = https://github.com/gbln-org/gbln-website.git
 	branch = main
+# Testing Templates
+[submodule "testing"]
+	path = testing
+	url = git@github.com:gbln-org/gbln-testing.git
+	branch = main
