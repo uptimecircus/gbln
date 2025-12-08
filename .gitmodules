@@ -4,39 +4,39 @@
 # Core Implementation
 [submodule "core/rust"]
 	path = core/rust
-	url = https://github.com/gbln-org/gbln-rust.git
+	url = git@github.com:gbln-org/gbln-rust.git
 	branch = main
 
 [submodule "core/ffi"]
 	path = core/ffi
-	url = https://github.com/gbln-org/gbln-ffi.git
+	url = git@github.com:gbln-org/gbln-ffi.git
 	branch = main
 
 # Tools
 [submodule "tools"]
 	path = tools
-	url = https://github.com/gbln-org/gbln-tools.git
+	url = git@github.com:gbln-org/gbln-tools.git
 	branch = main
 
 # Language Bindings
 [submodule "bindings/python"]
 	path = bindings/python
-	url = https://github.com/gbln-org/gbln-python.git
+	url = git@github.com:gbln-org/gbln-python.git
 	branch = main
 
 [submodule "bindings/javascript"]
 	path = bindings/javascript
-	url = https://github.com/gbln-org/gbln-javascript.git
+	url = git@github.com:gbln-org/gbln-javascript.git
 	branch = main
 
 [submodule "bindings/swift"]
 	path = bindings/swift
-	url = https://github.com/gbln-org/gbln-swift.git
+	url = git@github.com:gbln-org/gbln-swift.git
 	branch = main
 
 [submodule "bindings/kotlin"]
 	path = bindings/kotlin
-	url = https://github.com/gbln-org/gbln-kotlin.git
+	url = git@github.com:gbln-org/gbln-kotlin.git
 	branch = main
 
 [submodule "bindings/go"]
@@ -51,7 +51,7 @@
 
 [submodule "bindings/csharp"]
 	path = bindings/csharp
-	url = https://github.com/gbln-org/gbln-csharp.git
+	url = git@github.com:gbln-org/gbln-csharp.git
 	branch = main
 
 [submodule "bindings/cpp"]
@@ -61,54 +61,54 @@
 
 [submodule "bindings/ruby"]
 	path = bindings/ruby
-	url = https://github.com/gbln-org/gbln-ruby.git
+	url = git@github.com:gbln-org/gbln-ruby.git
 	branch = main
 
 [submodule "bindings/php"]
 	path = bindings/php
-	url = https://github.com/gbln-org/gbln-php.git
+	url = git@github.com:gbln-org/gbln-php.git
 	branch = main
 
 [submodule "bindings/perl"]
 	path = bindings/perl
-	url = https://github.com/gbln-org/gbln-perl.git
+	url = git@github.com:gbln-org/gbln-perl.git
 	branch = main
 
 [submodule "bindings/tcl"]
 	path = bindings/tcl
-	url = https://github.com/gbln-org/gbln-tcl.git
+	url = git@github.com:gbln-org/gbln-tcl.git
 	branch = main
 
 # Editor Support
 [submodule "editors/vscode"]
 	path = editors/vscode
-	url = https://github.com/gbln-org/gbln-vscode.git
+	url = git@github.com:gbln-org/gbln-vscode.git
 	branch = main
 
 [submodule "editors/vim"]
 	path = editors/vim
-	url = https://github.com/gbln-org/gbln-vim.git
+	url = git@github.com:gbln-org/gbln-vim.git
 	branch = main
 
 [submodule "editors/jetbrains"]
 	path = editors/jetbrains
-	url = https://github.com/gbln-org/gbln-jetbrains.git
+	url = git@github.com:gbln-org/gbln-jetbrains.git
 	branch = main
 
 [submodule "editors/sublime"]
 	path = editors/sublime
-	url = https://github.com/gbln-org/gbln-sublime.git
+	url = git@github.com:gbln-org/gbln-sublime.git
 	branch = main
 
 [submodule "editors/zed"]
 	path = editors/zed
-	url = https://github.com/gbln-org/gbln-zed.git
+	url = git@github.com:gbln-org/gbln-zed.git
 	branch = main
 
 # Website
 [submodule "website"]
 	path = website
-	url = https://github.com/gbln-org/gbln-website.git
+	url = git@github.com:gbln-org/gbln-website.git
 	branch = main
 # Testing Templates
 [submodule "testing"]
