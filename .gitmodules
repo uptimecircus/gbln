@@ -80,37 +80,6 @@
 	branch = main
 
 # Editor Support
-[submodule "editors/vscode"]
-	path = editors/vscode
-	url = git@github.com:gbln-org/gbln-vscode.git
-	branch = main
-
-[submodule "editors/vim"]
-	path = editors/vim
-	url = git@github.com:gbln-org/gbln-vim.git
-	branch = main
-
-[submodule "editors/jetbrains"]
-	path = editors/jetbrains
-	url = git@github.com:gbln-org/gbln-jetbrains.git
-	branch = main
-
-[submodule "editors/sublime"]
-	path = editors/sublime
-	url = git@github.com:gbln-org/gbln-sublime.git
-	branch = main
-
-[submodule "editors/zed"]
-	path = editors/zed
-	url = git@github.com:gbln-org/gbln-zed.git
-	branch = main
-
-# Website
-[submodule "website"]
-	path = website
-	url = git@github.com:gbln-org/gbln-website.git
-	branch = main
-# Testing Templates
 [submodule "testing"]
 	path = testing
 	url = git@github.com:gbln-org/gbln-testing.git
