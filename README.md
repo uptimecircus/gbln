@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://i.imgur.com/9HVOvvw.png" alt="GBLN Logo" width="120" height="120">
+<img src="https://i.imgur.com/9HVOvvw.jpg" alt="GBLN Logo" width="120" height="120">
 
 # GBLN - Goblin Bounded Lean Notation
 
