@@ -87,3 +87,6 @@
 [submodule "gbln-cli"]
 	path = gbln-cli
 	url = git@github.com:gbln-org/gbln-cli.git
+[submodule "start"]
+	path = start
+	url = git@github.com:gbln-org/start.git
