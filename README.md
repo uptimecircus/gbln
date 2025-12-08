@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="https://github.com/gbln-org/gbln/raw/main/logo.svg" alt="GBLN Logo" width="120" height="120">
-
-# GBLN - Goblin Bounded Lean Notation
+# 🦇 GBLN - Goblin Bounded Lean Notation
 
 **The first type-safe LLM-native data format: Deterministic, Token-Efficient, Memory-Bounded**
 
