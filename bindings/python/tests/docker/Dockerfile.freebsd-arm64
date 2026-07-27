@@ -1,0 +1,21 @@
+# GBLN Python Bindings - FreeBSD ARM64 Build
+# Prerequisite: Build C FFI library first using cross on host:
+#   cd core/ffi && cross build --release --target aarch64-unknown-freebsd
+#
+# This Dockerfile validates the library was built successfully
+
+FROM rust:1.88-slim
+
+# Copy pre-built library from host
+# The library must be built with cross before running this container
+COPY core/ffi/target/aarch64-unknown-freebsd/release/libgbln.so /usr/local/lib/ || \
+    echo "ERROR: Library not found. Build it first with: cd core/ffi && cross build --release --target aarch64-unknown-freebsd"
+
+# Validate library exists
+RUN test -f /usr/local/lib/libgbln.so || \
+    (echo "❌ FreeBSD ARM64: Library not found" && \
+     echo "   Build required: cd core/ffi && cross build --release --target aarch64-unknown-freebsd" && \
+     exit 1)
+
+# Note: Cannot run FreeBSD binaries on Linux, but we can verify build succeeded
+CMD ["sh", "-c", "echo '✓ FreeBSD ARM64: Library built successfully' && ls -lh /usr/local/lib/libgbln.so && echo '⚠️  Note: Cannot run tests on Linux (FreeBSD binaries require FreeBSD system)'"]

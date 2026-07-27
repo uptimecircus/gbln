@@ -1,0 +1,203 @@
+# Makefile.in --
+#
+#	GBLN Tcl Extension - Makefile Template
+#
+#	Copyright 2025 Vivian Voss
+#	SPDX-License-Identifier: Apache-2.0
+#
+#	This file is an input to the configure script and will be
+#	transformed into a Makefile during the build process.
+
+#========================================================================
+# Package information
+#========================================================================
+
+PACKAGE_NAME		= @PACKAGE_NAME@
+PACKAGE_VERSION		= @PACKAGE_VERSION@
+CC			= @CC@
+CFLAGS_DEFAULT		= @CFLAGS_DEFAULT@
+CFLAGS_WARNING		= @CFLAGS_WARNING@
+CLEANFILES		= @CLEANFILES@
+EXEEXT			= @EXEEXT@
+LDFLAGS_DEFAULT		= @LDFLAGS_DEFAULT@
+MAKE_LIB		= @MAKE_LIB@
+MAKE_SHARED_LIB		= @MAKE_SHARED_LIB@
+MAKE_STATIC_LIB		= @MAKE_STATIC_LIB@
+OBJEXT			= @OBJEXT@
+RANLIB			= @RANLIB@
+RANLIB_STUB		= @RANLIB_STUB@
+SHLIB_CFLAGS		= @SHLIB_CFLAGS@
+SHLIB_LD		= @SHLIB_LD@
+SHLIB_LD_LIBS		= @SHLIB_LD_LIBS@
+STLIB_LD		= @STLIB_LD@
+TCL_DEFS		= @TCL_DEFS@
+TCL_BIN_DIR		= @TCL_BIN_DIR@
+TCL_SRC_DIR		= @TCL_SRC_DIR@
+
+#========================================================================
+# Handle the TEA variables
+#========================================================================
+
+INCLUDES		= @PKG_INCLUDES@ @TCL_INCLUDES@
+PKG_CFLAGS		= @PKG_CFLAGS@
+DEFS			= @DEFS@ $(PKG_CFLAGS)
+
+#========================================================================
+# Build configuration
+#========================================================================
+
+BINARIES		= $(PACKAGE_NAME)$(SHLIB_SUFFIX)
+
+SHELL			= @SHELL@
+
+srcdir			= @srcdir@
+prefix			= @prefix@
+exec_prefix		= @exec_prefix@
+bindir			= @bindir@
+libdir			= @libdir@
+includedir		= @includedir@
+datarootdir		= @datarootdir@
+datadir			= @datadir@
+mandir			= @mandir@
+pkgdatadir		= $(datadir)/$(PACKAGE_NAME)
+
+PKG_DIR			= $(PACKAGE_NAME)$(PACKAGE_VERSION)
+pkglibdir		= $(libdir)/$(PKG_DIR)
+
+top_builddir		= .
+
+INSTALL			= @INSTALL@
+INSTALL_PROGRAM		= @INSTALL_PROGRAM@
+INSTALL_DATA		= @INSTALL_DATA@
+INSTALL_SCRIPT		= @INSTALL_SCRIPT@
+
+PACKAGE_LIB_FILE	= @PACKAGE_LIB_FILE@
+PACKAGE_STUB_LIB_FILE	= @PACKAGE_STUB_LIB_FILE@
+
+CONFIG_CLEAN_FILES	= Makefile pkgIndex.tcl
+
+#========================================================================
+# Source files
+#========================================================================
+
+OBJECTS = \
+	generic/gbln.@OBJEXT@ \
+	generic/gbln_commands.@OBJEXT@ \
+	generic/gbln_conversion.@OBJEXT@
+
+SOURCES = \
+	generic/gbln.c \
+	generic/gbln_commands.c \
+	generic/gbln_conversion.c
+
+#========================================================================
+# Standard targets
+#========================================================================
+
+all: binaries libraries doc
+
+binaries: $(BINARIES)
+
+libraries:
+
+doc:
+
+install: all install-binaries install-libraries install-doc
+
+install-binaries: binaries install-lib-binaries install-bin-binaries
+
+install-lib-binaries: binaries
+	@mkdir -p $(DESTDIR)$(pkglibdir)
+	@list='$(BINARIES)'; for p in $$list; do \
+	  if test -f $$p; then \
+	    echo " $(INSTALL_PROGRAM) $$p $(DESTDIR)$(pkglibdir)/$$p"; \
+	    $(INSTALL_PROGRAM) $$p $(DESTDIR)$(pkglibdir)/$$p; \
+	    stub=`echo $$p|sed -e "s/.*\(stub\).*/\1/"`; \
+	    if test "x$$stub" = "xstub"; then \
+		echo " $(RANLIB_STUB) $(DESTDIR)$(pkglibdir)/$$p"; \
+		$(RANLIB_STUB) $(DESTDIR)$(pkglibdir)/$$p; \
+	    else \
+		echo " $(RANLIB) $(DESTDIR)$(pkglibdir)/$$p"; \
+		$(RANLIB) $(DESTDIR)$(pkglibdir)/$$p; \
+	    fi; \
+	    ext=`echo $$p|sed -e "s/.*\.//"`; \
+	    if test "x$$ext" = "xdll"; then \
+		lib=`basename $$p|sed -e 's/.[^.]*$$//'`.lib; \
+		if test -f $$lib; then \
+		    echo " $(INSTALL_DATA) $$lib $(DESTDIR)$(pkglibdir)/$$lib"; \
+		    $(INSTALL_DATA) $$lib $(DESTDIR)$(pkglibdir)/$$lib; \
+		fi; \
+	    fi; \
+	  fi; \
+	done
+	@list='$(PKG_TCL_SOURCES)'; for p in $$list; do \
+	  if test -f $(srcdir)/$$p; then \
+	    destp=`basename $$p`; \
+	    echo " Install $$destp $(DESTDIR)$(pkglibdir)/$$destp"; \
+	    $(INSTALL_DATA) $(srcdir)/$$p $(DESTDIR)$(pkglibdir)/$$destp; \
+	  fi; \
+	done
+	@echo " Install pkgIndex.tcl $(DESTDIR)$(pkglibdir)"
+	@$(INSTALL_DATA) pkgIndex.tcl $(DESTDIR)$(pkglibdir)
+
+install-bin-binaries:
+
+install-libraries:
+
+install-doc:
+
+test: binaries libraries
+	$(TCLSH) `@CYGPATH@ $(srcdir)/tests/all.tcl` $(TESTFLAGS)
+
+shell: binaries libraries
+	@$(TCLSH) $(SCRIPT)
+
+gdb:
+	$(TCLSH_ENV) gdb $(TCLSH_PROG) $(SCRIPT)
+
+depend:
+
+#========================================================================
+# Build rules
+#========================================================================
+
+$(PACKAGE_LIB_FILE): $(OBJECTS)
+	-rm -f $(PACKAGE_LIB_FILE)
+	${MAKE_LIB}
+	$(RANLIB) $(PACKAGE_LIB_FILE)
+
+$(PACKAGE_STUB_LIB_FILE): $(STUB_OBJECTS)
+	-rm -f $(PACKAGE_STUB_LIB_FILE)
+	${MAKE_STUB_LIB}
+	$(RANLIB_STUB) $(PACKAGE_STUB_LIB_FILE)
+
+#========================================================================
+# Compile rules
+#========================================================================
+
+.SUFFIXES: .c .$(OBJEXT)
+
+.c.@OBJEXT@:
+	$(COMPILE) -c `@CYGPATH@ $<` -o $@
+
+#========================================================================
+# Clean targets
+#========================================================================
+
+clean:
+	-test -z "$(BINARIES)" || rm -f $(BINARIES)
+	-rm -f $(OBJECTS) $(CLEANFILES)
+
+distclean: clean
+	-rm -f *.tab.c
+	-rm -f $(CONFIG_CLEAN_FILES)
+	-rm -f config.cache config.log config.status
+
+#========================================================================
+# Install support
+#========================================================================
+
+COMPILE		= $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+SHLIB_SUFFIX	= @SHARED_LIB_SUFFIX@
+
+.PHONY: all binaries clean depend distclean doc install libraries test

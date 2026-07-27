@@ -1,0 +1,32 @@
+# Version control
+\.git/
+\.gitignore$
+
+# Build artifacts
+^Build$
+^_build/
+^blib/
+^pm_to_blib$
+^Makefile$
+^Makefile\.old$
+^MYMETA\.(yml|json)$
+^\.build/
+
+# IDE
+\.vscode/
+\.idea/
+\.swp$
+\.perl-version$
+
+# OS
+\.DS_Store$
+Thumbs\.db$
+
+# Test artifacts
+^cover_db/
+^nytprof/
+nytprof\.out$
+
+# Distribution
+^GBLN-.*\.tar\.gz$
+^MANIFEST\.bak$

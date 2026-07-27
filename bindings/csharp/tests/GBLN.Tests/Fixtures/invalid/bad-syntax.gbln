@@ -1,0 +1,4 @@
+:| Invalid GBLN - missing closing brace
+user{
+    id<u32>(12345)
+    name<s64>(Alice)

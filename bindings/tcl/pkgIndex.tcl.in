@@ -1,0 +1,13 @@
+# pkgIndex.tcl --
+#
+#	GBLN Tcl Extension - Package Index
+#
+#	Copyright 2025 Vivian Voss
+#	SPDX-License-Identifier: Apache-2.0
+#
+#	This file is sourced when a package is requested via "package require".
+
+if {![package vsatisfies [package provide Tcl] 8.6-]} {return}
+
+package ifneeded @PACKAGE_NAME@ @PACKAGE_VERSION@ \
+    [list load [file join $dir @PACKAGE_LIB_FILE@] @PACKAGE_NAME@]

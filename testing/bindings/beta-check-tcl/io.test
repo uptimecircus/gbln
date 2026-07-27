@@ -1,0 +1,124 @@
+#!/usr/bin/env tclsh
+
+# Copyright (c) 2025 Vivian Burkhard Voss
+# SPDX-License-Identifier: Apache-2.0
+
+package require tcltest
+namespace import ::tcltest::*
+
+package require gbln
+
+# I/O Tests (6 tests)
+
+set temp_dir [tcltest::makeDirectory gbln_test]
+
+test io-write-read-file {Write and read GBLN file} -body {
+    set test_file [file join $temp_dir test.gbln]
+
+    set user [dict create \
+        id 12345 \
+        name "Alice Johnson" \
+        age 30 \
+        active 1]
+
+    ::gbln::io::write_file $test_file $user
+    set exists [file exists $test_file]
+
+    set read_data [::gbln::io::read_file $test_file]
+
+    list \
+        $exists \
+        [dict get $read_data id] \
+        [dict get $read_data name] \
+        [dict get $read_data age]
+} -result {1 12345 {Alice Johnson} 30}
+
+test io-write-file-config {Write file with config} -body {
+    set test_file [file join $temp_dir test_pretty.gbln]
+    set data [dict create value 42 text "Hello World"]
+
+    set config [::gbln::config create -miniMode 0 -indent 2]
+    ::gbln::io::write_file $test_file $data $config
+
+    set fh [open $test_file r]
+    set content [read $fh]
+    close $fh
+
+    set has_newlines [expr {[string first "\n" $content] != -1}]
+
+    set read_data [::gbln::io::read_file $test_file]
+
+    list $has_newlines [dict get $read_data value]
+} -result {1 42}
+
+test io-write-read-xz {Write and read XZ-compressed file} -body {
+    set test_file_xz [file join $temp_dir test.gbln.xz]
+
+    set employees [dict create]
+    for {set i 1} {$i <= 10} {incr i} {
+        dict set employees "emp$i" [dict create \
+            id $i \
+            name "Employee $i" \
+            salary [expr {50000 + ($i * 1000)}]]
+    }
+    set root [dict create employees $employees]
+
+    set config [::gbln::config create -compress 1]
+    ::gbln::io::write_file $test_file_xz $root $config
+
+    set exists [file exists $test_file_xz]
+    set compressed_size [file size $test_file_xz]
+
+    set read_data [::gbln::io::read_file $test_file_xz $config]
+
+    list \
+        $exists \
+        [expr {$compressed_size > 0}] \
+        [dict size [dict get $read_data employees]] \
+        [dict get $read_data employees emp1 id]
+} -result {1 1 10 1}
+
+test io-compression-ratio {XZ compression reduces file size} -body {
+    set uncompressed_path [file join $temp_dir large.gbln]
+    set compressed_path [file join $temp_dir large.gbln.xz]
+
+    set large_data [dict create]
+    for {set i 0} {$i < 100} {incr i} {
+        dict set large_data "record$i" [dict create \
+            id $i \
+            name "Name $i" \
+            description [string repeat "This is a longer description text that repeats. " 10]]
+    }
+    set root [dict create data $large_data]
+
+    set uncompressed_config [::gbln::config create -compress 0]
+    ::gbln::io::write_file $uncompressed_path $root $uncompressed_config
+
+    set compressed_config [::gbln::config create -compress 1]
+    ::gbln::io::write_file $compressed_path $root $compressed_config
+
+    set uncompressed_size [file size $uncompressed_path]
+    set compressed_size [file size $compressed_path]
+
+    list \
+        [expr {$compressed_size < $uncompressed_size}] \
+        [expr {$compressed_size < ($uncompressed_size / 2)}]
+} -result {1 1}
+
+test io-error-not-found {Error: File not found} -body {
+    set non_existent [file join $temp_dir does_not_exist.gbln]
+    ::gbln::io::read_file $non_existent
+} -returnCodes error -match glob -result {*}
+
+test io-error-invalid-content {Error: Invalid file content} -body {
+    set test_file [file join $temp_dir invalid.gbln]
+
+    set fh [open $test_file w]
+    puts $fh "invalid{syntax"
+    close $fh
+
+    ::gbln::io::read_file $test_file
+} -returnCodes error -match glob -result {*}
+
+tcltest::removeDirectory $temp_dir
+cleanupTests

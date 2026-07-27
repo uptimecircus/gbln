@@ -1,0 +1,33 @@
+# Build artefacts
+*.o
+*.so
+*.dylib
+*.dll
+*.a
+config.log
+config.status
+Makefile
+autom4te.cache/
+
+# TEA build system generated files
+tclConfig.sh
+pkgIndex.tcl
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Test results
+*.log
+test_*.tcl
+
+# Documentation build
+doc/*.html
+doc/*.pdf

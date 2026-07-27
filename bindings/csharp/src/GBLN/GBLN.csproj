@@ -1,0 +1,44 @@
+<!-- Copyright (c) 2025 Vivian Burkhard Voss -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net6.0;net7.0;net8.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- Package metadata -->
+    <PackageId>GBLN</PackageId>
+    <Version>0.9.0</Version>
+    <Authors>Vivian Burkhard Voss</Authors>
+    <Company>GBLN Project</Company>
+    <Description>C# bindings for GBLN (Goblin Bounded Lean Notation) - the first type-safe LLM-native data format</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://gbln.dev</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/gbln-org/gbln-csharp</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>serialization;gbln;llm;data-format;type-safe</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- Enable runtime-specific native libraries -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!-- Include native libraries for all platforms -->
+  <ItemGroup>
+    <Content Include="runtimes\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <PackagePath>runtimes\%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
+      <Pack>true</Pack>
+    </Content>
+  </ItemGroup>
+
+</Project>

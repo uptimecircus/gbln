@@ -1,0 +1,14 @@
+:| Nested object test fixture
+company{
+    name<s64>(Acme Corp)
+    employees<u16>(250)
+    location{
+        city<s32>(San Francisco)
+        country<s32>(USA)
+        coordinates{
+            lat<f32>(37.7749)
+            lon<f32>(-122.4194)
+        }
+    }
+    departments<s32>[Engineering Sales Marketing]
+}

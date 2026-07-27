@@ -1,0 +1,43 @@
+{
+  "name": "gbln",
+  "version": "0.9.0",
+  "description": "GBLN - Goblin Bounded Lean Notation for JavaScript. Type-safe, memory-efficient, LLM-native data format.",
+  "main": "src/index.js",
+  "type": "module",
+  "types": "src/types/index.d.ts",
+  "files": [
+    "src/",
+    "pkg/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npm run build:wasm",
+    "build:wasm": "cd rust-wasm && wasm-pack build --target nodejs --out-dir ../pkg/nodejs --out-name gbln --release",
+    "build:wasm:web": "cd rust-wasm && wasm-pack build --target web --out-dir ../pkg/web --out-name gbln --release",
+    "build:wasm:bundler": "cd rust-wasm && wasm-pack build --target bundler --out-dir ../pkg/bundler --out-name gbln --release",
+    "test": "node test/simple.test.js"
+  },
+  "keywords": [
+    "gbln",
+    "parser",
+    "serialization",
+    "wasm",
+    "type-safe",
+    "llm",
+    "data-format"
+  ],
+  "author": "Vivian Burkhard Voss <ask+gbln@vvoss.dev>",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gbln-org/gbln-javascript.git"
+  },
+  "homepage": "https://github.com/gbln-org/gbln-javascript#readme",
+  "bugs": {
+    "url": "https://github.com/gbln-org/gbln-javascript/issues"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

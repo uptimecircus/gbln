@@ -1,0 +1,78 @@
+#!/usr/bin/env tclsh
+
+# Copyright (c) 2025 Vivian Burkhard Voss
+# SPDX-License-Identifier: Apache-2.0
+
+package require tcltest
+namespace import ::tcltest::*
+
+package require gbln
+
+# Config Tests (7 tests)
+
+test config-create-custom {Create config with custom values} -body {
+    set config [::gbln::config create \
+        -miniMode 0 \
+        -compress 1 \
+        -compressionLevel 6 \
+        -indent 2 \
+        -stripComments 1]
+
+    list \
+        [dict get $config miniMode] \
+        [dict get $config compress] \
+        [dict get $config compressionLevel] \
+        [dict get $config indent] \
+        [dict get $config stripComments]
+} -result {0 1 6 2 1}
+
+test config-defaults {Create config with defaults} -body {
+    set config [::gbln::config create]
+
+    list \
+        [dict get $config miniMode] \
+        [dict get $config compress] \
+        [dict get $config compressionLevel] \
+        [dict get $config indent]
+} -result {1 1 6 2}
+
+test config-mini-mode {Config option: mini_mode} -body {
+    set data [dict create id 12345 name "Alice"]
+
+    set mini_config [::gbln::config create -miniMode 1]
+    set mini_output [::gbln::to_string $data $mini_config]
+
+    set pretty_config [::gbln::config create -miniMode 0 -indent 2]
+    set pretty_output [::gbln::to_string $data $pretty_config]
+
+    list \
+        [expr {[string first "\n" $mini_output] == -1}] \
+        [expr {[string first "\n" $pretty_output] != -1}]
+} -result {1 1}
+
+test config-compression {Config option: compression} -body {
+    set config [::gbln::config create -compress 1 -compressionLevel 9]
+    list [dict get $config compress] [dict get $config compressionLevel]
+} -result {1 9}
+
+test config-strip-comments {Config option: strip_comments} -body {
+    set data [dict create id 12345]
+    set config [::gbln::config create -stripComments 1]
+    set output [::gbln::to_string $data $config]
+    expr {[string first ":|" $output] == -1}
+} -result {1}
+
+test config-invalid-compression {Config: Invalid compression level} -body {
+    ::gbln::config create -compressionLevel -1
+} -returnCodes error -match glob -result {*}
+
+test config-boundary {Config: Boundary conditions} -body {
+    set min_indent [::gbln::config create -indent 0]
+    set max_indent [::gbln::config create -indent 8]
+
+    list \
+        [dict get $min_indent indent] \
+        [dict get $max_indent indent]
+} -result {0 8}
+
+cleanupTests

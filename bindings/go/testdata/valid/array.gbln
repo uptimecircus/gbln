@@ -1,0 +1,6 @@
+:| GBLN array examples
+users[
+    {id<u32>(1) name<s32>(Alice)}
+    {id<u32>(2) name<s32>(Bob)}
+    {id<u32>(3) name<s32>(Charlie)}
+]

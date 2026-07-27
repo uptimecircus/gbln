@@ -1,0 +1,4 @@
+:| Invalid GBLN - value out of range for i8
+data{
+    value<i8>(999)
+}

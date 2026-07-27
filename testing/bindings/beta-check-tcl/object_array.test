@@ -1,0 +1,137 @@
+#!/usr/bin/env tclsh
+
+# Copyright (c) 2025 Vivian Burkhard Voss
+# SPDX-License-Identifier: Apache-2.0
+
+package require tcltest
+namespace import ::tcltest::*
+
+package require gbln
+
+# Object and Array Tests (13 tests)
+
+test parse-nested-object {Parse nested object} -body {
+    set gbln {user{id<u32>(12345)profile{name<s64>(Alice Johnson)age<i8>(30)location{city<s32>(San Francisco)country<s16>(USA)}}}}
+    set data [::gbln::parse $gbln]
+
+    list \
+        [dict get $data id] \
+        [dict get $data profile name] \
+        [dict get $data profile age] \
+        [dict get $data profile location city] \
+        [dict get $data profile location country]
+} -result {12345 {Alice Johnson} 30 {San Francisco} USA}
+
+test parse-empty-object {Parse empty object} -body {
+    set data [::gbln::parse {empty{}}]
+    dict size [dict get $data empty]
+} -result {0}
+
+test parse-complex-object {Parse complex object} -body {
+    set gbln {company{name<s64>(Tech Corp)employees<u16>(150)active<b>(true)departments{engineering<u8>(80)sales<u8>(40)}ceo{name<s32>(John Doe)age<i8>(45)}}}
+    set data [::gbln::parse $gbln]
+
+    list \
+        [dict get $data name] \
+        [dict get $data employees] \
+        [dict get $data active] \
+        [dict get $data departments engineering] \
+        [dict get $data ceo name]
+} -result {{Tech Corp} 150 1 80 {John Doe}}
+
+test parse-object-all-types {Parse object with all primitive types} -body {
+    set gbln {data{int8<i8>(-42)uint32<u32>(4294967295)float<f32>(3.14)text<s32>(Hello World)flag<b>(true)nothing<n>(null)}}
+    set data [::gbln::parse $gbln]
+
+    list \
+        [dict get $data int8] \
+        [expr {[dict get $data uint32] > 0}] \
+        [expr {abs([dict get $data float] - 3.14) < 0.01}] \
+        [dict get $data text] \
+        [dict get $data flag]
+} -result {-42 1 1 {Hello World} 1}
+
+test parse-typed-array {Parse typed array} -body {
+    set data [::gbln::parse {numbers<u8>[1 2 3 4 5]}]
+    set numbers [dict get $data numbers]
+    list [llength $numbers] [lindex $numbers 0] [lindex $numbers 4]
+} -result {5 1 5}
+
+test parse-mixed-array {Parse mixed array} -body {
+    set data [::gbln::parse {mixed[<i32>(42) <s16>(hello) <b>(true) <n>(null)]}]
+    set mixed [dict get $data mixed]
+    list [llength $mixed] [lindex $mixed 0] [lindex $mixed 1] [lindex $mixed 2]
+} -result {4 42 hello 1}
+
+test parse-empty-array {Parse empty array} -body {
+    set data [::gbln::parse {empty<i32>[]}]
+    llength [dict get $data empty]
+} -result {0}
+
+test parse-nested-arrays {Parse nested arrays} -body {
+    set gbln {matrix{row1<i32>[1 2 3]row2<i32>[4 5 6]}}
+    set data [::gbln::parse $gbln]
+
+    set row1 [dict get $data row1]
+    set row2 [dict get $data row2]
+    list [llength $row1] [lindex $row1 0] [lindex $row2 2]
+} -result {3 1 6}
+
+test create-object {Create object programmatically} -body {
+    set user [dict create \
+        id 12345 \
+        name "Alice Johnson" \
+        age 30 \
+        active 1]
+
+    set gbln [::gbln::to_string $user]
+    set reparsed [::gbln::parse $gbln]
+
+    list \
+        [dict get $reparsed id] \
+        [dict get $reparsed name] \
+        [dict get $reparsed age]
+} -result {12345 {Alice Johnson} 30}
+
+test create-nested-object {Create nested object programmatically} -body {
+    set location [dict create city "San Francisco" country "USA"]
+    set profile [dict create name "Alice" location $location]
+
+    set gbln [::gbln::to_string $profile]
+    set reparsed [::gbln::parse $gbln]
+
+    list \
+        [dict get $reparsed location city] \
+        [dict get $reparsed location country]
+} -result {{San Francisco} USA}
+
+test create-array {Create array programmatically} -body {
+    set numbers {1 2 3 4 5}
+    set gbln [::gbln::to_string $numbers]
+    set reparsed [::gbln::parse $gbln]
+
+    list [llength $reparsed] [lindex $reparsed 0] [lindex $reparsed 4]
+} -result {5 1 5}
+
+test create-mixed-array {Create mixed array programmatically} -body {
+    set mixed [list 42 "hello" 1 ""]
+    set gbln [::gbln::to_string $mixed]
+    set reparsed [::gbln::parse $gbln]
+
+    list [llength $reparsed] [lindex $reparsed 0] [lindex $reparsed 1]
+} -result {4 42 hello}
+
+test roundtrip-complex {Round-trip: Complex object with arrays} -body {
+    set gbln {company{name<s64>(Tech Corp)employees<u16>(150)departments[{name<s32>(Engineering)headcount<u8>(80)}{name<s32>(Sales)headcount<u8>(40)}]}}
+    set data [::gbln::parse $gbln]
+
+    set output [::gbln::to_string $data]
+    set reparsed [::gbln::parse $output]
+
+    list \
+        [dict get $reparsed name] \
+        [dict get $reparsed employees] \
+        [llength [dict get $reparsed departments]]
+} -result {{Tech Corp} 150 2}
+
+cleanupTests

@@ -1,0 +1,193 @@
+#!/usr/bin/env tclsh
+
+# Copyright (c) 2025 Vivian Burkhard Voss
+# SPDX-License-Identifier: Apache-2.0
+
+package require tcltest
+namespace import ::tcltest::*
+
+package require gbln
+
+# Parse Tests for GBLN Tcl Binding (BETA v0.9.0 Certification #900)
+# 24 tests: primitives (15), errors (4), UTF-8 (3), validation (1), general function (1)
+
+# ========================================
+# Primitive Type Tests (15 tests)
+# ========================================
+
+test parse-i8-1 {Parse i8 positive} -body {
+    set result [::gbln::parse {value<i8>(42)}]
+    dict get $result value
+} -result {42}
+
+test parse-i8-2 {Parse i8 negative} -body {
+    set result [::gbln::parse {value<i8>(-42)}]
+    dict get $result value
+} -result {-42}
+
+test parse-i8-3 {Parse i8 boundaries} -body {
+    set min [dict get [::gbln::parse {value<i8>(-128)}] value]
+    set max [dict get [::gbln::parse {value<i8>(127)}] value]
+    list $min $max
+} -result {-128 127}
+
+test parse-i16 {Parse i16} -body {
+    set result [::gbln::parse {value<i16>(1000)}]
+    dict get $result value
+} -result {1000}
+
+test parse-i32 {Parse i32} -body {
+    set result [::gbln::parse {value<i32>(100000)}]
+    dict get $result value
+} -result {100000}
+
+test parse-i64 {Parse i64} -body {
+    set result [::gbln::parse {value<i64>(9223372036854775807)}]
+    expr {[dict get $result value] > 0}
+} -result {1}
+
+test parse-u8 {Parse u8} -body {
+    set result [::gbln::parse {value<u8>(255)}]
+    dict get $result value
+} -result {255}
+
+test parse-u16 {Parse u16} -body {
+    set result [::gbln::parse {value<u16>(65535)}]
+    dict get $result value
+} -result {65535}
+
+test parse-u32 {Parse u32} -body {
+    set result [::gbln::parse {value<u32>(4294967295)}]
+    expr {[dict get $result value] > 0}
+} -result {1}
+
+test parse-u64 {Parse u64} -body {
+    set result [::gbln::parse {value<u64>(18446744073709551615)}]
+    expr {[dict exists $result value]}
+} -result {1}
+
+test parse-f32 {Parse f32} -body {
+    set result [::gbln::parse {value<f32>(3.14159)}]
+    expr {abs([dict get $result value] - 3.14159) < 0.00001}
+} -result {1}
+
+test parse-f64 {Parse f64} -body {
+    set result [::gbln::parse {value<f64>(2.718281828459045)}]
+    expr {abs([dict get $result value] - 2.718281828459045) < 0.000000000001}
+} -result {1}
+
+test parse-bool-true {Parse boolean true variants} -body {
+    set r1 [dict get [::gbln::parse {value<b>(t)}] value]
+    set r2 [dict get [::gbln::parse {value<b>(true)}] value]
+    list $r1 $r2
+} -result {1 1}
+
+test parse-bool-false {Parse boolean false variants} -body {
+    set r1 [dict get [::gbln::parse {value<b>(f)}] value]
+    set r2 [dict get [::gbln::parse {value<b>(false)}] value]
+    list $r1 $r2
+} -result {0 0}
+
+test parse-null {Parse null} -body {
+    set result [::gbln::parse {value<n>(null)}]
+    dict exists $result value
+} -result {1}
+
+test parse-string {Parse string types} -body {
+    set r1 [dict get [::gbln::parse {name<s16>(Alice)}] name]
+    set r2 [dict get [::gbln::parse {desc<s64>(This is a longer description)}] desc]
+    list $r1 $r2
+} -result {Alice {This is a longer description}}
+
+test parse-string-spaces {Parse string with spaces} -body {
+    set result [::gbln::parse {message<s64>(Hello World from GBLN)}]
+    dict get $result message
+} -result {Hello World from GBLN}
+
+# ========================================
+# Error Handling Tests (4 tests)
+# ========================================
+
+test error-invalid-syntax {Error: Invalid syntax} -body {
+    ::gbln::parse {invalid{syntax}
+} -returnCodes error -match glob -result {*}
+
+test error-type-mismatch {Error: Type mismatch} -body {
+    ::gbln::parse {value<i32>(not_a_number)}
+} -returnCodes error -match glob -result {*}
+
+test error-out-of-range {Error: Out of range} -body {
+    ::gbln::parse {value<i8>(999)}
+} -returnCodes error -match glob -result {*}
+
+test error-malformed {Error: Malformed input} -body {
+    ::gbln::parse {value<i32>(42}
+} -returnCodes error -match glob -result {*}
+
+# ========================================
+# UTF-8 Support Tests (3 tests)
+# ========================================
+
+test utf8-unicode {UTF-8: Unicode characters} -body {
+    set result [::gbln::parse {city<s16>(北京)}]
+    dict get $result city
+} -result {北京}
+
+test utf8-emoji {UTF-8: Emoji support} -body {
+    set result [::gbln::parse {greeting<s32>(Hello 👋 World 🌍)}]
+    string length [dict get $result greeting]
+} -result {17}
+
+test utf8-multibyte {UTF-8: Multi-byte sequences} -body {
+    set result [::gbln::parse {mixed<s64>(ASCII + UTF-8: café, naïve, 日本語)}]
+    expr {[string length [dict get $result mixed]] > 0}
+} -result {1}
+
+# ========================================
+# Type Validation Test (1 test)
+# ========================================
+
+test type-validation {Type validation: Enforce type hints} -body {
+    ::gbln::parse {value<i8>(3.14)}
+} -returnCodes error -match glob -result {*}
+
+# ========================================
+# MANDATORY: General Function Test (1 test)
+# ========================================
+
+test general-function-mandatory {MANDATORY: General Function Test (BETA #900)} -body {
+    set input_gbln {user{id<u32>(12345)name<s64>(Alice Johnson)age<i8>(30)active<b>(true)scores<u8>[95 87 92]}}
+
+    # Step 1: Parse
+    set data [::gbln::parse $input_gbln]
+
+    # Step 2: Access
+    set user_id [dict get $data id]
+    set user_name [dict get $data name]
+    set user_age [dict get $data age]
+    set user_active [dict get $data active]
+    set scores [dict get $data scores]
+
+    # Step 3: Serialize
+    set output_gbln [::gbln::to_string $data]
+
+    # Step 4: Parse again
+    set reparsed [::gbln::parse $output_gbln]
+
+    # Step 5: Verify round-trip
+    set reparsed_id [dict get $reparsed id]
+    set reparsed_name [dict get $reparsed name]
+    set reparsed_age [dict get $reparsed age]
+
+    list \
+        [expr {$user_id == 12345}] \
+        [expr {$user_name eq "Alice Johnson"}] \
+        [expr {$user_age == 30}] \
+        [expr {$user_active == 1}] \
+        [expr {[llength $scores] == 3}] \
+        [expr {[lindex $scores 0] == 95}] \
+        [expr {$reparsed_id == 12345}] \
+        [expr {$reparsed_name eq "Alice Johnson"}]
+} -result {1 1 1 1 1 1 1 1}
+
+cleanupTests

@@ -1,0 +1,13 @@
+:| Nested GBLN test fixture
+company{
+    name<s64>(Tech Corp)
+    employees[
+        {id<u32>(1) name<s32>(Alice) role<s16>(dev)}
+        {id<u32>(2) name<s32>(Bob) role<s16>(qa)}
+    ]
+    address{
+        street<s64>(123 Main St)
+        city<s32>(London)
+        postcode<s16>(SW1A 1AA)
+    }
+}

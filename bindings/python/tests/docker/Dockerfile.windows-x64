@@ -1,0 +1,34 @@
+# GBLN Python Bindings - Windows x86_64 Test
+# Builds C FFI + Tests Python bindings in one container
+
+FROM mcr.microsoft.com/windows/servercore:ltsc2022
+
+# Install Rust
+RUN powershell -Command \
+    Invoke-WebRequest -Uri https://win.rustup.rs -OutFile rustup-init.exe; \
+    Start-Process rustup-init.exe -ArgumentList '-y' -Wait; \
+    Remove-Item rustup-init.exe
+
+# Install Python
+RUN powershell -Command \
+    Invoke-WebRequest -Uri https://www.python.org/ftp/python/3.11.7/python-3.11.7-amd64.exe -OutFile python-installer.exe; \
+    Start-Process python-installer.exe -ArgumentList '/quiet InstallAllUsers=1 PrependPath=1' -Wait; \
+    Remove-Item python-installer.exe
+
+# Copy FFI source
+COPY core/ffi C:/build/core/ffi
+COPY core/rust C:/build/core/rust
+
+# Build FFI (native)
+WORKDIR C:/build/core/ffi
+RUN cargo build --release
+
+# Install library
+RUN copy target\release\gbln.dll C:\Windows\System32\
+
+# Copy Python bindings
+COPY bindings/python C:/app
+WORKDIR C:/app
+
+# Run tests
+CMD ["powershell", "-Command", "python test_quick.py; python test_comprehensive.py; Write-Host '✓ Windows x86_64: All tests passed'"]

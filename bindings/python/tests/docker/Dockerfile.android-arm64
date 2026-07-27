@@ -1,0 +1,22 @@
+# GBLN Python Bindings - Android ARM64 Test
+# Prerequisite: Build C FFI library first using cross on host:
+#   cd core/ffi && cross build --release --target aarch64-linux-android
+#
+# This Dockerfile uses the pre-built library to test Python bindings
+
+FROM termux/termux-docker:latest
+
+# Install Python
+RUN pkg update && \
+    pkg install -y python && \
+    pkg clean
+
+# Copy pre-built library from host
+COPY core/ffi/target/aarch64-linux-android/release/libgbln.so /data/data/com.termux/files/usr/lib/
+
+# Copy Python bindings
+COPY bindings/python /app
+WORKDIR /app
+
+# Run tests
+CMD ["sh", "-c", "python test_quick.py && python test_comprehensive.py && echo '✓ Android ARM64: All tests passed'"]

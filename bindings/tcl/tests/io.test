@@ -1,0 +1,152 @@
+# io.test --
+#
+#	GBLN Tcl Extension - File I/O and Compression Tests
+#
+#	Copyright 2025 Vivian Voss
+#	SPDX-License-Identifier: Apache-2.0
+
+if {[lsearch [namespace children] ::tcltest] == -1} {
+    package require tcltest 2.5
+    namespace import ::tcltest::*
+}
+
+package require gbln
+
+#-----------------------------------------------------------------------
+# File I/O tests
+#-----------------------------------------------------------------------
+
+test io-1.1 {Write and read GBLN file} -setup {
+    set test_file [makeFile {} test_io.gbln]
+} -body {
+    set original {user{id<u32>(12345)name<s64>(Alice)age<i8>(25)}}
+    set parsed [::gbln::parse $original]
+
+    # Write to file
+    ::gbln::write_io $parsed $test_file
+
+    # Read from file
+    set read_data [::gbln::read_io $test_file]
+
+    # Compare
+    expr {[dict get $parsed id] == [dict get $read_data id] &&
+          [dict get $parsed name] == [dict get $read_data name] &&
+          [dict get $parsed age] == [dict get $read_data age]}
+} -cleanup {
+    removeFile test_io.gbln
+} -result {1}
+
+test io-1.2 {Write with compression} -setup {
+    set test_file [makeFile {} test_compressed.gbln.xz]
+} -body {
+    set data [dict create \
+        name "Alice Johnson" \
+        age 25 \
+        active 1 \
+        scores [list 95 87 92]]
+
+    # Write compressed
+    ::gbln::write_io $data $test_file -compression 1
+
+    # Verify file exists
+    file exists $test_file
+} -cleanup {
+    removeFile test_compressed.gbln.xz
+} -result {1}
+
+test io-1.3 {Read with compression} -setup {
+    set test_file [makeFile {} test_compressed2.gbln.xz]
+    set data [dict create name "Bob" age 30]
+    ::gbln::write_io $data $test_file -compression 1
+} -body {
+    # Read compressed
+    set read_data [::gbln::read_io $test_file -compression 1]
+
+    list [dict get $read_data name] [dict get $read_data age]
+} -cleanup {
+    removeFile test_compressed2.gbln.xz
+} -result {Bob 30}
+
+test io-1.4 {Round-trip with compression} -setup {
+    set test_file [makeFile {} test_roundtrip.gbln.xz]
+} -body {
+    set original {users[{id<u32>(1)name<s32>(Alice)}{id<u32>(2)name<s32>(Bob)}]}
+    set parsed [::gbln::parse $original]
+
+    # Write compressed
+    ::gbln::write_io $parsed $test_file -compression 1
+
+    # Read compressed
+    set read_data [::gbln::read_io $test_file -compression 1]
+
+    # Verify first user
+    dict get [lindex $read_data 0] name
+} -cleanup {
+    removeFile test_roundtrip.gbln.xz
+} -result {Alice}
+
+#-----------------------------------------------------------------------
+# Parse file tests
+#-----------------------------------------------------------------------
+
+test io-2.1 {Parse file directly} -setup {
+    set test_file [makeFile {user{id<u32>(999)name<s64>(TestUser)}} test_parse.gbln]
+} -body {
+    set result [::gbln::parse_file $test_file]
+    dict get $result name
+} -cleanup {
+    removeFile test_parse.gbln
+} -result {TestUser}
+
+test io-2.2 {Parse file with comments} -setup {
+    set content ":| User configuration\nuser{\n  id<u32>(42)\n  name<s64>(Alice)\n}"
+    set test_file [makeFile $content test_comments.gbln]
+} -body {
+    set result [::gbln::parse_file $test_file]
+    list [dict get $result id] [dict get $result name]
+} -cleanup {
+    removeFile test_comments.gbln
+} -result {42 Alice}
+
+#-----------------------------------------------------------------------
+# Error handling for I/O
+#-----------------------------------------------------------------------
+
+test io-error-3.1 {Read non-existent file} -body {
+    ::gbln::read_io "/nonexistent/path/file.gbln"
+} -returnCodes error -match glob -result {*}
+
+test io-error-3.2 {Parse non-existent file} -body {
+    ::gbln::parse_file "/nonexistent/path/file.gbln"
+} -returnCodes error -match glob -result {*}
+
+test io-error-3.3 {Write to invalid path} -body {
+    ::gbln::write_io {test} "/invalid/\x00/path.gbln"
+} -returnCodes error -match glob -result {*}
+
+#-----------------------------------------------------------------------
+# Helper function tests
+#-----------------------------------------------------------------------
+
+test helper-4.1 {write_compressed helper} -setup {
+    set test_file [makeFile {} test_helper.gbln.xz]
+} -body {
+    set data [dict create key "value"]
+    ::gbln::write_compressed $data $test_file
+    file exists $test_file
+} -cleanup {
+    removeFile test_helper.gbln.xz
+} -result {1}
+
+test helper-4.2 {read_compressed helper} -setup {
+    set test_file [makeFile {} test_helper2.gbln.xz]
+    set data [dict create test 123]
+    ::gbln::write_compressed $data $test_file
+} -body {
+    set result [::gbln::read_compressed $test_file]
+    dict get $result test
+} -cleanup {
+    removeFile test_helper2.gbln.xz
+} -result {123}
+
+cleanupTests

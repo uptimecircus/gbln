@@ -1,0 +1,14 @@
+Build.PL
+lib/GBLN.pm
+lib/GBLN/Config.pm
+lib/GBLN/FfiWrapper.pm
+lib/GBLN/Io.pm
+lib/GBLN/Parser.pm
+lib/GBLN/Serialiser.pm
+lib/GBLN/ValueConversion.pm
+LICENSE
+MANIFEST			This list of files
+MANIFEST.SKIP
+README.md
+t/00-load.t
+t/01-basic-parse.t

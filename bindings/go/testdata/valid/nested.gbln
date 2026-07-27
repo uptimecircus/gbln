@@ -1,0 +1,14 @@
+:| Nested GBLN structure
+response{
+    status<u16>(200)
+    data{
+        user{
+            id<u32>(12345)
+            name<s64>(Alice Johnson)
+            profile{
+                city<s32>(Berlin)
+                country<s16>(DE)
+            }
+        }
+    }
+}

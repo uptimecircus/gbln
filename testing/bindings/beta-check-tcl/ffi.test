@@ -1,0 +1,50 @@
+#!/usr/bin/env tclsh
+
+# Copyright (c) 2025 Vivian Burkhard Voss
+# SPDX-License-Identifier: Apache-2.0
+
+package require tcltest
+namespace import ::tcltest::*
+
+package require gbln
+
+# FFI Tests (4 tests)
+
+test ffi-load-library {Load library successfully} -body {
+    set result [::gbln::parse {test<i32>(42)}]
+    dict get $result test
+} -result {42}
+
+test ffi-call-parse {FFI call: Parse via C library} -body {
+    set gbln {user{id<u32>(12345)name<s64>(Alice)}}
+    set result [::gbln::parse $gbln]
+
+    list \
+        [dict get $result id] \
+        [dict get $result name]
+} -result {12345 Alice}
+
+test ffi-call-serialise {FFI call: Serialise via C library} -body {
+    set user [dict create id 12345 name "Alice"]
+    set gbln [::gbln::to_string $user]
+
+    list \
+        [expr {[string length $gbln] > 0}] \
+        [expr {[string first "id" $gbln] != -1}] \
+        [expr {[string first "Alice" $gbln] != -1}]
+} -result {1 1 1}
+
+test ffi-error-handling {FFI error handling} -body {
+    # Test invalid syntax
+    set error1 [catch {::gbln::parse {invalid{syntax}} msg]
+
+    # Test invalid type
+    set error2 [catch {::gbln::parse {value<invalid>(42)}} msg]
+
+    # Test out of range
+    set error3 [catch {::gbln::parse {value<i8>(999)}} msg]
+
+    list $error1 $error2 $error3
+} -result {1 1 1}
+
+cleanupTests

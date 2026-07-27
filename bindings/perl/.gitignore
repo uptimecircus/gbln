@@ -1,0 +1,42 @@
+# Build outputs
+dist/
+blib/
+_build/
+Build
+Makefile
+Makefile.old
+pm_to_blib
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+
+# Dependencies
+local/
+vendor/
+
+# Test coverage
+cover_db/
+nytprof/
+nytprof.out
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.perl-version
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# CPAN distribution
+MYMETA.yml
+MYMETA.json
+META.yml
+META.json
+MANIFEST.bak

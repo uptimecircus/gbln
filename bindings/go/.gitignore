@@ -1,0 +1,30 @@
+# Build outputs
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+
+# Go build artifacts
+/bin/
+/pkg/
+
+# Test binaries
+*.test
+*.out
+
+# Coverage
+*.coverprofile
+coverage.html
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

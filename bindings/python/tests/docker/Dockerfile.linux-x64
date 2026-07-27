@@ -1,0 +1,28 @@
+# GBLN Python Bindings - Linux x86_64 Test
+# Builds C FFI + Tests Python bindings in one container
+
+FROM rust:1.87-slim
+
+# Install Python and build tools
+RUN apt-get update && \
+    apt-get install -y python3 build-essential && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy FFI source
+COPY core/ffi /build/core/ffi
+COPY core/rust /build/core/rust
+
+# Build FFI (for native architecture - no cross-compilation)
+WORKDIR /build/core/ffi
+RUN cargo build --release
+
+# Install library
+RUN cp target/release/libgbln.so /usr/local/lib/
+RUN ldconfig
+
+# Copy Python bindings
+COPY bindings/python /app
+WORKDIR /app
+
+# Run tests
+CMD ["sh", "-c", "python3 test_quick.py && python3 test_comprehensive.py && echo '✓ Linux x86_64: All tests passed'"]
