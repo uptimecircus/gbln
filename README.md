@@ -6,31 +6,11 @@
 
 **The first type-safe LLM-native data format: Deterministic, Token-Efficient, Memory-Bounded**
 
-[![Specification](https://img.shields.io/badge/specification-v1.0-green)](docs/01-specification.md)
-[![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/tools)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Specification](https://img.shields.io/badge/specification-v1.0-green)](docs/01-specification.md) [![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/tools) [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-[![FreeBSD x64](https://img.shields.io/badge/FreeBSD-x64-red?logo=freebsd&logoColor=white)](#)
-[![FreeBSD ARM64](https://img.shields.io/badge/FreeBSD-ARM64-red?logo=freebsd&logoColor=white)](#)
-[![Linux x64](https://img.shields.io/badge/Linux-x64-yellow?logo=linux&logoColor=black)](#)
-[![Linux ARM64](https://img.shields.io/badge/Linux-ARM64-yellow?logo=linux&logoColor=black)](#)
-[![macOS ARM64](https://img.shields.io/badge/macOS-ARM64-lightgrey?logo=apple&logoColor=black)](#)
-[![Windows x64](https://img.shields.io/badge/Windows-x64-blue?logo=windows&logoColor=white)](#)
+[![FreeBSD x64](https://img.shields.io/badge/FreeBSD-x64-red?logo=freebsd&logoColor=white)](#) [![FreeBSD ARM64](https://img.shields.io/badge/FreeBSD-ARM64-red?logo=freebsd&logoColor=white)](#) [![Linux x64](https://img.shields.io/badge/Linux-x64-yellow?logo=linux&logoColor=black)](#) [![Linux ARM64](https://img.shields.io/badge/Linux-ARM64-yellow?logo=linux&logoColor=black)](#) [![macOS ARM64](https://img.shields.io/badge/macOS-ARM64-lightgrey?logo=apple&logoColor=black)](#) [![Windows x64](https://img.shields.io/badge/Windows-x64-blue?logo=windows&logoColor=white)](#)
 
-[![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/rust)
-[![C](https://img.shields.io/badge/C-v0.9.0-green?logo=c&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/ffi)
-[![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/cpp)
-[![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/python)
-[![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/javascript)
-[![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/go)
-[![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/swift)
-[![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/kotlin)
-[![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/java)
-[![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/csharp)
-[![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/ruby)
-[![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/php)
-[![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/perl)
-[![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/tcl)
+[![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/rust) [![C](https://img.shields.io/badge/C-v0.9.0-green?logo=c&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/ffi) [![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/cpp) [![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/python) [![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/javascript) [![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/go) [![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/swift) [![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/kotlin) [![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/java) [![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/csharp) [![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/ruby) [![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/php) [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/perl) [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/tcl)
 
 **Unix (Linux, macOS, FreeBSD):**
 ```bash
