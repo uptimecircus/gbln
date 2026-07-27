@@ -2,13 +2,13 @@
 # Supports: Windows x64
 #
 # Usage:
-#   irm https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1 | iex
-#   iwr -useb https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.ps1 | iex
+#   iwr -useb https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.ps1 | iex
 
 $ErrorActionPreference = 'Stop'
 
 # Configuration
-$Repo = "gbln-org/gbln-cli"
+$Repo = "ProVivianVossNet/gbln"
 $InstallDir = if ($env:GBLN_INSTALL_DIR) { $env:GBLN_INSTALL_DIR } else { "$env:USERPROFILE\.gbln\bin" }
 $Version = if ($env:GBLN_VERSION) { $env:GBLN_VERSION } else { "latest" }
 

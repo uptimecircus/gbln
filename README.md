@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="https://gitlab.com/gbln.org/gbln/-/raw/main/logo.svg" alt="GBLN Logo" width="120" height="120">
+<img src="logo.svg" alt="GBLN Logo" width="120" height="120">
 
 # GBLN - Goblin Bounded Lean Notation
 
 **The first type-safe LLM-native data format: Deterministic, Token-Efficient, Memory-Bounded**
 
 [![Specification](https://img.shields.io/badge/specification-v1.0-green)](docs/01-specification.md)
-[![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://gitlab.com/gbln.org/tools/cli)
+[![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/tools)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 [![FreeBSD x64](https://img.shields.io/badge/FreeBSD-x64-red?logo=freebsd&logoColor=white)](#)
@@ -17,29 +17,29 @@
 [![macOS ARM64](https://img.shields.io/badge/macOS-ARM64-lightgrey?logo=apple&logoColor=black)](#)
 [![Windows x64](https://img.shields.io/badge/Windows-x64-blue?logo=windows&logoColor=white)](#)
 
-[![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://gitlab.com/gbln.org/core/rust)
-[![C](https://img.shields.io/badge/C-v0.9.0-green?logo=c&logoColor=white)](https://gitlab.com/gbln.org/core/ffi)
-[![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://gitlab.com/gbln.org/bindings/cpp)
-[![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://gitlab.com/gbln.org/bindings/python)
-[![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://gitlab.com/gbln.org/bindings/javascript)
-[![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://gitlab.com/gbln.org/bindings/go)
-[![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://gitlab.com/gbln.org/bindings/swift)
-[![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://gitlab.com/gbln.org/bindings/kotlin)
-[![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://gitlab.com/gbln.org/bindings/java)
-[![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://gitlab.com/gbln.org/bindings/csharp)
-[![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://gitlab.com/gbln.org/bindings/ruby)
-[![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://gitlab.com/gbln.org/bindings/php)
-[![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://gitlab.com/gbln.org/bindings/perl)
-[![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://gitlab.com/gbln.org/bindings/tcl)
+[![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/rust)
+[![C](https://img.shields.io/badge/C-v0.9.0-green?logo=c&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/ffi)
+[![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/cpp)
+[![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/python)
+[![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/javascript)
+[![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/go)
+[![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/swift)
+[![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/kotlin)
+[![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/java)
+[![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/csharp)
+[![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/ruby)
+[![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/php)
+[![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/perl)
+[![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/tcl)
 
 **Unix (Linux, macOS, FreeBSD):**
 ```bash
-curl -fsSL https://gitlab.com/gbln.org/start/installer/-/raw/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://gitlab.com/gbln.org/start/installer/-/raw/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.ps1 | iex
 ```
 
 </div>
@@ -305,12 +305,12 @@ sensor{device_id<s16>(SENS-001)temperature<f32>(22.5)humidity<u8>(65)battery<u8>
 
 **Linux / macOS / FreeBSD:**
 ```bash
-curl -fsSL https://gitlab.com/gbln.org/start/installer/-/raw/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://gitlab.com/gbln.org/start/installer/-/raw/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.ps1 | iex
 ```
 
 **What it does:**
@@ -324,7 +324,7 @@ irm https://gitlab.com/gbln.org/start/installer/-/raw/main/install.ps1 | iex
 **Alternative: Build from source**
 
 ```bash
-git clone https://gitlab.com/gbln.org/tools/cli.git
+git clone https://github.com/ProVivianVossNet/gbln/tree/main/tools.git
 cd cli
 cargo build --release
 cargo install --path .
@@ -351,7 +351,7 @@ The GBLN CLI provides comprehensive tools for working with GBLN files:
 9. **`gbln init`** - Initialise GBLN in your project (14 languages supported)
 10. **`gbln completions`** - Generate shell auto-completion scripts (bash, zsh, fish, powershell, elvish)
 
-See [gbln-cli](https://gitlab.com/gbln.org/tools/cli) for complete documentation.
+See [gbln-cli](https://github.com/ProVivianVossNet/gbln/tree/main/tools) for complete documentation.
 
 ### Install Parser Libraries (v0.9.0)
 
@@ -369,7 +369,7 @@ npm install gbln  # Coming soon to npm
 go get github.com/gbln-org/gbln-go@v0.9.0
 
 # Swift (Package.swift)
-.package(url: "https://gitlab.com/gbln.org/bindings/swift.git", from: "0.9.0")
+.package(url: "https://github.com/ProVivianVossNet/gbln.git", from: "0.9.0")
 
 # Kotlin/Java (Maven)
 <dependency>
@@ -382,7 +382,7 @@ go get github.com/gbln-org/gbln-go@v0.9.0
 dotnet add package GBLN --version 0.9.0
 
 # C++
-git clone https://gitlab.com/gbln.org/bindings/cpp.git
+git clone https://github.com/ProVivianVossNet/gbln.git
 
 # Ruby
 gem install gbln  # Coming soon to RubyGems
@@ -428,7 +428,7 @@ python example.py
 **Try the Examples:**
 ```bash
 # Clone with examples
-git clone https://gitlab.com/gbln.org/gbln.git
+git clone https://github.com/ProVivianVossNet/gbln.git
 cd gbln/benchmarks
 
 # Examine real-world data
@@ -500,26 +500,26 @@ This repository serves as the central hub for the GBLN ecosystem. All implementa
 | Badge | Component | Status |
 |-------|-----------|--------|
 | | **[📋 Specification](docs/)** - The GBLN format specification (this repo) | ✅ v1.0 |
-| [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://gitlab.com/gbln.org/core/rust) | **[Rust Core](https://gitlab.com/gbln.org/core/rust)** - Reference implementation and parser library | ✅ v0.9.0 |
-| [![C FFI](https://img.shields.io/badge/C%20FFI-v0.9.0-green?logo=c&logoColor=white)](https://gitlab.com/gbln.org/core/ffi) | **[C FFI](https://gitlab.com/gbln.org/core/ffi)** - C interface layer for language bindings (8 platforms) | ✅ v0.9.0 |
-| [![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://gitlab.com/gbln.org/tools/cli) | **[CLI Tools](https://gitlab.com/gbln.org/tools/cli)** - Command-line tools (parse, write, read, format, convert, watch, info, batch, init, completions) | ✅ v0.9.0 |
+| [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/rust) | **[Rust Core](https://github.com/ProVivianVossNet/gbln/tree/main/core/rust)** - Reference implementation and parser library | ✅ v0.9.0 |
+| [![C FFI](https://img.shields.io/badge/C%20FFI-v0.9.0-green?logo=c&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/ffi) | **[C FFI](https://github.com/ProVivianVossNet/gbln/tree/main/core/ffi)** - C interface layer for language bindings (8 platforms) | ✅ v0.9.0 |
+| [![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/tools) | **[CLI Tools](https://github.com/ProVivianVossNet/gbln/tree/main/tools)** - Command-line tools (parse, write, read, format, convert, watch, info, batch, init, completions) | ✅ v0.9.0 |
 
 ### Language Bindings
 
 | Badge | Component | Status |
 |-------|-----------|--------|
-| [![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://gitlab.com/gbln.org/bindings/python) | **[Python](https://gitlab.com/gbln.org/bindings/python)** - Python bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://gitlab.com/gbln.org/bindings/javascript) | **[JavaScript/TS](https://gitlab.com/gbln.org/bindings/javascript)** - WASM bindings (FS-disabled) | ✅ v0.9.0 |
-| [![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://gitlab.com/gbln.org/bindings/kotlin) | **[Kotlin](https://gitlab.com/gbln.org/bindings/kotlin)** - Android/JVM bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://gitlab.com/gbln.org/bindings/go) | **[Go](https://gitlab.com/gbln.org/bindings/go)** - Go bindings (FS-enabled, XZ, bidirectional, 8 platforms) | ✅ v0.9.0 |
-| [![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://gitlab.com/gbln.org/bindings/swift) | **[Swift](https://gitlab.com/gbln.org/bindings/swift)** - iOS/macOS/watchOS/tvOS bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://gitlab.com/gbln.org/bindings/java) | **[Java](https://gitlab.com/gbln.org/bindings/java)** - Java bindings (FS-enabled, XZ, JNA-based, 8 platforms) | ✅ v0.9.0 |
-| [![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://gitlab.com/gbln.org/bindings/csharp) | **[C#](https://gitlab.com/gbln.org/bindings/csharp)** - .NET 6/7/8 bindings (FS-enabled, XZ, P/Invoke, 8 platforms) | ✅ v0.9.0 |
-| [![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://gitlab.com/gbln.org/bindings/cpp) | **[C++](https://gitlab.com/gbln.org/bindings/cpp)** - C++17/20 bindings (FS-enabled, XZ, RAII, std::variant, 8 platforms) | ✅ v0.9.0 |
-| [![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://gitlab.com/gbln.org/bindings/ruby) | **[Ruby](https://gitlab.com/gbln.org/bindings/ruby)** - Ruby bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://gitlab.com/gbln.org/bindings/php) | **[PHP](https://gitlab.com/gbln.org/bindings/php)** - PHP bindings (FS-enabled, XZ, FFI, 8 platforms) | ✅ v0.9.0 |
-| [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://gitlab.com/gbln.org/bindings/perl) | **[Perl](https://gitlab.com/gbln.org/bindings/perl)** - Perl bindings (FS-enabled, XZ, FFI::Platypus, 8 platforms) | ✅ v0.9.0 |
-| [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://gitlab.com/gbln.org/bindings/tcl) | **[Tcl](https://gitlab.com/gbln.org/bindings/tcl)** - Tcl bindings (FS-enabled, XZ, TEA-compliant, 8 platforms) | ✅ v0.9.0 |
+| [![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/python) | **[Python](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/python)** - Python bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/javascript) | **[JavaScript/TS](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/javascript)** - WASM bindings (FS-disabled) | ✅ v0.9.0 |
+| [![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/kotlin) | **[Kotlin](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/kotlin)** - Android/JVM bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/go) | **[Go](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/go)** - Go bindings (FS-enabled, XZ, bidirectional, 8 platforms) | ✅ v0.9.0 |
+| [![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/swift) | **[Swift](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/swift)** - iOS/macOS/watchOS/tvOS bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/java) | **[Java](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/java)** - Java bindings (FS-enabled, XZ, JNA-based, 8 platforms) | ✅ v0.9.0 |
+| [![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/csharp) | **[C#](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/csharp)** - .NET 6/7/8 bindings (FS-enabled, XZ, P/Invoke, 8 platforms) | ✅ v0.9.0 |
+| [![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/cpp) | **[C++](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/cpp)** - C++17/20 bindings (FS-enabled, XZ, RAII, std::variant, 8 platforms) | ✅ v0.9.0 |
+| [![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/ruby) | **[Ruby](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/ruby)** - Ruby bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/php) | **[PHP](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/php)** - PHP bindings (FS-enabled, XZ, FFI, 8 platforms) | ✅ v0.9.0 |
+| [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/perl) | **[Perl](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/perl)** - Perl bindings (FS-enabled, XZ, FFI::Platypus, 8 platforms) | ✅ v0.9.0 |
+| [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/tcl) | **[Tcl](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/tcl)** - Tcl bindings (FS-enabled, XZ, TEA-compliant, 8 platforms) | ✅ v0.9.0 |
 
 ### Editor Support
 
@@ -541,13 +541,13 @@ This repository serves as the central hub for the GBLN ecosystem. All implementa
 
 ```bash
 # Clone only the specification
-git clone https://gitlab.com/gbln.org/gbln.git
+git clone https://github.com/ProVivianVossNet/gbln.git
 
 # Clone with all implementation repositories
-git clone --recursive https://gitlab.com/gbln.org/gbln.git
+git clone --recursive https://github.com/ProVivianVossNet/gbln.git
 
 # Clone a specific implementation
-git clone https://gitlab.com/gbln.org/core/rust.git
+git clone https://github.com/ProVivianVossNet/gbln.git
 
 # Initialise submodules after regular clone
 git submodule update --init --recursive
@@ -574,7 +574,7 @@ GBLN is open-source and welcomes contributions:
 - **Editor Support**: Create plugins for your editor
 - **Documentation**: Improve guides and examples
 
-Open an issue or merge request in any of our [repositories](https://gitlab.com/gbln.org) to get started!
+Open an issue or a pull request on [the repository](https://github.com/ProVivianVossNet/gbln) to get started. The specification, both cores and every binding live in the one tree, so a single clone is all it takes.
 
 ---
 
@@ -591,7 +591,8 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 **Project Lead**: Vivian Voss  
 **Email**: ask+gbln@vvoss.dev  
 **Website**: gbln.dev *(coming soon)*  
-**GitLab**: [gitlab.com/gbln.org](https://gitlab.com/gbln.org)
+**Source**: [github.com/ProVivianVossNet/gbln](https://github.com/ProVivianVossNet/gbln)  
+**Documentation**: [pro.vivianvoss.net/gbln](https://pro.vivianvoss.net/gbln)
 
 ---
 
@@ -605,7 +606,7 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 
 <div align="center">
 
-<img src="https://gitlab.com/gbln.org/gbln/-/raw/main/logo.svg" alt="GBLN" width="80" height="80">
+<img src="logo.svg" alt="GBLN" width="80" height="80">
 
 *GBLN - Goblin Bounded Lean Notation*  
 *The first type-safe, memory-bounded LLM-native data format*

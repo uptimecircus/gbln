@@ -3,8 +3,8 @@
 # Supports: Linux (x64, ARM64), FreeBSD (x64, ARM64), macOS (ARM64)
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
-#   wget -qO- https://raw.githubusercontent.com/gbln-org/gbln-cli/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.sh | bash
+#   wget -qO- https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.sh | bash
 
 set -e
 
@@ -16,7 +16,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 # Configuration
-REPO="gbln-org/gbln-cli"
+REPO="ProVivianVossNet/gbln"
 INSTALL_DIR="${GBLN_INSTALL_DIR:-$HOME/.local/bin}"
 VERSION="${GBLN_VERSION:-latest}"
 
