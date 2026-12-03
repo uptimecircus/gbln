@@ -11,6 +11,11 @@ keywords = ["parser", "serialization", "llm", "type-safe", "validation"]
 categories = ["parser-implementations", "encoding"]
 readme = "README.md"
 
+# Tests live in tests/ only: no unit-test or doc-test pass over the sources.
+[lib]
+test = false
+doctest = false
+
 [dependencies]
 # XZ compression for I/O format - optional for WASM compatibility
 xz2 = { version = "0.1", optional = true }
