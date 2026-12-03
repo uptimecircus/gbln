@@ -284,6 +284,41 @@ impl<'a> Lexer<'a> {
         }
     }
 
+    /// Read the name of a type hint, the lexer standing after `<`, and
+    /// consume the closing `>`. Whitespace around the name is allowed. The
+    /// name ends at `>`, at a structure character or at a line break;
+    /// anything but `>` there is a syntax error. Returns the name, trimmed,
+    /// with the line and column of the first character after `<`.
+    pub(crate) fn read_type_name(&mut self) -> Result<(String, usize, usize), Error> {
+        let (line, column) = (self.line, self.column);
+        let mut name = String::new();
+        loop {
+            match self.peek_char() {
+                Some('>') => {
+                    self.advance();
+                    let trimmed = name.trim_matches(is_whitespace).to_string();
+                    return Ok((trimmed, line, column));
+                }
+                None | Some('(' | ')' | '[' | ']' | '{' | '}' | '<' | '\n' | '\r') => {
+                    return Err(Error::new(
+                        if self.peek_char().is_none() {
+                            ErrorKind::UnexpectedEof
+                        } else {
+                            ErrorKind::UnexpectedCharacter
+                        },
+                        self.line,
+                        self.column,
+                        "Expected '>' to close the type hint".to_string(),
+                    ))
+                }
+                Some(ch) => {
+                    name.push(ch);
+                    self.advance();
+                }
+            }
+        }
+    }
+
     /// Read one item of a typed array: a word that ends at whitespace or
     /// `]`. Escapes are decoded; parentheses and `:|` are content.
     /// Returns `None` once the closing `]` is reached (and consumed).

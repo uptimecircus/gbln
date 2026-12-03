@@ -152,26 +152,16 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// Parse type hint: <type>. The name and `>` are always lexed as
-    /// tokens, also inside a mixed array.
+    /// Parse type hint: <type>. The name is read as raw text up to `>`,
+    /// also inside a mixed array; anything that is not a valid hint is an
+    /// Invalid type hint at the first character after `<`.
     fn parse_type_hint(&mut self) -> Result<TypeHint, Error> {
         if !matches!(self.current_token, Token::LAngle) {
             return Err(self.error_at_token(ErrorKind::UnexpectedToken, "Expected '<'".to_string()));
         }
-        self.advance_as_token()?;
-        let (line, column) = (self.lexer.token_line(), self.lexer.token_column());
-
-        let type_str = match &self.current_token {
-            Token::Key(t) | Token::Type(t) => t.clone(),
-            _ => {
-                return Err(self
-                    .error_at_token(ErrorKind::InvalidTypeHint, "Expected type hint".to_string()))
-            }
-        };
-        self.advance_as_token()?;
-        self.expect(Token::RAngle)?;
-
-        TypeHint::from_str(&type_str)
+        let (name, line, column) = self.lexer.read_type_name()?;
+        self.advance()?;
+        TypeHint::from_str(&name)
             .map_err(|e| Error::new(ErrorKind::InvalidTypeHint, line, column, e))
     }
 
@@ -251,13 +241,6 @@ impl<'a> Parser<'a> {
             ));
         }
         self.open.push(mixed_array);
-        Ok(())
-    }
-
-    /// Advance to the next token, never reading a bare word
-    fn advance_as_token(&mut self) -> Result<(), Error> {
-        self.lexer.set_in_mixed_array(false);
-        self.current_token = self.lexer.next_token()?;
         Ok(())
     }
 

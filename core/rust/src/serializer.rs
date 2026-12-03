@@ -198,16 +198,19 @@ fn scalar_parts(value: &Value) -> Result<(TypeHint, String), Error> {
 }
 
 /// Text as an item of a typed array: escaped, and refused where it is
-/// empty, holds a space or `]`, or starts with `:|`, since it would then
-/// read back otherwise
+/// empty, starts with `:|`, or holds a space or `]` that no backslash pairs
+/// with, since it would then read back otherwise
 fn item_word(text: &str) -> Result<String, Error> {
-    if text.is_empty() || text.starts_with(":|") || text.contains([' ', ']']) {
-        return Err(refusal(
+    let refused = || {
+        refusal(
             ErrorKind::TypeMismatch,
             &format!("'{}' cannot stand as an item", text),
-        ));
+        )
+    };
+    if text.is_empty() || text.starts_with(":|") {
+        return Err(refused());
     }
-    Ok(escape_text(text))
+    escape_chars(text, |c| c == ' ' || c == ']').ok_or_else(refused)
 }
 
 /// Text as a bare word in a mixed array: an item word that also starts
@@ -222,21 +225,38 @@ fn bare_word(text: &str) -> Result<String, Error> {
     item_word(text)
 }
 
-/// Escape text for content: backslash, both parentheses, LF, CR and tab
+/// Escape text for value content
 fn escape_text(s: &str) -> String {
+    escape_chars(s, |_| false).unwrap_or_default()
+}
+
+/// Escape `(`, `)`, LF, CR and tab. A backslash that forms an unknown
+/// escape with the next character is written as it stands, so the pair
+/// reads back as written; every other backslash is written as `\\`.
+/// Returns None if a character the caller refuses stands unpaired.
+fn escape_chars(s: &str, refuse: impl Fn(char) -> bool) -> Option<String> {
     let mut out = String::with_capacity(s.len());
-    for ch in s.chars() {
+    let mut chars = s.chars().peekable();
+    while let Some(ch) = chars.next() {
         match ch {
-            '\\' => out.push_str("\\\\"),
+            '\\' => match chars.peek() {
+                Some(&next) if !matches!(next, '\\' | '(' | ')' | 'n' | 'r' | 't') => {
+                    out.push('\\');
+                    out.push(next);
+                    chars.next();
+                }
+                _ => out.push_str("\\\\"),
+            },
             '(' => out.push_str("\\("),
             ')' => out.push_str("\\)"),
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
-            _ => out.push(ch),
+            c if refuse(c) => return None,
+            c => out.push(c),
         }
     }
-    out
+    Some(out)
 }
 
 /// `nan`, `inf`, `-inf`, or the shortest text that reads back the same

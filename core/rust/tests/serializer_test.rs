@@ -87,9 +87,11 @@ fn t_untyped_values_stay_untyped() {
 #[test]
 fn t_text_is_escaped() {
     assert_eq!(
-        mini("t<s32>(a\\(b\\)c\\\\d\\ne)"),
-        "t<s32>(a\\(b\\)c\\\\d\\ne)"
+        mini("t<s32>(a\\(b\\)c\\\\n\\ne)"),
+        "t<s32>(a\\(b\\)c\\\\n\\ne)"
     );
+    // A backslash that forms an unknown escape is written as it stands
+    assert_eq!(mini("t<s32>(c\\\\d)"), "t<s32>(c\\d)");
     assert_eq!(mini("f<s32>(f(x))"), "f<s32>(f\\(x\\))");
     assert_eq!(mini("u<s16>(http://x:|y)"), "u<s16>(http://x:|y)");
 }

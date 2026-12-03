@@ -246,7 +246,7 @@ fn t_string_hints_take_any_positive_length() {
     assert_eq!(field("a<s08>(x)", "a"), Value::Str("x".into(), 8));
     assert_eq!(field("a<s3>(abc)", "a"), Value::Str("abc".into(), 3));
     assert_eq!(refused("a<s0>()").0, ErrorKind::InvalidTypeHint);
-    assert_eq!(refused("a<s+8>(x)").0, ErrorKind::UnexpectedCharacter);
+    assert_eq!(refused("a<s+8>(x)").0, ErrorKind::InvalidTypeHint);
 }
 
 // Writer: escapes make every string read back as itself
@@ -305,4 +305,52 @@ fn t_bytes_that_are_not_utf8_are_refused_where_they_stand() {
         (e.kind, e.line, e.column),
         (ErrorKind::InvalidEncoding, 2, 8)
     );
+}
+
+// 1.0.2 (a): whitespace and comments between key, hint and bracket;
+// whitespace around the name inside the angle brackets
+#[test]
+fn t_whitespace_between_key_hint_and_bracket() {
+    assert_eq!(field("a <i8> (1)", "a"), Value::I8(1));
+    assert_eq!(field("a< i8 >(1)", "a"), Value::I8(1));
+    assert_eq!(field("a :| c\n<i8>\n(1)", "a"), Value::I8(1));
+    assert_eq!(field("t <s8> [x y]", "t").as_array().map(Vec::len), Some(2));
+}
+
+// 1.0.2 (b): a space or ']' paired with a backslash in a word reads back
+#[test]
+fn t_escaped_space_and_bracket_in_words_round_trip() {
+    for input in ["a<s8>[x\\ y z\\]w]", "m[x\\ y z\\]w]"] {
+        let v = parse(input).unwrap();
+        let written = to_string(&v).unwrap();
+        assert_eq!(written, input);
+        assert_eq!(parse(&written).unwrap(), v);
+    }
+    let unpaired = Value::Array(vec![Value::Untyped("x y".into())]);
+    assert_eq!(
+        to_string(&unpaired).unwrap_err().kind,
+        ErrorKind::TypeMismatch
+    );
+}
+
+// 1.0.2 (c): anything between < and > that is no hint is an invalid type
+// hint at the first character after <; a missing > is a syntax error
+#[test]
+fn t_malformed_hints_are_invalid_type_hints() {
+    for input in [
+        "a<s-1>(x)",
+        "a<s+8>(x)",
+        "a<s 8>(x)",
+        "a<>(1)",
+        "a<x9>(1)",
+        "a<s0>()",
+    ] {
+        assert_eq!(
+            refused(input),
+            (ErrorKind::InvalidTypeHint, 1, 3),
+            "{}",
+            input
+        );
+    }
+    assert_eq!(refused("a<i8(1)").0, ErrorKind::UnexpectedCharacter);
 }
