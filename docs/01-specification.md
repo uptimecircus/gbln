@@ -1,9 +1,9 @@
-# GBLN Specification v1.0
+# GBLN Specification v1.0.1
 ## Formal Language Specification
 
-**Version**: 1.0  
-**Date**: 2025-01-21  
-**Status**: Final  
+**Version**: 1.0.1  
+**Date**: 2026-12-03 (1.0: 2025-01-21)  
+**Status**: Final; 1.0.1 clarifies 1.0 without changing what a valid document means, except where Appendix C says so  
 **Authors**: Vivian Voss
 
 ---
@@ -27,7 +27,7 @@
 
 ### Scope
 
-This document defines the complete syntax, semantics, and behaviour of the GBLN (Goblin Bounded Lean Notation) serialisation format version 1.0.
+This document defines the complete syntax, semantics, and behaviour of the GBLN (Goblin Bounded Lean Notation) serialisation format version 1.0.1.
 
 **Design Goals:**
 1. **LLM-optimised**: 84% fewer tokens than JSON for AI contexts via I/O format
@@ -48,7 +48,7 @@ value  = <type optional> + content
 
 **Rule 2: Content Types**
 ```
-(...)  → Single value (type REQUIRED)
+(...)  → Single value (type OPTIONAL: without one it is untyped and inferred)
 {...}  → Object       (type NOT USED)
 [...]  → Array        (type OPTIONAL, depends on items)
 ```
@@ -99,7 +99,9 @@ Whitespace characters are:
 - Line Feed (U+000A)
 - Carriage Return (U+000D)
 
-Whitespace is **OPTIONAL** between tokens except where explicitly required.
+Whitespace is **OPTIONAL** between tokens except where explicitly required. Wherever this specification says "whitespace" it means exactly these four characters, never other Unicode spaces such as U+00A0.
+
+A line break is LF, CR, or CR followed by LF; each counts as one.
 
 **Examples:**
 ```gbln
@@ -115,7 +117,7 @@ user{
 
 ### Comments
 
-Comments begin with `:| ` (colon, pipe, space) and extend to the end of the line.
+Comments begin with `:|` (colon, pipe) and extend to the next line break (LF or CR) or the end of input; a last comment needs no line break. A space after the marker is conventional, not required.
 
 **Syntax:**
 ```
@@ -125,8 +127,8 @@ Comments begin with `:| ` (colon, pipe, space) and extend to the end of the line
 **Rules:**
 - Comments **MAY** appear on their own line
 - Comments **MAY** appear after any complete token
-- Comments **MUST NOT** appear inside value literals
-- The character sequence `:| ` is reserved exclusively for comments
+- A comment is recognised only **between tokens**. Inside value content `(...)` and inside an item of a typed array, `:|` is ordinary content and starts no comment
+- A colon that is not followed by `|` is not a comment and, between tokens, is an error
 
 **Examples:**
 ```gbln
@@ -142,9 +144,10 @@ user{
 :| Each line needs :|
 ```
 
-**Invalid:**
+**Content, not a comment:**
 ```gbln
-name<s32>(Ali:| commentce)  :| ERROR: Comment inside value
+url<s64>(http://x:|y)         :| the value is "http://x:|y"
+note<s32>(a :| b)             :| the value is "a :| b"
 ```
 
 ### Identifiers
@@ -197,58 +200,60 @@ The following character sequences are reserved:
 ### Complete Grammar
 
 ```ebnf
-(* GBLN Grammar v1.0 - Extended Backus-Naur Form *)
+(* GBLN Grammar v1.0.1 - Extended Backus-Naur Form *)
 
 (* Core Concept: Every record is EITHER single-value OR multi-value *)
 (* This makes parsing deterministic and unambiguous *)
 
-(* Document Structure *)
-document     = value ;
-value        = object | array | key_value ;
+(* Document Structure: a sequence of named records, one key scope *)
+document     = ws , { record , ws } ;
+record       = key_value | named_object | named_array | named_typed_array ;
+named_object = identifier , object ;
+named_array  = identifier , array ;
+named_typed_array = identifier , typed_items ;
+
+(* Fragment: one value without a name. Files hold documents; bindings
+ * MAY read and write a fragment, so that every value round-trips. *)
+fragment     = ws , ( typed_value | object | array | typed_items ) , ws ;
 
 (* Two fundamental patterns:
- * 1. Single Value Record:  identifier<type>(value)
- * 2. Multi Value Record:   identifier<type?>{...} or identifier<type?>[...]
+ * 1. Single Value Record:  identifier<type>(value) or identifier(value)
+ * 2. Multi Value Record:   identifier{...}, identifier[...] or identifier<type>[...]
  *)
 
-(* Objects *)
-object       = "{" , ws , [ key_values ] , ws , "}" ;
-key_values   = key_value , { ws , key_value } ;
+(* Objects: a scope of named records *)
+object       = "{" , ws , { record , ws } , "}" ;
 
-(* Key-Value Pairs *)
-key_value    = identifier , "<" , type_hint , ">" , "(" , value_content , ")" ;
+(* Key-Value Pairs: the type hint is optional; without it the value is untyped *)
+key_value    = identifier , [ "<" , type_hint , ">" ] , "(" , value_content , ")" ;
 
-(* Arrays *)
-array        = "[" , ws , [ array_items ] , ws , "]" ;
-
-array_items  = typed_array 
-             | mixed_array
-             | object_array ;
-
-(* Typed Array: All elements same type *)
-typed_array  = identifier , "<" , type_hint , ">" , "[" , ws , [ values ] , ws , "]" ;
-values       = value_content , { ws , value_content } ;
-
-(* Mixed Array: Each element explicitly typed *)
-mixed_array  = typed_value , { ws , typed_value } ;
+(* Mixed and object arrays: items without a name *)
+array        = "[" , ws , { item , ws } , "]" ;
+item         = typed_value | object | array | typed_items | bare_word ;
 typed_value  = "<" , type_hint , ">" , "(" , value_content , ")" ;
 
-(* Object Array: Array of objects *)
-object_array = object , { ws , object } ;
+(* Bare word: an untyped item of a mixed array *)
+bare_word    = word_start , { word_char } ;
+word_start   = ( any_char - ( whitespace | "<" | ">" | "{" | "}" | "[" | "]" | "(" | ")" | "\\" ) ) | escape ;
 
-(* Value Content *)
-value_content = { value_char } ;
-value_char    = ( any_char - ( ")" | "\\" ) )
-              | escaped_char ;
+(* Typed array: one hint, items separated by whitespace *)
+typed_items  = "<" , type_hint , ">" , "[" , ws , { word , ws } , "]" ;
+word         = word_char , { word_char } ;
+word_char    = ( any_char - ( whitespace | "]" | "\\" ) ) | escape ;
 
-escaped_char  = "\\" , ( "\\" | "(" | ")" | "n" | "r" | "t" ) ;
+(* Value Content: balanced parentheses are content *)
+value_content = { content_char | "(" , value_content , ")" } ;
+content_char  = ( any_char - ( "(" | ")" | "\\" ) ) | escape ;
+
+(* Escapes: six are decoded, any other is kept as written *)
+escape        = "\\" , any_char ;
 
 (* Type Hints *)
 type_hint    = int_type | float_type | string_type | bool_type | null_type ;
 
 int_type     = ( "i" | "u" ) , ( "8" | "16" | "32" | "64" ) ;
 float_type   = "f" , ( "32" | "64" ) ;
-string_type  = "s" , positive_integer ;
+string_type  = "s" , positive_integer ;     (* value at least 1; leading zeros allowed *)
 bool_type    = "b" ;
 null_type    = "n" ;
 
@@ -260,33 +265,30 @@ letter       = "a" .. "z" | "A" .. "Z" ;
 digit        = "0" .. "9" ;
 positive_integer = digit , { digit } ;
 
-(* Whitespace *)
-ws           = { whitespace } ;
+(* Whitespace, with comments *)
+ws           = { whitespace | comment } ;
 whitespace   = " " | "\t" | "\n" | "\r" ;
 
-(* Comments *)
-comment      = ":|" , { any_char - "\n" } , "\n" ;
+(* Comments: only where ws may stand *)
+comment      = ":|" , { any_char - ( "\n" | "\r" ) } ;
 
 (* Notes:
- * 1. Comments are preprocessed and removed before parsing
- * 2. Value content parsing tracks parenthesis depth for nested parens
- * 3. Angle brackets in value content are allowed (not delimiters there)
+ * 1. ws includes comments; a comment never starts inside value content
+ *    or inside a word of a typed array
+ * 2. Value content tracks parenthesis depth; an escaped parenthesis does
+ *    not count
+ * 3. Angle brackets, braces and brackets in value content are literal
+ * 4. A type hint stands before "(" or "[" only, never before "{"
+ * 5. A bare word is followed by whitespace or "]"; ":|" where a bare word
+ *    would start begins a comment, inside a word it is content
  *)
 ```
 
 ### Parsing Rules
 
-#### 1. Comment Preprocessing
+#### 1. Comments Between Tokens
 
-Before parsing, implementations **MUST** strip comments:
-
-```
-For each line in input:
-    If line contains ":|":
-        Remove everything from ":|" to end of line
-    Endif
-Endfor
-```
+Comments are recognised by the tokeniser **between tokens only**, exactly where whitespace may stand. Implementations **MUST NOT** strip comments line by line before parsing: that would cut into values holding `:|`.
 
 #### 2. Deterministic Structure Recognition
 
@@ -299,8 +301,9 @@ identifier<type>(value)
 
 **Pattern 2: Multi Value Record (Container)**
 ```
-identifier<type optional>{key-value pairs}   :| Object
-identifier<type optional>[array items]        :| Array
+identifier{key-value pairs}                   :| Object (no type hint)
+identifier[array items]                       :| Mixed or object array
+identifier<type>[items]                       :| Typed array
 ```
 
 **Parsing Algorithm:**
@@ -338,7 +341,7 @@ content = ""
 
 while current_char exists:
     if current_char == '\\':
-        process_escape_sequence()
+        process_escape_sequence()   # consumes both characters; depth unchanged
     elsif current_char == '(':
         depth += 1
         content += current_char
@@ -399,9 +402,14 @@ html<s256>(<h1>Hello</h1>)
 For each character:
     IF inside '(' ... ')':
         PRESERVE all whitespace (part of value)
+    ELSE IF between two items of a typed array, or after a bare word
+            that another item of a mixed array follows:
+        WRITE exactly one space (it separates the items)
     ELSE:
         REMOVE all whitespace (structural only)
 ```
+
+`numbers<i32>[1 2 3]` stays `numbers<i32>[1 2 3]` in MINI GBLN; `[123]` would be another value.
 
 **Examples:**
 
@@ -441,7 +449,32 @@ Compressed I/O (.io.gbln.xz) - 73% smaller than original
 
 ### Overview
 
-GBLN provides **strongly-typed**, **bounded** data types. Every value **MUST** have an explicit type hint.
+GBLN provides **strongly-typed**, **bounded** data types. A type hint is **OPTIONAL**: start without types and add them field by field; typed and untyped values mix freely in one file. A typed value is validated against its hint at parse time.
+
+### Untyped Values
+
+A single value written without a hint, `key(content)`, and a bare word in a mixed array, `[42 hello]`, are **untyped**. An implementation **MUST** keep an untyped value's content as written and **MUST** infer its type by this fixed order, first match wins:
+
+| Order | Content | Inferred type |
+|-------|---------|---------------|
+| 1 | empty, or exactly `null` | null |
+| 2 | exactly `t`, `f`, `true` or `false` | boolean |
+| 3 | a decimal integer (Integer Types) within the range of i64 | i64 |
+| 4 | a float (Float Types), including `inf`, `+inf`, `-inf`, `nan` | f64 |
+| 5 | anything else | string without a bound |
+
+The match is exact and case-sensitive: `TRUE` and `Null` are strings. Untyped values are never refused at parse time; validation applies to typed values.
+
+```gbln
+name(Alice)          :| string
+age(42)              :| i64
+ratio(0.75)          :| f64
+active(t)            :| boolean
+note()               :| null
+tags[rust 42 t]      :| three untyped items: string, i64, boolean
+```
+
+A writer **MUST** write an untyped value back untyped, with its content as written (escaped), and a typed value with its exact hint.
 
 ### Integer Types
 
@@ -462,9 +495,9 @@ timestamp<i64>(1737475200)
 ```
 
 **Validation:**
-- Value **MUST** parse as a decimal integer
-- Value **MUST** fit within the type's range
-- Leading zeros are allowed: `age<i8>(025)` = 25
+- Value **MUST** parse as a decimal integer: an optional `+` or `-`, then one or more ASCII digits `0`–`9` (no other Unicode digits, no whitespace)
+- Value **MUST** fit within the type's range; a well-formed integer outside it is an **Integer out of range** error, anything else a **Type mismatch**
+- Leading zeros are allowed: `age<i8>(025)` = 25; `-0` is 0
 - Sign **MUST** be `-` for negative, none or `+` for positive
 - Scientific notation **NOT** allowed
 
@@ -503,7 +536,7 @@ file_size<u64>(1099511627776)
 - Value **MUST** parse as a decimal integer
 - Value **MUST** be non-negative
 - Value **MUST** fit within the type's range
-- Sign **MUST NOT** be negative
+- Sign **MUST NOT** be negative, not even for zero: `count<u8>(-0)` is out of range
 
 **Valid:**
 ```gbln
@@ -533,8 +566,9 @@ scientific<f64>(1.23e-10)
 ```
 
 **Validation:**
-- Value **MUST** parse as a floating-point number
-- IEEE 754 special values allowed: `inf`, `-inf`, `nan`
+- Value **MUST** be a decimal float: an optional `+` or `-`; ASCII digits with an optional `.` and at least one digit in all; an optional exponent `e` or `E` with an optional sign and at least one digit
+- Or exactly one of `inf`, `+inf`, `-inf`, `nan`, in lower case. `Inf`, `NaN`, `infinity`, `-nan` and hexadecimal forms are a **Type mismatch**
+- The value is rounded to the width of the type under IEEE 754: too large becomes infinity, too small becomes zero; size alone is never an error
 
 **Valid:**
 ```gbln
@@ -576,7 +610,8 @@ email<s64>(alice@example.com)
 ```
 
 **Validation:**
-- Character count **MUST** be counted using UTF-8 character boundaries
+- Character count **MUST** be the number of Unicode scalar values, without normalisation
+- `s` takes any length of at least 1, leading zeros allowed (`s08` is `s8`); the table lists common lengths, not the only ones. `s0` is an **Invalid type hint**
 - Character count **MUST NOT** exceed the specified maximum
 - Empty strings are allowed: `name<s32>()`
 - Leading/trailing whitespace is **PRESERVED**
@@ -594,7 +629,7 @@ city<s2>(北京)            :| 2 characters, 6 bytes ✅
 greeting<s6>(Hello🔥)     :| 6 characters, 10 bytes ✅
 
 :| Combining characters count separately
-e_acute<s2>(é)            :| 1 or 2 chars depending on normalisation
+e_acute<s2>(é)            :| 1 char if written as U+00E9, 2 if e + U+0301
 ```
 
 **Valid:**
@@ -606,7 +641,7 @@ spaces<s16>(   )                :| Whitespace preserved
 
 **Invalid:**
 ```gbln
-name<s8>(VeryLongNameHere)      :| ERROR: 17 chars > 8
+name<s8>(VeryLongNameHere)      :| ERROR: 16 chars > 8
 ```
 
 ### Boolean Type
@@ -625,7 +660,7 @@ debug<b>(0)
 **Validation:**
 - Value **MUST** be one of: `t`, `f`, `true`, `false`, `1`, `0`
 - Comparison is **case-insensitive**
-- Whitespace is trimmed before comparison
+- Whitespace (the four characters of Lexical Structure, no others) is trimmed before comparison
 
 **Valid:**
 ```gbln
@@ -663,7 +698,7 @@ optional<n>(n)
 **Validation:**
 - Value **MUST** be empty, `n`, or `null`
 - Comparison is **case-insensitive**
-- Whitespace is trimmed
+- Whitespace (the four characters of Lexical Structure, no others) is trimmed
 
 **Valid:**
 ```gbln
@@ -696,7 +731,7 @@ object_name{
 ```
 
 **Rules:**
-- Keys **MUST** be unique within an object
+- Keys **MUST** be unique within an object. The top level of a document is one scope; each object, including each object in an array, is a scope of its own
 - Key order **MUST** be preserved (insertion order)
 - Empty objects are allowed: `empty{}`
 - Whitespace between key-value pairs is **OPTIONAL** but **RECOMMENDED**
@@ -736,8 +771,9 @@ company{
 ```
 
 **Nesting Depth:**
+- Objects, arrays and typed arrays each count as one level
 - Implementations **SHOULD** support at least 64 levels of nesting
-- Implementations **MAY** reject deeper nesting
+- Implementations **MAY** reject deeper nesting, and then **MUST** report **Nesting too deep** rather than fail otherwise
 
 ### Homogeneous Arrays
 
@@ -752,6 +788,7 @@ array_name<type>[value1 value2 value3]
 - Type specified once at array level
 - All elements **MUST** be parseable as the specified type
 - Elements separated by whitespace (not commas)
+- An element is a word: it ends at whitespace or `]`. Escapes apply inside it; parentheses and `:|` are content. An unknown escape keeps both characters, so `\ ` (backslash, space) does not end the word
 - Empty arrays allowed: `numbers<i32>[]`
 
 **Valid:**
@@ -776,11 +813,10 @@ numbers<i32>[
 ]
 ```
 
-**Invalid:**
+**Note:** whitespace always separates items, so a string with a space cannot be one item of a typed array:
 ```gbln
-:| Strings with spaces need object arrays or mixed arrays
-tags<s16>[hello world]   :| ERROR: Parsed as ["hello", "world"]
-                          :| Use tags[<s16>(hello world)] instead
+tags<s16>[hello world]    :| valid: two items, "hello" and "world"
+tags[<s16>(hello world)]  :| one item, "hello world"
 ```
 
 ### Mixed Arrays
@@ -797,8 +833,8 @@ array_name[
 ```
 
 **Rules:**
-- Each element **MUST** have explicit type hint
-- Elements can be any type (including objects and arrays)
+- A single value is written with its hint, `<type>(value)`, or as a bare word, an untyped item (Untyped Values); a bare word ends at whitespace or `]`, escapes apply inside it, and it cannot start with `<`, `>`, `{`, `}`, `[`, `]`, `(` or `)`
+- Objects `{...}`, arrays `[...]` and typed arrays `<type>[...]` are elements too and take no further hint
 - Empty arrays allowed: `mixed[]`
 
 **Valid:**
@@ -888,7 +924,7 @@ Error: Integer out of range
 
 **Requirement:**
 - String character count **MUST NOT** exceed the specified maximum
-- Character count **MUST** use UTF-8 character boundaries
+- Character count **MUST** be the number of Unicode scalar values, without normalisation
 - Empty strings are valid
 
 **Example:**
@@ -1040,7 +1076,7 @@ Implementations **MAY** warn about unknown escape sequences but **MUST NOT** rej
 
 ### Error Message Format
 
-Implementations **MUST** provide detailed error messages in the following format:
+Implementations **MUST** provide detailed error messages in the following format. The refused value itself **MAY** be shown and **NEED NOT** be: a value can be a secret or very large, so an implementation may give its length instead (`actual: 12 characters`). Wording of messages and suggestions is not normative; the category, the line and the column are.
 
 ```
 Error: <error_category>
@@ -1053,6 +1089,8 @@ Error: <error_category>
 ```
 
 ### Error Categories
+
+The category is normative and has these names, used by the conformance cases in `testing/conformance/`: **Syntax** (unexpected character, token or end of input; a key that is no identifier), **InvalidEncoding**, **IntegerOutOfRange**, **StringTooLong**, **TypeMismatch**, **InvalidTypeHint**, **DuplicateKey**, **NestingTooDeep**. An implementation may divide Syntax further.
 
 #### Syntax Errors
 
@@ -1129,13 +1167,27 @@ Error: Duplicate key in object
   suggestion: Remove duplicate key or rename one of them
 ```
 
+**Nesting Too Deep:**
+```
+Error: Nesting too deep
+  limit: 128 levels
+  line: 129
+  column: 3
+```
+
+#### Encoding Errors
+
+**Invalid Encoding:** a byte order mark at the start (reported at line 1, column 1), or bytes that are not valid UTF-8 (reported where they stand).
+
 ### Line and Column Tracking
 
 Implementations **MUST** track line and column numbers:
 
 - **Lines**: Start at 1
-- **Columns**: Start at 1
-- **Line breaks**: LF (U+000A), CR (U+000D), or CRLF (U+000D U+000A)
+- **Columns**: Start at 1, counted in Unicode scalar values
+- **Line breaks**: LF (U+000A), CR (U+000D), or CRLF (U+000D U+000A), each one break
+- **Place**: a value error stands at the first character of the value's content; an item error at the item; a duplicate key at the start of the duplicate's name; a syntax error at the token found
+- **Field path**: keys joined by `.`, array positions in brackets counted from 0: `items[1].id`, `grid[1][0]`
 
 ---
 
@@ -1147,7 +1199,7 @@ Conforming implementations **MUST** support:
 
 - ✅ All integer types (i8-i64, u8-u64)
 - ✅ All float types (f32, f64)
-- ✅ All string types (s2, s4, s8, s16, s32, s64, s128, s256, s512, s1024)
+- ✅ All string types `s<n>` for any n ≥ 1 (the table lists common ones)
 - ✅ Boolean type (b)
 - ✅ Null type (n)
 - ✅ Objects with nested structures
@@ -1167,7 +1219,7 @@ Conforming implementations **SHOULD** support:
 
 - ⚠️ Streaming parsing (for large files)
 - ⚠️ Pretty printing (formatting output)
-- ⚠️ Round-trip guarantee (parse → serialise → parse)
+- ⚠️ Round-trip guarantee (parse → serialise → parse). A writer **MUST** preserve declared type hints: `<s16>` is written as `<s16>`, a typed array as a typed array, an untyped value untyped with its content as written; it **MUST** keep key order and escape `\`, `(`, `)`, LF, CR and tab in text; it **MUST** refuse, not distort, a value it cannot express (a string over its bound, a typed array item of another type or holding whitespace or `]`, a bare word that would read back otherwise, a key that is no identifier, nesting beyond its limit)
 - ⚠️ At least 64 levels of nesting
 
 ### MAY Support
@@ -1207,7 +1259,9 @@ A normative test suite **SHALL** be provided containing:
 1. **Valid Inputs**: MUST parse successfully
 2. **Invalid Inputs**: MUST reject with specific errors
 3. **Edge Cases**: UTF-8, nesting, escaping
-4. **Round-Trip**: parse(serialise(x)) == x
+4. **Round-Trip**: parse(serialise(x)) == x, comparing `nan` by its text, since IEEE 754 `nan` never equals itself
+
+The language-independent cases live in `testing/conformance/`: each gives an input and either the expected value or the expected error category with its line and column. Every implementation runs them.
 
 ---
 
@@ -1311,6 +1365,20 @@ GBLN uses a dual-file system to separate human-editable sources from optimised I
 
 ## Appendix C: Version History
 
+### Version 1.0.1 (2026-12-03)
+Clarifications from an independent implementation (cogship.d), each with a conformance case:
+- Optional typing, which 1.0 promised in its design goals and Rule 1 but contradicted in Rule 2 and the Type System, is specified: untyped values, their fixed inference order, bare words in mixed arrays
+- A fragment, one value without a name, is defined for bindings
+- Comments: `:|` with or without a space; recognised between tokens only; end at LF, CR or end of input; `:|` inside a value or a typed array item is content
+- A document is a sequence of named records in one key scope
+- Value content: balanced parentheses, escaped parentheses do not count; unknown escapes kept as written
+- Typed array items: words with escapes; `tags<s16>[hello world]` is two valid items; MINI GBLN keeps one space between items
+- Mixed arrays take objects, arrays and typed arrays without a further hint; no type hint before `{`
+- Integers in ASCII digits; floats in a strict form with exactly `inf`, `+inf`, `-inf`, `nan`, rounded to the type; strings counted in Unicode scalar values; `s<n>` for any n ≥ 1, `s0` refused
+- Booleans and null trim only the four whitespace characters
+- Error categories **Invalid encoding** and **Nesting too deep**; columns in Unicode scalar values; field paths with `[n]`; the refused value MAY be omitted from messages
+- Writers preserve declared hints and key order; `nan` compared by text in round trips
+
 ### Version 1.0 (2025-01-21)
 - Initial specification release
 - Complete type system
@@ -1320,7 +1388,7 @@ GBLN uses a dual-file system to separate human-editable sources from optimised I
 
 ---
 
-*GBLN Specification v1.0*  
+*GBLN Specification v1.0.1*  
 *© 2025 Vivian Voss - Apache 2.0 License*
 
 ---

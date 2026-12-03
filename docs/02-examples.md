@@ -186,7 +186,7 @@ server{
 package{
     name<s32>(gbln)
     version<s16>(0.1.0)
-    authors<s64>[Vivian Voss <ask+gbln@vvoss.dev>]
+    authors[<s64>(Vivian Voss <ask+gbln@vvoss.dev>)]
     edition<s8>(2021)
     licence<s8>(MIT)
     description<s256>(GBLN parser and serialisation library)
