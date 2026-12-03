@@ -73,3 +73,24 @@ Core 0.10.1 implements 1.0.2; the API is unchanged. The FFI and the bindings tha
 | C# | 138 of 138 | FFI layer rewritten one for one with `gbln.h` (ticket #208); before, it crashed: missing `bool* ok`, shifted type enum, double frees |
 | Swift | not run | SwiftPM build error unrelated to the library |
 | Go, PHP, Java, Kotlin, C++ | not run | toolchains absent on this machine |
+
+---
+
+# GBLN 1.0.3 and core 0.10.2 - 2026-12-03
+
+## Specification 1.0.3
+
+Four points from cogship.d's implementation of 1.0.2, cases 066 to 068 (68 cases now):
+
+- Inside `< >` only space and tab may stand around the name; a line break there is Syntax
+- A backslash before LF, CR or tab is written as `\\` plus `\n`, `\r` or `\t`: a writer escapes LF, CR and tab without exception
+- Implementation Requirements refer to Writing Escapes
+- `testing/conformance/README.md` names the current version
+
+## Core, FFI and bindings 0.10.2
+
+Core 0.10.2 implements the writing rule; the API is unchanged. `core/ffi/libs/` holds all eight 0.10.2 libraries, built from core/ffi b77ef23. All suites pass again against them on macOS ARM64: the four C programs, Python 45, Ruby 43, Perl 20, C# 138, Tcl 41.
+
+## C# NuGet package
+
+The package ships every platform `core/ffi/libs` carries, under its .NET runtime identifier (osx-arm64, linux-x64, linux-arm64, freebsd-x64, freebsd-arm64, win-x64, android-arm64, android-x64), packed at build time from `core/ffi/libs`; before, it carried no native library at all. Proved by inspecting `GBLN.0.10.2.nupkg` and by a scratch project that restores only this package and round-trips on macOS ARM64, portable and as an osx-arm64 publish. Not published to NuGet. The stale copies in `bindings/csharp/runtimes/` are no longer used.

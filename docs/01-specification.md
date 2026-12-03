@@ -1,9 +1,9 @@
-# GBLN Specification v1.0.2
+# GBLN Specification v1.0.3
 ## Formal Language Specification
 
-**Version**: 1.0.2  
-**Date**: 2026-12-03 (1.0: 2025-01-21; 1.0.1: 2026-12-03)  
-**Status**: Final; 1.0.1 and 1.0.2 clarify 1.0 without changing what a valid document means, except where Appendix C says so  
+**Version**: 1.0.3  
+**Date**: 2026-12-03 (1.0: 2025-01-21; 1.0.1 and 1.0.2: 2026-12-03)  
+**Status**: Final; 1.0.1 to 1.0.3 clarify 1.0 without changing what a valid document means, except where Appendix C says so  
 **Authors**: Vivian Voss
 
 ---
@@ -27,7 +27,7 @@
 
 ### Scope
 
-This document defines the complete syntax, semantics, and behaviour of the GBLN (Goblin Bounded Lean Notation) serialisation format version 1.0.2.
+This document defines the complete syntax, semantics, and behaviour of the GBLN (Goblin Bounded Lean Notation) serialisation format version 1.0.3.
 
 **Design Goals:**
 1. **LLM-optimised**: 84% fewer tokens than JSON for AI contexts via I/O format
@@ -200,7 +200,7 @@ The following character sequences are reserved:
 ### Complete Grammar
 
 ```ebnf
-(* GBLN Grammar v1.0.2 - Extended Backus-Naur Form *)
+(* GBLN Grammar v1.0.3 - Extended Backus-Naur Form *)
 
 (* Core Concept: Every record is EITHER single-value OR multi-value *)
 (* This makes parsing deterministic and unambiguous *)
@@ -249,10 +249,11 @@ content_char  = ( any_char - ( "(" | ")" | "\\" ) ) | escape ;
 escape        = "\\" , any_char ;
 
 (* Type Hints *)
-(* Whitespace may stand around the name inside the angle brackets, comments
- * may not. Any text between "<" and ">" that is not a type_hint is an
- * Invalid type hint. *)
-type_part    = "<" , { whitespace } , type_hint , { whitespace } , ">" ;
+(* Space and tab may stand around the name inside the angle brackets; a
+ * line break or a comment may not (a line break there is a Syntax error).
+ * Any text between "<" and ">" that is not a type_hint is an Invalid
+ * type hint. *)
+type_part    = "<" , { " " | "\t" } , type_hint , { " " | "\t" } , ">" ;
 type_hint    = int_type | float_type | string_type | bool_type | null_type ;
 
 int_type     = ( "i" | "u" ) , ( "8" | "16" | "32" | "64" ) ;
@@ -1077,7 +1078,7 @@ Implementations **MAY** warn about unknown escape sequences but **MUST NOT** rej
 
 ### Writing Escapes
 
-A writer escapes `(`, `)`, LF, CR and tab. A backslash that forms an unknown escape with the next character is written **as it stands**, so the pair reads back as written; every other backslash is written as `\\`. In a typed array item or a bare word, a space or `]` is written only as part of such a pair (`\ `, `\]`), as the reader produced it; a space or `]` without a backslash before it cannot be written there and is refused.
+A writer escapes `(`, `)`, LF, CR and tab, always. A backslash that forms an unknown escape with the next character is written **as it stands**, so the pair reads back as written, unless that character is LF, CR or tab: then the backslash is written as `\\` and the character as its escape (`\n`, `\r`, `\t`), which reads back to the same two characters. Every other backslash is written as `\\`. In a typed array item or a bare word, a space or `]` is written only as part of such a pair (`\ `, `\]`), as the reader produced it; a space or `]` without a backslash before it cannot be written there and is refused.
 
 ```gbln
 a<s8>[x\ y z\]w]     :| items "x\ y" and "z\]w", written back exactly so
@@ -1232,7 +1233,7 @@ Conforming implementations **SHOULD** support:
 
 - ⚠️ Streaming parsing (for large files)
 - ⚠️ Pretty printing (formatting output)
-- ⚠️ Round-trip guarantee (parse → serialise → parse). A writer **MUST** preserve declared type hints: `<s16>` is written as `<s16>`, a typed array as a typed array, an untyped value untyped with its content as written; it **MUST** keep key order and escape `\`, `(`, `)`, LF, CR and tab in text; it **MUST** refuse, not distort, a value it cannot express (a string over its bound, a typed array item of another type, empty, or holding a space or `]` that no backslash pairs with (Writing Escapes), a bare word that would read back otherwise, a key that is no identifier, nesting beyond its limit)
+- ⚠️ Round-trip guarantee (parse → serialise → parse). A writer **MUST** preserve declared type hints: `<s16>` is written as `<s16>`, a typed array as a typed array, an untyped value untyped with its content as written; it **MUST** keep key order and escape text as Writing Escapes says; it **MUST** refuse, not distort, a value it cannot express (a string over its bound, a typed array item of another type, empty, or holding a space or `]` that no backslash pairs with (Writing Escapes), a bare word that would read back otherwise, a key that is no identifier, nesting beyond its limit)
 - ⚠️ At least 64 levels of nesting
 
 ### MAY Support
@@ -1378,6 +1379,13 @@ GBLN uses a dual-file system to separate human-editable sources from optimised I
 
 ## Appendix C: Version History
 
+### Version 1.0.3 (2026-12-03)
+Four points from cogship.d's implementation of 1.0.2, cases 066 to 068:
+- Inside `< >` only space and tab may stand around the name; a line break there is Syntax (the 1.0.2 grammar allowed every whitespace)
+- A backslash before LF, CR or tab is written as `\\` followed by `\n`, `\r` or `\t`, so a writer escapes LF, CR and tab without exception
+- Implementation Requirements refer to Writing Escapes instead of listing `\` as always escaped
+- `testing/conformance/README.md` names the current version
+
 ### Version 1.0.2 (2026-12-03)
 Four further points from cogship.d's implementation of 1.0.1, each with a conformance case:
 - Whitespace and comments may stand between a key, its type hint and the opening bracket; whitespace may stand around the name inside `< >` (the 1.0.1 grammar allowed neither, the prose both)
@@ -1408,7 +1416,7 @@ Clarifications from an independent implementation (cogship.d), each with a confo
 
 ---
 
-*GBLN Specification v1.0.2*  
+*GBLN Specification v1.0.3*  
 *© 2025 Vivian Voss - Apache 2.0 License*
 
 ---
