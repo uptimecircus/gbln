@@ -7,7 +7,7 @@
 
     <groupId>dev.gbln</groupId>
     <artifactId>gbln-java</artifactId>
-    <version>0.10.1</version>
+    <version>0.10.2</version>
     <packaging>jar</packaging>
 
     <name>GBLN Java Bindings</name>
