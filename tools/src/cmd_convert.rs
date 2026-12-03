@@ -78,7 +78,8 @@ fn gbln_value_to_json(value: &gbln::Value) -> serde_json::Value {
     use gbln::Value;
     use serde_json::Value as JsonValue;
 
-    match value {
+    // An untyped value converts as the type it is inferred as
+    match &*value.inferred() {
         Value::I8(n) => JsonValue::Number((*n).into()),
         Value::I16(n) => JsonValue::Number((*n).into()),
         Value::I32(n) => JsonValue::Number((*n).into()),
@@ -101,7 +102,7 @@ fn gbln_value_to_json(value: &gbln::Value) -> serde_json::Value {
                 JsonValue::Null
             }
         }
-        Value::Str(s) => JsonValue::String(s.clone()),
+        Value::Str(s, _) | Value::Untyped(s) => JsonValue::String(s.clone()),
         Value::Bool(b) => JsonValue::Bool(*b),
         Value::Null => JsonValue::Null,
         Value::Object(map) => {
@@ -111,6 +112,8 @@ fn gbln_value_to_json(value: &gbln::Value) -> serde_json::Value {
             }
             JsonValue::Object(obj)
         }
-        Value::Array(arr) => JsonValue::Array(arr.iter().map(gbln_value_to_json).collect()),
+        Value::Array(arr) | Value::TypedArray(_, arr) => {
+            JsonValue::Array(arr.iter().map(gbln_value_to_json).collect())
+        }
     }
 }

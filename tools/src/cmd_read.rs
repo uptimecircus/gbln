@@ -29,7 +29,7 @@ pub fn cmd_read(
     }
 
     // Serialise to pretty format
-    let pretty_content = gbln::to_string_pretty(&value);
+    let pretty_content = gbln::to_string_pretty(&value)?;
 
     // Determine output path
     let output_path = output.unwrap_or_else(|| strip_io_extensions(&input));

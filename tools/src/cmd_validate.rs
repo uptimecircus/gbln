@@ -26,7 +26,7 @@ pub fn cmd_validate(input: PathBuf, verbose: bool, json: bool, fix: bool) -> Res
                 }
 
                 // Check formatting
-                let pretty = gbln::to_string_pretty(&value);
+                let pretty = gbln::to_string_pretty(&value)?;
                 if content.trim() != pretty.trim() {
                     if fix {
                         // Auto-fix: rewrite file with proper formatting
