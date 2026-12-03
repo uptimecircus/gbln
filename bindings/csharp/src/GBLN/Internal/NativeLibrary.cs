@@ -129,10 +129,28 @@ internal static class NativeLibraryLoader
     }
 
     /// <summary>
-    /// Static constructor to verify library can be loaded.
-    /// Throws early if library is missing or platform unsupported.
+    /// Register the resolver when the assembly loads, so every
+    /// [DllImport("gbln")] binds to the library found here rather than to a
+    /// file named "gbln" beside the .NET runtime.
     /// </summary>
-    static NativeLibraryLoader()
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void RegisterResolver()
+    {
+        NativeLibrary.SetDllImportResolver(typeof(NativeLibraryLoader).Assembly, Resolve);
+    }
+
+    private static readonly Lazy<IntPtr> Handle = new(LoadLibrary);
+
+    private static IntPtr Resolve(string name, System.Reflection.Assembly assembly, DllImportSearchPath? searchPath)
+    {
+        return name == "gbln" ? Handle.Value : IntPtr.Zero;
+    }
+
+    /// <summary>
+    /// Load the library from runtimes/{platform}/native/ beside the assembly,
+    /// else from GBLN_LIBRARY_PATH. Throws early, with the places it looked.
+    /// </summary>
+    private static IntPtr LoadLibrary()
     {
         try
         {
@@ -167,8 +185,7 @@ internal static class NativeLibraryLoader
                 }
             }
 
-            // Verify library can be loaded (early error detection)
-            NativeLibrary.Load(libraryPath);
+            return NativeLibrary.Load(libraryPath);
         }
         catch (Exception ex)
         {
