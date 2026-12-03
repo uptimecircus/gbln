@@ -1,41 +1,43 @@
 # GBLN Build System Documentation
 
-**Version:** 4.0  
-**Last Updated:** 2025-11-28  
+**Version:** 5.0  
+**Last Updated:** 2026-12-03  
 **Status:** Production - VERIFIED & TESTED
 
 ---
 
 ## ⚠️ MANDATORY BUILD POLICY ⚠️
 
-**CRITICAL: There is ONLY ONE VALID way to build C FFI libraries for all platforms.**
+### Owner's decision, 2026-12-03
 
-### The Only Valid Build Method
+The owner allowed a second route: building all eight platforms **locally on one macOS ARM64 machine without Docker**, with zig and the Android NDK. Policy 4.0 (2025-11-28) allowed `cross` with Docker only; that route stays valid wherever Docker is at hand.
 
-**ALL cross-platform C FFI builds MUST use the `cross` tool.**
+### The Two Valid Build Methods
 
-This is **NOT optional**. This is **NOT a recommendation**. This is the **ONLY method that works**.
+| Route | Script | Host | Tools |
+|-------|--------|------|-------|
+| **Local** | `core/ffi/build-local.sh` | macOS ARM64 | rustup targets for all 8 platforms; nightly with `rust-src` (FreeBSD ARM64 is tier 3, built with `-Zbuild-std`); `zig` and `cargo-zigbuild` (Linux, FreeBSD, Windows); Android NDK at `$ANDROID_NDK_HOME` (Android, API 21) |
+| **Docker** | `core/ffi/build-all.sh` | macOS or Linux with Docker | `cross` (Docker images per target) |
 
-### Why `cross` Is Mandatory
+### Rules That Hold for Both
 
-1. **Proven**: Successfully built all 8 platforms (verified 2025-11-28)
-2. **Rust Ecosystem Standard**: Official Rust cross-compilation tool
-3. **Docker-Based**: Uses Docker internally with correct toolchains
-4. **Target Support**: Handles FreeBSD, Android, Windows cross-compilation
-5. **Build-std Support**: Works with `-Z build-std` for exotic targets (FreeBSD ARM64)
+1. **One commit, eight libraries**: all eight libraries in `core/ffi/libs/` are built from one and the same commit, with a clean working tree. A library is never replaced on its own, and libraries from different commits are never mixed. `build-local.sh` refuses to run on a working tree with changes and names the commit it built from.
+2. **Verify before committing**: each library has its platform's architecture and exports every `gbln_*` function of `include/gbln.h`; on the host, the C test programs in `core/ffi/tests/` and at least one binding's test suite run against the new libraries.
+3. **No strip**: release libraries are built unstripped (`[profile.release] strip = false`): on macOS 27, Apple's strip leaves the dylib unloadable.
+4. **Libraries are committed** to `core/ffi/libs/{platform}/` and commit messages name the source commit.
 
 ### What Is NOT Allowed
 
-❌ **Pure Docker** (lacks Rust target support, requires manual toolchain setup)  
-❌ **Native cargo build** for non-host platforms (doesn't work)  
-❌ **Manual cross-compilation** (too complex, error-prone)  
-❌ **zig cc** or other experimental tools (unproven for our use case)
+❌ Mixing libraries from different commits, or replacing one platform's library alone  
+❌ Building from a working tree with uncommitted changes  
+❌ Ad hoc commands outside the two scripts  
+❌ Committing a library that has not been verified as above
 
-### Critical Lesson Learned
+### Lesson Learned (2025-11-28)
 
-**We tried pure Docker.** It failed. Hours wasted. `cross` is the proven solution.
+Pure Docker without `cross` failed: it lacks Rust target support. Use `cross` for the Docker route.
 
-**Reference:** See `core/ffi/BUILD_RESULTS.md` for successful build verification.
+**Reference:** See `core/ffi/BUILD_RESULTS.md` for the 2025 Docker build verification.
 
 ---
 
@@ -44,7 +46,7 @@ This is **NOT optional**. This is **NOT a recommendation**. This is the **ONLY m
 This document describes the GBLN C FFI build system for all 8 supported platforms.
 
 **Supported Platforms:** 8  
-**Build Method:** `cross` tool (mandatory)  
+**Build Method:** `build-local.sh` (local, zig and NDK) or `build-all.sh` (`cross` with Docker); all eight from one commit  
 **Pre-built Libraries:** Committed to Git in `core/ffi/libs/`  
 **Distribution:** Ready-to-use binaries in language binding packages
 
@@ -145,20 +147,23 @@ Host: macOS/Linux with Docker + rustup + cross
 
 ## Building C FFI Libraries
 
-### ⚠️ CRITICAL: USE build-all.sh SCRIPT ONLY ⚠️
+### ⚠️ CRITICAL: USE ONE OF THE TWO SCRIPTS ONLY ⚠️
 
-**THIS IS THE ONLY VALID WAY TO BUILD C FFI LIBRARIES.**
+**These are the only valid ways to build C FFI libraries** (policy above):
 
 ```bash
 cd core/ffi
-./build-all.sh
+./build-local.sh    # local route, macOS ARM64, no Docker
+./build-all.sh      # Docker route, cross
 ```
+
+Both build sequentially and place all eight libraries in `libs/`.
 
 **DO NOT:**
 - ❌ Run builds manually in parallel
 - ❌ Use background jobs (`&`)
 - ❌ Run multiple `cross build` commands simultaneously
-- ❌ Modify this script without testing all 8 platforms
+- ❌ Modify either script without building and verifying all 8 platforms
 
 **WHY:**
 - Cargo lock files cause parallel builds to hang indefinitely

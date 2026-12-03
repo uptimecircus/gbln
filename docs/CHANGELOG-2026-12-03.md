@@ -39,7 +39,8 @@ The specification goes to **1.0.1**: it clarifies 1.0 on 29 points raised by cog
 
 Python, Java, Kotlin, C#, C++, Ruby, Tcl and JavaScript go to 0.10.0, since they embed core 0.10.0. Go, PHP and Swift carry no version number in their sources (tags); Perl keeps its own numbering (0.1.0). Python's test of the empty string now expects an empty document.
 
-## Open
+## Libraries and build policy
 
-- `core/ffi/libs/` still holds the libraries of 0.9.0. The build policy (`docs/builds/BUILD_SYSTEM.md`) allows only `cross` with Docker, which this workstation lacks. A local route that builds all eight platforms without Docker exists on the FFI branch `local-build-1.0.1`, with libraries all built from one commit; it waits for the owner's decision.
-- Until then the bindings load 0.9.0 libraries. Python's suite passes 45 of 45 against the 1.0.1 macOS library from that branch; against the 0.9.0 library its empty-document test fails, as 0.9.0 refuses the empty document.
+- The owner allowed a local build route without Docker (2026-12-03): `core/ffi/build-local.sh` builds all eight platforms on one macOS ARM64 machine with zig, cargo-zigbuild, nightly build-std (FreeBSD ARM64) and the Android NDK. `docs/builds/BUILD_SYSTEM.md` 5.0 records the decision; `cross` with Docker (`build-all.sh`) stays valid. Both routes: all eight libraries from one commit, clean tree, verified before commit.
+- `core/ffi/libs/` holds all eight 0.10.0 libraries, built from core/ffi c16adab. Each exports the 60 functions of `gbln.h`; the 0.9.0 libraries lacked 16 (configuration and I/O).
+- Proved on macOS ARM64: the four C test programs linked against `libs/macos-arm64`, and the Python binding's 45 tests. The Linux, FreeBSD, Windows and Android libraries were checked for architecture and exports only; no machine to run them here.
