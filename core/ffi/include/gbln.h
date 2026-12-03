@@ -56,6 +56,11 @@ typedef enum GblnValueType {
 } GblnValueType;
 
 /**
+ * Opaque wrapper for GblnConfig
+ */
+typedef struct GblnConfig GblnConfig;
+
+/**
  * Opaque pointer to a GBLN value
  *
  * This is a C-compatible wrapper around Rust's Value type.
@@ -66,13 +71,6 @@ typedef enum GblnValueType {
  * Value type is not exposed in the C header.
  */
 typedef struct GblnValue GblnValue;
-
-/**
- * Opaque wrapper for GblnConfig
- */
-typedef struct GblnConfig {
-    RustConfig inner;
-} GblnConfig;
 
 /**
  * Parse GBLN string into a value

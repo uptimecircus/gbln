@@ -8,7 +8,6 @@
 use gbln::GblnConfig as RustConfig;
 
 /// Opaque wrapper for GblnConfig
-#[repr(C)]
 pub struct GblnConfig {
     pub(crate) inner: RustConfig,
 }
