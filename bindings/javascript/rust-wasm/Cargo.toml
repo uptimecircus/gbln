@@ -3,7 +3,7 @@
 
 [package]
 name = "gbln-wasm"
-version = "0.10.1"
+version = "0.10.2"
 edition = "2021"
 authors = ["Vivian Burkhard Voss <ask+gbln@vvoss.dev>"]
 license = "Apache-2.0"

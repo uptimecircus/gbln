@@ -1,6 +1,6 @@
 {
   "name": "gbln",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "GBLN - Goblin Bounded Lean Notation for JavaScript. Type-safe, memory-efficient, LLM-native data format.",
   "main": "src/index.js",
   "type": "module",
