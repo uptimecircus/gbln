@@ -1,0 +1,7 @@
+a	i8	1
+t	typed-array:s8	2
+t[0]	s8	x
+t[1]	s8	y
+o	object	1
+o.b	i8	2
+c	bool	t
