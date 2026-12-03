@@ -44,3 +44,32 @@ Python, Java, Kotlin, C#, C++, Ruby, Tcl and JavaScript go to 0.10.0, since they
 - The owner allowed a local build route without Docker (2026-12-03): `core/ffi/build-local.sh` builds all eight platforms on one macOS ARM64 machine with zig, cargo-zigbuild, nightly build-std (FreeBSD ARM64) and the Android NDK. `docs/builds/BUILD_SYSTEM.md` 5.0 records the decision; `cross` with Docker (`build-all.sh`) stays valid. Both routes: all eight libraries from one commit, clean tree, verified before commit.
 - `core/ffi/libs/` holds all eight 0.10.0 libraries, built from core/ffi c16adab. Each exports the 60 functions of `gbln.h`; the 0.9.0 libraries lacked 16 (configuration and I/O).
 - Proved on macOS ARM64: the four C test programs linked against `libs/macos-arm64`, and the Python binding's 45 tests. The Linux, FreeBSD, Windows and Android libraries were checked for architecture and exports only; no machine to run them here.
+
+---
+
+# GBLN 1.0.2 and core 0.10.1 - 2026-12-03
+
+## Specification 1.0.2
+
+Four points from cogship.d's implementation of 1.0.1, each with a conformance case (65 cases now):
+
+- Whitespace and comments between a key, its type hint and the opening bracket; whitespace around the name inside `< >`
+- Writers write a backslash that forms an unknown escape as it stands, so `\ ` and `\]` in words are written back as read; unknown escapes MUST be kept
+- Any text between `<` and `>` that is no type hint (`<s-1>`, `<s+8>`, `<s 8>`, `<>`) is InvalidTypeHint at the first character after `<`
+- The Parsing Algorithm no longer calls the type required for single values
+
+## Core, FFI and bindings 0.10.1
+
+Core 0.10.1 implements 1.0.2; the API is unchanged. The FFI and the bindings that embed it follow to 0.10.1; `core/ffi/libs/` holds all eight 0.10.1 libraries, built from core/ffi 7aaba37.
+
+## Binding test suites on macOS ARM64 (against the 0.10.1 library)
+
+| Binding | Result | Notes |
+|---------|--------|-------|
+| Python | 45 of 45 | |
+| Ruby | 43 of 43 | 7 failed before, unrelated to 1.0.1: missing `tmpdir`, ASCII-8BIT strings, stale expectations; out-of-range values now raise ValidationError; codes 13 and 14 known |
+| Perl | 20 of 20 | could never run before: platform detection returned from inside `eval`, all 61 FFI calls were made as methods, object keys and UTF-8 were mishandled; new `t/02-round-trip.t` |
+| Tcl | cannot run | builds against Tcl 9 now (Tcl_Size, stubs), but loads 49 functions under names the C FFI never had (36 missing); its FFI layer needs rewriting |
+| C# | crashes | the library now loads (DllImportResolver), but the declarations omit `bool* ok`, name two functions that do not exist, omit key counts, and free child values the parent owns; needs rewriting of its FFI layer |
+| Swift | not run | SwiftPM build error unrelated to the library |
+| Go, PHP, Java, Kotlin, C++ | not run | toolchains absent on this machine |
