@@ -35,7 +35,7 @@
 #define GBLN_VERSION_MAJOR 0
 #define GBLN_VERSION_MINOR 9
 #define GBLN_VERSION_PATCH 0
-#define GBLN_VERSION "0.10.0"
+#define GBLN_VERSION "0.10.1"
 
 // Core types
 #include "value.hpp"

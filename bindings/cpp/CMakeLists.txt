@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 cmake_minimum_required(VERSION 3.20)
-project(gbln-cpp VERSION 0.10.0 LANGUAGES CXX)
+project(gbln-cpp VERSION 0.10.1 LANGUAGES CXX)
 
 # C++17 minimum, C++20 recommended
 set(CMAKE_CXX_STANDARD 17)
