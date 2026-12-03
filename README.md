@@ -10,21 +10,21 @@
 
 **Unix (Linux, macOS, FreeBSD):**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/uptimecircus/gbln/main/start/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.ps1 | iex
+irm https://raw.githubusercontent.com/uptimecircus/gbln/main/start/install.ps1 | iex
 ```
 
 </div>
 
-<table align="center"><tr><td><a href="docs/01-specification.md"><img src="https://img.shields.io/badge/specification-v1.0-green" alt="Specification"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/tools"><img src="https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white" alt="CLI"></a></td><td><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License"></a></td></tr></table>
+<table align="center"><tr><td><a href="docs/01-specification.md"><img src="https://img.shields.io/badge/specification-v1.0-green" alt="Specification"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/tools"><img src="https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white" alt="CLI"></a></td><td><a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="License"></a></td></tr></table>
 
 <table align="center"><tr><td><a href="#"><img src="https://img.shields.io/badge/FreeBSD-x64-red?logo=freebsd&logoColor=white" alt="FreeBSD x64"></a></td><td><a href="#"><img src="https://img.shields.io/badge/FreeBSD-ARM64-red?logo=freebsd&logoColor=white" alt="FreeBSD ARM64"></a></td><td><a href="#"><img src="https://img.shields.io/badge/Linux-x64-yellow?logo=linux&logoColor=black" alt="Linux x64"></a></td><td><a href="#"><img src="https://img.shields.io/badge/Linux-ARM64-yellow?logo=linux&logoColor=black" alt="Linux ARM64"></a></td><td><a href="#"><img src="https://img.shields.io/badge/macOS-ARM64-lightgrey?logo=apple&logoColor=black" alt="macOS ARM64"></a></td><td><a href="#"><img src="https://img.shields.io/badge/Windows-x64-blue?logo=windows&logoColor=white" alt="Windows x64"></a></td></tr></table>
 
-<table align="center"><tr><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/core/rust"><img src="https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white" alt="Rust"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/core/ffi"><img src="https://img.shields.io/badge/C-v0.9.0-green?logo=c&logoColor=white" alt="C"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/cpp"><img src="https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white" alt="C++"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/python"><img src="https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white" alt="Python"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/javascript"><img src="https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white" alt="JavaScript"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/go"><img src="https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white" alt="Go"></a></td></tr><tr><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/swift"><img src="https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white" alt="Swift"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/kotlin"><img src="https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white" alt="Kotlin"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/java"><img src="https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white" alt="Java"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/csharp"><img src="https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white" alt="C#"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/ruby"><img src="https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white" alt="Ruby"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/php"><img src="https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white" alt="PHP"></a></td></tr><tr><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/perl"><img src="https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white" alt="Perl"></a></td><td><a href="https://github.com/ProVivianVossNet/gbln/tree/main/bindings/tcl"><img src="https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white" alt="Tcl"></a></td></tr></table>
+<table align="center"><tr><td><a href="https://github.com/uptimecircus/gbln/tree/main/core/rust"><img src="https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white" alt="Rust"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/core/ffi"><img src="https://img.shields.io/badge/C-v0.9.0-green?logo=c&logoColor=white" alt="C"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/cpp"><img src="https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white" alt="C++"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/python"><img src="https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white" alt="Python"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/javascript"><img src="https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white" alt="JavaScript"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/go"><img src="https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white" alt="Go"></a></td></tr><tr><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/swift"><img src="https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white" alt="Swift"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/kotlin"><img src="https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white" alt="Kotlin"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/java"><img src="https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white" alt="Java"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/csharp"><img src="https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white" alt="C#"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/ruby"><img src="https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white" alt="Ruby"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/php"><img src="https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white" alt="PHP"></a></td></tr><tr><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/perl"><img src="https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white" alt="Perl"></a></td><td><a href="https://github.com/uptimecircus/gbln/tree/main/bindings/tcl"><img src="https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white" alt="Tcl"></a></td></tr></table>
 
 
 ---
@@ -288,12 +288,12 @@ sensor{device_id<s16>(SENS-001)temperature<f32>(22.5)humidity<u8>(65)battery<u8>
 
 **Linux / macOS / FreeBSD:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/uptimecircus/gbln/main/start/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.ps1 | iex
+irm https://raw.githubusercontent.com/uptimecircus/gbln/main/start/install.ps1 | iex
 ```
 
 **What it does:**
@@ -307,7 +307,7 @@ irm https://raw.githubusercontent.com/ProVivianVossNet/gbln/main/start/install.p
 **Alternative: Build from source**
 
 ```bash
-git clone https://github.com/ProVivianVossNet/gbln/tree/main/tools.git
+git clone https://github.com/uptimecircus/gbln/tree/main/tools.git
 cd cli
 cargo build --release
 cargo install --path .
@@ -334,7 +334,7 @@ The GBLN CLI provides comprehensive tools for working with GBLN files:
 9. **`gbln init`** - Initialise GBLN in your project (14 languages supported)
 10. **`gbln completions`** - Generate shell auto-completion scripts (bash, zsh, fish, powershell, elvish)
 
-See [gbln-cli](https://github.com/ProVivianVossNet/gbln/tree/main/tools) for complete documentation.
+See [gbln-cli](https://github.com/uptimecircus/gbln/tree/main/tools) for complete documentation.
 
 ### Install Parser Libraries (v0.9.0)
 
@@ -352,7 +352,7 @@ npm install gbln  # Coming soon to npm
 go get github.com/gbln-org/gbln-go@v0.9.0
 
 # Swift (Package.swift)
-.package(url: "https://github.com/ProVivianVossNet/gbln.git", from: "0.9.0")
+.package(url: "https://github.com/uptimecircus/gbln.git", from: "0.9.0")
 
 # Kotlin/Java (Maven)
 <dependency>
@@ -365,7 +365,7 @@ go get github.com/gbln-org/gbln-go@v0.9.0
 dotnet add package GBLN --version 0.9.0
 
 # C++
-git clone https://github.com/ProVivianVossNet/gbln.git
+git clone https://github.com/uptimecircus/gbln.git
 
 # Ruby
 gem install gbln  # Coming soon to RubyGems
@@ -411,7 +411,7 @@ python example.py
 **Try the Examples:**
 ```bash
 # Clone with examples
-git clone https://github.com/ProVivianVossNet/gbln.git
+git clone https://github.com/uptimecircus/gbln.git
 cd gbln/benchmarks
 
 # Examine real-world data
@@ -483,36 +483,37 @@ This repository serves as the central hub for the GBLN ecosystem. All implementa
 | Badge | Component | Status |
 |-------|-----------|--------|
 | | **[📋 Specification](docs/)** - The GBLN format specification (this repo) | ✅ v1.0 |
-| [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/rust) | **[Rust Core](https://github.com/ProVivianVossNet/gbln/tree/main/core/rust)** - Reference implementation and parser library | ✅ v0.9.0 |
-| [![C FFI](https://img.shields.io/badge/C%20FFI-v0.9.0-green?logo=c&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/core/ffi) | **[C FFI](https://github.com/ProVivianVossNet/gbln/tree/main/core/ffi)** - C interface layer for language bindings (8 platforms) | ✅ v0.9.0 |
-| [![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/tools) | **[CLI Tools](https://github.com/ProVivianVossNet/gbln/tree/main/tools)** - Command-line tools (parse, write, read, format, convert, watch, info, batch, init, completions) | ✅ v0.9.0 |
+| [![Rust](https://img.shields.io/badge/Rust-v0.9.0-green?logo=rust&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/core/rust) | **[Rust Core](https://github.com/uptimecircus/gbln/tree/main/core/rust)** - Reference implementation and parser library | ✅ v0.9.0 |
+| [![C FFI](https://img.shields.io/badge/C%20FFI-v0.9.0-green?logo=c&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/core/ffi) | **[C FFI](https://github.com/uptimecircus/gbln/tree/main/core/ffi)** - C interface layer for language bindings (8 platforms) | ✅ v0.9.0 |
+| [![CLI](https://img.shields.io/badge/CLI-v0.9.0-green?logo=gnubash&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/tools) | **[CLI Tools](https://github.com/uptimecircus/gbln/tree/main/tools)** - Command-line tools (parse, write, read, format, convert, watch, info, batch, init, completions) | ✅ v0.9.0 |
 
 ### Language Bindings
 
 | Badge | Component | Status |
 |-------|-----------|--------|
-| [![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/python) | **[Python](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/python)** - Python bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/javascript) | **[JavaScript/TS](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/javascript)** - WASM bindings (FS-disabled) | ✅ v0.9.0 |
-| [![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/kotlin) | **[Kotlin](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/kotlin)** - Android/JVM bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/go) | **[Go](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/go)** - Go bindings (FS-enabled, XZ, bidirectional, 8 platforms) | ✅ v0.9.0 |
-| [![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/swift) | **[Swift](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/swift)** - iOS/macOS/watchOS/tvOS bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/java) | **[Java](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/java)** - Java bindings (FS-enabled, XZ, JNA-based, 8 platforms) | ✅ v0.9.0 |
-| [![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/csharp) | **[C#](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/csharp)** - .NET 6/7/8 bindings (FS-enabled, XZ, P/Invoke, 8 platforms) | ✅ v0.9.0 |
-| [![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/cpp) | **[C++](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/cpp)** - C++17/20 bindings (FS-enabled, XZ, RAII, std::variant, 8 platforms) | ✅ v0.9.0 |
-| [![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/ruby) | **[Ruby](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/ruby)** - Ruby bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
-| [![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/php) | **[PHP](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/php)** - PHP bindings (FS-enabled, XZ, FFI, 8 platforms) | ✅ v0.9.0 |
-| [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/perl) | **[Perl](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/perl)** - Perl bindings (FS-enabled, XZ, FFI::Platypus, 8 platforms) | ✅ v0.9.0 |
-| [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/tcl) | **[Tcl](https://github.com/ProVivianVossNet/gbln/tree/main/bindings/tcl)** - Tcl bindings (FS-enabled, XZ, TEA-compliant, 8 platforms) | ✅ v0.9.0 |
+| [![Python](https://img.shields.io/badge/Python-v0.9.0-green?logo=python&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/python) | **[Python](https://github.com/uptimecircus/gbln/tree/main/bindings/python)** - Python bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![JavaScript](https://img.shields.io/badge/JavaScript-v0.9.0-green?logo=javascript&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/javascript) | **[JavaScript/TS](https://github.com/uptimecircus/gbln/tree/main/bindings/javascript)** - WASM bindings (FS-disabled) | ✅ v0.9.0 |
+| [![Kotlin](https://img.shields.io/badge/Kotlin-v0.9.0-green?logo=kotlin&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/kotlin) | **[Kotlin](https://github.com/uptimecircus/gbln/tree/main/bindings/kotlin)** - Android/JVM bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![Go](https://img.shields.io/badge/Go-v0.9.0-green?logo=go&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/go) | **[Go](https://github.com/uptimecircus/gbln/tree/main/bindings/go)** - Go bindings (FS-enabled, XZ, bidirectional, 8 platforms) | ✅ v0.9.0 |
+| [![Swift](https://img.shields.io/badge/Swift-v0.9.0-green?logo=swift&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/swift) | **[Swift](https://github.com/uptimecircus/gbln/tree/main/bindings/swift)** - iOS/macOS/watchOS/tvOS bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![Java](https://img.shields.io/badge/Java-v0.9.0-green?logo=openjdk&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/java) | **[Java](https://github.com/uptimecircus/gbln/tree/main/bindings/java)** - Java bindings (FS-enabled, XZ, JNA-based, 8 platforms) | ✅ v0.9.0 |
+| [![C#](https://img.shields.io/badge/C%23-v0.9.0-green?logo=csharp&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/csharp) | **[C#](https://github.com/uptimecircus/gbln/tree/main/bindings/csharp)** - .NET 6/7/8 bindings (FS-enabled, XZ, P/Invoke, 8 platforms) | ✅ v0.9.0 |
+| [![C++](https://img.shields.io/badge/C++-v0.9.0-green?logo=cplusplus&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/cpp) | **[C++](https://github.com/uptimecircus/gbln/tree/main/bindings/cpp)** - C++17/20 bindings (FS-enabled, XZ, RAII, std::variant, 8 platforms) | ✅ v0.9.0 |
+| [![Ruby](https://img.shields.io/badge/Ruby-v0.9.0-green?logo=ruby&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/ruby) | **[Ruby](https://github.com/uptimecircus/gbln/tree/main/bindings/ruby)** - Ruby bindings (FS-enabled, XZ, 8 platforms) | ✅ v0.9.0 |
+| [![PHP](https://img.shields.io/badge/PHP-v0.9.0-green?logo=php&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/php) | **[PHP](https://github.com/uptimecircus/gbln/tree/main/bindings/php)** - PHP bindings (FS-enabled, XZ, FFI, 8 platforms) | ✅ v0.9.0 |
+| [![Perl](https://img.shields.io/badge/Perl-v0.9.0-green?logo=perl&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/perl) | **[Perl](https://github.com/uptimecircus/gbln/tree/main/bindings/perl)** - Perl bindings (FS-enabled, XZ, FFI::Platypus, 8 platforms) | ✅ v0.9.0 |
+| [![Tcl](https://img.shields.io/badge/Tcl-v0.9.0-green?logo=tcl&logoColor=white)](https://github.com/uptimecircus/gbln/tree/main/bindings/tcl) | **[Tcl](https://github.com/uptimecircus/gbln/tree/main/bindings/tcl)** - Tcl bindings (FS-enabled, XZ, TEA-compliant, 8 platforms) | ✅ v0.9.0 |
 
 ### Editor Support
 
 | Badge | Component | Status |
 |-------|-----------|--------|
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![VSCode](https://img.shields.io/badge/VSCode-planned-blue?logo=visualstudiocode&logoColor=white)](https://gitlab.com/gbln.org/plugins/vscode)</span> | **[VSCode](https://gitlab.com/gbln.org/plugins/vscode)** - VS Code extension | 📋 Planned |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![Vim](https://img.shields.io/badge/Vim-planned-blue?logo=vim&logoColor=white)](https://gitlab.com/gbln.org/plugins/vim)</span> | **[Vim](https://gitlab.com/gbln.org/plugins/vim)** - Vim/Neovim plugin | 📋 Planned |
+| [![VSCode](https://img.shields.io/badge/VSCode-v0.1.0-blue?logo=visualstudiocode&logoColor=white)](https://github.com/uptimecircus/gbln.vscode) | **[VS Code](https://github.com/uptimecircus/gbln.vscode)** - VS Code, VSCodium, Cursor and Windsurf extension: syntax highlighting | ✅ v0.1.0 |
+| [![Vim](https://img.shields.io/badge/Vim-v0.1.0-blue?logo=vim&logoColor=white)](https://github.com/uptimecircus/gbln.vim) | **[Vim](https://github.com/uptimecircus/gbln.vim)** - Vim and Neovim plugin: syntax, filetype and comment settings | ✅ v0.1.0 |
 | <span style="filter: grayscale(100%); opacity: 0.6;">[![JetBrains](https://img.shields.io/badge/JetBrains-planned-blue?logo=jetbrains&logoColor=white)](https://gitlab.com/gbln.org/plugins/jetbrains)</span> | **[JetBrains](https://gitlab.com/gbln.org/plugins/jetbrains)** - IntelliJ, PyCharm, etc. | 📋 Planned |
 | <span style="filter: grayscale(100%); opacity: 0.6;">[![Sublime](https://img.shields.io/badge/Sublime-planned-blue?logo=sublimetext&logoColor=white)](https://gitlab.com/gbln.org/plugins/sublime)</span> | **[Sublime](https://gitlab.com/gbln.org/plugins/sublime)** - Sublime Text plugin | 📋 Planned |
-| <span style="filter: grayscale(100%); opacity: 0.6;">[![Zed](https://img.shields.io/badge/Zed-planned-blue?logo=zedindustries&logoColor=white)](https://gitlab.com/gbln.org/plugins/zed)</span> | **[Zed](https://gitlab.com/gbln.org/plugins/zed)** - Zed editor extension | 📋 Planned |
+| [![Zed](https://img.shields.io/badge/Zed-v0.1.0-blue?logo=zedindustries&logoColor=white)](https://github.com/uptimecircus/gbln.zed) | **[Zed](https://github.com/uptimecircus/gbln.zed)** - Zed extension: syntax highlighting | ✅ v0.1.0 |
+| [![tree-sitter](https://img.shields.io/badge/tree--sitter-v0.1.0-blue)](https://github.com/uptimecircus/gbln.tree-sitter) | **[tree-sitter](https://github.com/uptimecircus/gbln.tree-sitter)** - Grammar and highlight queries, used by the Zed extension | ✅ v0.1.0 |
 
 ### Website
 
@@ -524,13 +525,13 @@ This repository serves as the central hub for the GBLN ecosystem. All implementa
 
 ```bash
 # Clone only the specification
-git clone https://github.com/ProVivianVossNet/gbln.git
+git clone https://github.com/uptimecircus/gbln.git
 
 # Clone with all implementation repositories
-git clone --recursive https://github.com/ProVivianVossNet/gbln.git
+git clone --recursive https://github.com/uptimecircus/gbln.git
 
 # Clone a specific implementation
-git clone https://github.com/ProVivianVossNet/gbln.git
+git clone https://github.com/uptimecircus/gbln.git
 
 # Initialise submodules after regular clone
 git submodule update --init --recursive
@@ -557,7 +558,7 @@ GBLN is open-source and welcomes contributions:
 - **Editor Support**: Create plugins for your editor
 - **Documentation**: Improve guides and examples
 
-Open an issue or a pull request on [the repository](https://github.com/ProVivianVossNet/gbln) to get started. The specification, both cores and every binding live in the one tree, so a single clone is all it takes.
+Open an issue or a pull request on [the repository](https://github.com/uptimecircus/gbln) to get started. The specification, both cores and every binding live in the one tree, so a single clone is all it takes.
 
 ---
 
@@ -574,7 +575,7 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 **Project Lead**: Vivian Voss  
 **Email**: ask+gbln@vvoss.dev  
 **Website**: gbln.dev *(coming soon)*  
-**Source**: [github.com/ProVivianVossNet/gbln](https://github.com/ProVivianVossNet/gbln)  
+**Source**: [github.com/uptimecircus/gbln](https://github.com/uptimecircus/gbln)  
 **Documentation**: [pro.vivianvoss.net/gbln](https://pro.vivianvoss.net/gbln)
 
 ---
