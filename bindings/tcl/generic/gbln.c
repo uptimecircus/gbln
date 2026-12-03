@@ -34,14 +34,14 @@ int DLLEXPORT Gbln_Init(Tcl_Interp* interp) {
         return TCL_ERROR;
     }
     Gbln_RegisterIo(interp);
-    return Tcl_PkgProvide(interp, "gbln", "0.10.1");
+    return Tcl_PkgProvide(interp, "gbln", "0.10.2");
 }
 
 int DLLEXPORT Gbln_SafeInit(Tcl_Interp* interp) {
     if (Gbln_RegisterCommon(interp) != TCL_OK) {
         return TCL_ERROR;
     }
-    return Tcl_PkgProvide(interp, "gbln", "0.10.1");
+    return Tcl_PkgProvide(interp, "gbln", "0.10.2");
 }
 
 int DLLEXPORT Gbln_Unload(Tcl_Interp* interp, int flags) {

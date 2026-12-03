@@ -10,7 +10,7 @@ dnl	to configure the system for the local environment.
 # SPDX-License-Identifier: Apache-2.0
 #-----------------------------------------------------------------------
 
-AC_INIT([gbln], [0.10.1])
+AC_INIT([gbln], [0.10.2])
 
 #--------------------------------------------------------------------
 # Call TEA_INIT as the first TEA_ macro to set up initial vars.
