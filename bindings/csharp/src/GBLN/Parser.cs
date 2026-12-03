@@ -22,8 +22,8 @@ public static class Parser
     /// <exception cref="ParseException">Thrown when parsing fails</exception>
     /// <example>
     /// <code>
-    /// var data = Parser.Parse("user{id&lt;u32&gt;(123)name&lt;s32&gt;(Alice)}");
-    /// var user = (Dictionary&lt;string, object?&gt;)data;
+    /// var data = (Dictionary&lt;string, object?&gt;)Parser.Parse("user{id&lt;u32&gt;(123)name&lt;s32&gt;(Alice)}")!;
+    /// var user = (Dictionary&lt;string, object?&gt;)data["user"]!;
     /// Console.WriteLine(user["name"]); // "Alice"
     /// </code>
     /// </example>
@@ -35,7 +35,7 @@ public static class Parser
 
         if (result != FfiWrapper.GBLN_OK)
         {
-            string? errorMsg = FfiWrapper.gbln_get_error_message();
+            string? errorMsg = FfiWrapper.LastErrorMessage();
             throw new ParseException(
                 errorMsg ?? $"Parse failed with error code: {result}"
             );
@@ -57,7 +57,7 @@ public static class Parser
     /// <param name="path">Path to .gbln file</param>
     /// <returns>C# object (Dictionary, List, or primitive)</returns>
     /// <exception cref="ArgumentNullException">Thrown if path is null</exception>
-    /// <exception cref="FileNotFoundException">Thrown if file doesn't exist</exception>
+    /// <exception cref="IoException">Thrown if the file does not exist or cannot be read</exception>
     /// <exception cref="ParseException">Thrown when parsing fails</exception>
     /// <exception cref="IoException">Thrown when file cannot be read</exception>
     /// <example>
@@ -68,11 +68,11 @@ public static class Parser
     /// </example>
     public static object? ParseFile(string path)
     {
-        ArgumentNullException.ThrowIfNull(path);
+        ArgumentException.ThrowIfNullOrEmpty(path);
 
         if (!File.Exists(path))
         {
-            throw new FileNotFoundException($"GBLN file not found: {path}");
+            throw new IoException($"GBLN file not found: {path}");
         }
 
         try
@@ -120,7 +120,7 @@ public static class Parser
     /// <param name="path">Path to .gbln file</param>
     /// <returns>Task that resolves to C# object</returns>
     /// <exception cref="ArgumentNullException">Thrown if path is null</exception>
-    /// <exception cref="FileNotFoundException">Thrown if file doesn't exist</exception>
+    /// <exception cref="IoException">Thrown if the file does not exist or cannot be read</exception>
     /// <exception cref="ParseException">Thrown when parsing fails</exception>
     /// <exception cref="IoException">Thrown when file cannot be read</exception>
     /// <example>
@@ -130,11 +130,11 @@ public static class Parser
     /// </example>
     public static async Task<object?> ParseFileAsync(string path)
     {
-        ArgumentNullException.ThrowIfNull(path);
+        ArgumentException.ThrowIfNullOrEmpty(path);
 
         if (!File.Exists(path))
         {
-            throw new FileNotFoundException($"GBLN file not found: {path}");
+            throw new IoException($"GBLN file not found: {path}");
         }
 
         try

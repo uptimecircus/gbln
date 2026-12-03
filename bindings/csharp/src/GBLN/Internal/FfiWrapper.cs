@@ -6,15 +6,15 @@ using System.Runtime.InteropServices;
 namespace GBLN.Internal;
 
 /// <summary>
-/// P/Invoke declarations for libgbln C FFI.
-/// Internal use only - not part of public API.
-/// Maps all C functions from C FFI layer (Ticket #005).
+/// P/Invoke declarations of the GBLN C FFI, one for one with
+/// core/ffi/include/gbln.h (FFI 0.10.1). C bool is one byte: every bool
+/// crossing the boundary is marshalled as I1.
 /// </summary>
 internal static class FfiWrapper
 {
     private const string LibraryName = "gbln";
 
-    // ==================== ERROR CODES ====================
+    // ==================== ERROR CODES (enum GblnErrorCode) ====================
 
     internal const int GBLN_OK = 0;
     internal const int GBLN_ERROR_UNEXPECTED_CHAR = 1;
@@ -29,337 +29,209 @@ internal static class FfiWrapper
     internal const int GBLN_ERROR_DUPLICATE_KEY = 10;
     internal const int GBLN_ERROR_NULL_POINTER = 11;
     internal const int GBLN_ERROR_IO = 12;
+    internal const int GBLN_ERROR_INVALID_ENCODING = 13;
+    internal const int GBLN_ERROR_NESTING_TOO_DEEP = 14;
 
-    // ==================== VALUE TYPES ====================
+    // ==================== VALUE TYPES (enum GblnValueType) ====================
 
     internal enum ValueType : int
     {
-        Null = 0,
-        Bool = 1,
-        I8 = 2,
-        I16 = 3,
-        I32 = 4,
-        I64 = 5,
-        U8 = 6,
-        U16 = 7,
-        U32 = 8,
-        U64 = 9,
-        F32 = 10,
-        F64 = 11,
-        Str = 12,
+        I8 = 0,
+        I16 = 1,
+        I32 = 2,
+        I64 = 3,
+        U8 = 4,
+        U16 = 5,
+        U32 = 6,
+        U64 = 7,
+        F32 = 8,
+        F64 = 9,
+        Str = 10,
+        Bool = 11,
+        Null = 12,
         Object = 13,
         Array = 14
     }
 
-    // ==================== CORE FUNCTIONS ====================
+    // ==================== PARSE, WRITE, FREE ====================
 
-    /// <summary>
-    /// Parse GBLN string to value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    internal static extern int gbln_parse(
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string input,
-        out IntPtr outValue
-    );
-
-    /// <summary>
-    /// Serialise value to GBLN MINI format.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr gbln_to_string(IntPtr value);
+    internal static extern int gbln_parse([MarshalAs(UnmanagedType.LPUTF8Str)] string input, out IntPtr outValue);
 
-    /// <summary>
-    /// Serialise value to pretty-printed GBLN format.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr gbln_to_string_pretty(IntPtr value);
-
-    // ==================== MEMORY MANAGEMENT ====================
-
-    /// <summary>
-    /// Free GBLN value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern void gbln_value_free(IntPtr value);
 
-    /// <summary>
-    /// Free C string.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern void gbln_string_free(IntPtr str);
+    internal static extern IntPtr gbln_to_string(IntPtr value);
 
-    /// <summary>
-    /// Free keys array.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern void gbln_keys_free(IntPtr keys);
+    internal static extern IntPtr gbln_to_string_pretty(IntPtr value);
 
-    // ==================== ERROR HANDLING ====================
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void gbln_string_free(IntPtr s);
 
-    /// <summary>
-    /// Get last error message.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    [return: MarshalAs(UnmanagedType.LPUTF8Str)]
-    internal static extern string? gbln_get_error_message();
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr gbln_last_error_message();
 
-    // ==================== TYPE INSPECTION ====================
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr gbln_last_error_suggestion();
 
-    /// <summary>
-    /// Get value type.
-    /// </summary>
+    // ==================== INSPECTION (pointers returned are borrowed) ====================
+
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern ValueType gbln_value_type(IntPtr value);
 
-    // ==================== VALUE EXTRACTION ====================
-
-    /// <summary>
-    /// Extract i8 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern sbyte gbln_value_as_i8(IntPtr value);
-
-    /// <summary>
-    /// Extract i16 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern short gbln_value_as_i16(IntPtr value);
-
-    /// <summary>
-    /// Extract i32 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int gbln_value_as_i32(IntPtr value);
-
-    /// <summary>
-    /// Extract i64 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern long gbln_value_as_i64(IntPtr value);
-
-    /// <summary>
-    /// Extract u8 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern byte gbln_value_as_u8(IntPtr value);
-
-    /// <summary>
-    /// Extract u16 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern ushort gbln_value_as_u16(IntPtr value);
-
-    /// <summary>
-    /// Extract u32 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern uint gbln_value_as_u32(IntPtr value);
-
-    /// <summary>
-    /// Extract u64 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern ulong gbln_value_as_u64(IntPtr value);
-
-    /// <summary>
-    /// Extract f32 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern float gbln_value_as_f32(IntPtr value);
-
-    /// <summary>
-    /// Extract f64 value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern double gbln_value_as_f64(IntPtr value);
-
-    /// <summary>
-    /// Extract string value (UTF-8).
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    [return: MarshalAs(UnmanagedType.LPUTF8Str)]
-    internal static extern string? gbln_value_as_str(IntPtr value);
-
-    /// <summary>
-    /// Extract boolean value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    [return: MarshalAs(UnmanagedType.I1)]
-    internal static extern bool gbln_value_as_bool(IntPtr value);
-
-    // ==================== OBJECT OPERATIONS ====================
-
-    /// <summary>
-    /// Get object length (number of keys).
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern nuint gbln_object_len(IntPtr value);
 
-    /// <summary>
-    /// Get all object keys as null-terminated string array.
-    /// MUST call gbln_keys_free() afterwards!
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern IntPtr gbln_object_keys(IntPtr value);
+    internal static extern IntPtr gbln_object_keys(IntPtr value, out nuint outCount);
 
-    /// <summary>
-    /// Get value for key in object.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    internal static extern IntPtr gbln_object_get(
-        IntPtr value,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string key
-    );
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void gbln_keys_free(IntPtr keys, nuint count);
 
-    // ==================== ARRAY OPERATIONS ====================
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr gbln_object_get(IntPtr value, [MarshalAs(UnmanagedType.LPUTF8Str)] string key);
 
-    /// <summary>
-    /// Get array length.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern nuint gbln_array_len(IntPtr value);
 
-    /// <summary>
-    /// Get array element at index.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_array_get(IntPtr value, nuint index);
 
-    // ==================== VALUE CONSTRUCTORS ====================
+    // ==================== ACCESSORS (ok is false on a type mismatch) ====================
 
-    /// <summary>
-    /// Create i8 value.
-    /// </summary>
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern sbyte gbln_value_as_i8(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern short gbln_value_as_i16(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int gbln_value_as_i32(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern long gbln_value_as_i64(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern byte gbln_value_as_u8(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern ushort gbln_value_as_u16(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern uint gbln_value_as_u32(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern ulong gbln_value_as_u64(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern float gbln_value_as_f32(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern double gbln_value_as_f64(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    /// <summary>Returns a string the caller frees with gbln_string_free; use <see cref="TakeString"/>.</summary>
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr gbln_value_as_string(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    internal static extern bool gbln_value_as_bool(IntPtr value, [MarshalAs(UnmanagedType.I1)] out bool ok);
+
+    // ==================== CONSTRUCTORS (the caller owns the result) ====================
+
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_i8(sbyte value);
 
-    /// <summary>
-    /// Create i16 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_i16(short value);
 
-    /// <summary>
-    /// Create i32 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_i32(int value);
 
-    /// <summary>
-    /// Create i64 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_i64(long value);
 
-    /// <summary>
-    /// Create u8 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_u8(byte value);
 
-    /// <summary>
-    /// Create u16 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_u16(ushort value);
 
-    /// <summary>
-    /// Create u32 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_u32(uint value);
 
-    /// <summary>
-    /// Create u64 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_u64(ulong value);
 
-    /// <summary>
-    /// Create f32 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_f32(float value);
 
-    /// <summary>
-    /// Create f64 value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_f64(double value);
 
-    /// <summary>
-    /// Create string value (UTF-8).
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    internal static extern IntPtr gbln_value_new_str(
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string value,
-        nuint maxLen
-    );
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr gbln_value_new_str([MarshalAs(UnmanagedType.LPUTF8Str)] string value, nuint maxLen);
 
-    /// <summary>
-    /// Create boolean value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_bool([MarshalAs(UnmanagedType.I1)] bool value);
 
-    /// <summary>
-    /// Create null value.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_null();
 
-    // ==================== BUILDERS ====================
-
-    /// <summary>
-    /// Create empty object.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_object();
 
-    /// <summary>
-    /// Insert key-value pair into object.
-    /// On success, object takes ownership of value.
-    /// On failure, caller must free both object and value.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    internal static extern int gbln_object_insert(
-        IntPtr obj,
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string key,
-        IntPtr value
-    );
-
-    /// <summary>
-    /// Create empty array.
-    /// </summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
     internal static extern IntPtr gbln_value_new_array();
 
-    /// <summary>
-    /// Push value to array.
-    /// On success, array takes ownership of value.
-    /// On failure, caller must free both array and value.
-    /// </summary>
+    /// <summary>Takes ownership of <paramref name="value"/> on success.</summary>
     [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
-    internal static extern int gbln_array_push(IntPtr arr, IntPtr value);
+    internal static extern int gbln_object_insert(IntPtr obj, [MarshalAs(UnmanagedType.LPUTF8Str)] string key, IntPtr value);
 
-    // ==================== I/O OPERATIONS ====================
+    /// <summary>Takes ownership of <paramref name="value"/> on success.</summary>
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int gbln_array_push(IntPtr array, IntPtr value);
 
-    /// <summary>
-    /// Write value to file.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    internal static extern int gbln_write_io(
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string path,
-        IntPtr value,
-        [MarshalAs(UnmanagedType.I1)] bool mini
-    );
+    // ==================== CONFIGURATION AND I/O ====================
 
-    /// <summary>
-    /// Read value from file.
-    /// </summary>
-    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Ansi)]
-    internal static extern int gbln_read_io(
-        [MarshalAs(UnmanagedType.LPUTF8Str)] string path,
-        out IntPtr outValue
-    );
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr gbln_config_new(
+        [MarshalAs(UnmanagedType.I1)] bool miniMode,
+        [MarshalAs(UnmanagedType.I1)] bool compress,
+        byte compressionLevel,
+        nuint indent,
+        [MarshalAs(UnmanagedType.I1)] bool stripComments);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void gbln_config_free(IntPtr config);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int gbln_write_io(IntPtr value, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, IntPtr config);
+
+    [DllImport(LibraryName, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int gbln_read_io([MarshalAs(UnmanagedType.LPUTF8Str)] string path, out IntPtr outValue);
+
+    // ==================== OWNED STRINGS ====================
+
+    /// <summary>Read a UTF-8 string the library allocated, and free it.</summary>
+    internal static string? TakeString(IntPtr ptr)
+    {
+        if (ptr == IntPtr.Zero)
+        {
+            return null;
+        }
+        try
+        {
+            return Marshal.PtrToStringUTF8(ptr);
+        }
+        finally
+        {
+            gbln_string_free(ptr);
+        }
+    }
+
+    /// <summary>The message of the last error on this thread, if any.</summary>
+    internal static string? LastErrorMessage() => TakeString(gbln_last_error_message());
 }

@@ -298,7 +298,7 @@ public class ValueConversionTests
         const string gbln = "value<i8>(42)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -313,7 +313,7 @@ public class ValueConversionTests
         const string gbln = "value<u8>(200)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -328,7 +328,7 @@ public class ValueConversionTests
         const string gbln = "value<u64>(18446744073709551615)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -343,7 +343,7 @@ public class ValueConversionTests
         const string gbln = "value<f32>(3.14)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -358,7 +358,7 @@ public class ValueConversionTests
         const string gbln = "value<f64>(2.71828)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -373,7 +373,7 @@ public class ValueConversionTests
         const string gbln = "value<s64>(Hello World)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -388,7 +388,7 @@ public class ValueConversionTests
         const string gbln = "value<b>(t)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -403,7 +403,7 @@ public class ValueConversionTests
         const string gbln = "value<b>(f)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -418,7 +418,7 @@ public class ValueConversionTests
         const string gbln = "value<n>()";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.Null(result);
@@ -445,7 +445,7 @@ public class ValueConversionTests
         const string gbln = "arr<s16>[one two three]";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -466,10 +466,8 @@ public class ValueConversionTests
         var gbln = Serialiser.ToString(dict, mini: true);
 
         // Assert
-        Assert.Contains("{", gbln);
-        Assert.Contains("}", gbln);
-        Assert.Contains("key1", gbln);
-        Assert.Contains("key2", gbln);
+        // A dictionary is written as a document of named records (GBLN 1.0.1)
+        Assert.Equal("key1<s64>(value1)key2<i8>(42)", gbln);
     }
 
     [Fact]

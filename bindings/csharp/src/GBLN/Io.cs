@@ -39,7 +39,7 @@ public static class Io
 
         if (result != FfiWrapper.GBLN_OK)
         {
-            string? errorMsg = FfiWrapper.gbln_get_error_message();
+            string? errorMsg = FfiWrapper.LastErrorMessage();
 
             if (result == FfiWrapper.GBLN_ERROR_IO)
             {
@@ -109,12 +109,21 @@ public static class Io
         // Convert C# object to GBLN value
         using var managed = ValueConversion.FromCSharp(value);
 
-        // Call C FFI: gbln_write_io(path, value, mini)
-        int result = FfiWrapper.gbln_write_io(path, managed.Pointer, mini);
+        // Plain text, MINI or pretty: no compression
+        var config = FfiWrapper.gbln_config_new(mini, false, 6, 2, true);
+        int result;
+        try
+        {
+            result = FfiWrapper.gbln_write_io(managed.Pointer, path, config);
+        }
+        finally
+        {
+            FfiWrapper.gbln_config_free(config);
+        }
 
         if (result != FfiWrapper.GBLN_OK)
         {
-            string? errorMsg = FfiWrapper.gbln_get_error_message();
+            string? errorMsg = FfiWrapper.LastErrorMessage();
             throw new IoException(
                 errorMsg ?? $"Failed to write GBLN file: {path}"
             );

@@ -26,7 +26,7 @@ public class IoTests
         const string path = "Fixtures/valid/simple.gbln";
 
         // Act
-        var result = Io.ReadFile(path);
+        var result = TestDocument.SingleRecord(Io.ReadFile(path));
 
         // Assert
         Assert.NotNull(result);
@@ -44,7 +44,7 @@ public class IoTests
         const string path = "Fixtures/valid/nested.gbln";
 
         // Act
-        var result = Io.ReadFile(path);
+        var result = TestDocument.SingleRecord(Io.ReadFile(path));
 
         // Assert
         Assert.NotNull(result);
@@ -83,7 +83,7 @@ public class IoTests
     public void ReadFile_NullPath_ThrowsArgumentException()
     {
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => Io.ReadFile(null!));
+        Assert.ThrowsAny<ArgumentException>(() => Io.ReadFile(null!));
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public class IoTests
         var data = new Dictionary<string, object?> { ["id"] = 1L };
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => Io.WriteFile(null!, data));
+        Assert.ThrowsAny<ArgumentException>(() => Io.WriteFile(null!, data));
     }
 
     [Fact]
@@ -232,6 +232,7 @@ public class IoTests
 
         // Act
         var success = Io.TryReadFile(path, out var result);
+        result = success ? TestDocument.SingleRecord(result) : null;
 
         // Assert
         Assert.True(success);
@@ -284,7 +285,7 @@ public class IoTests
         const string path = "Fixtures/valid/simple.gbln";
 
         // Act
-        var result = await Io.ReadFileAsync(path);
+        var result = TestDocument.SingleRecord(await Io.ReadFileAsync(path));
 
         // Assert
         Assert.NotNull(result);

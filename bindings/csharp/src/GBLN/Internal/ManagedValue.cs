@@ -49,6 +49,19 @@ internal sealed class ManagedValue : IDisposable
     /// Dispose and free native memory.
     /// Safe to call multiple times.
     /// </summary>
+    /// <summary>
+    /// Hand the native value to a new owner (an object or array that took it
+    /// in gbln_object_insert or gbln_array_push); it is no longer freed here.
+    /// </summary>
+    public IntPtr Release()
+    {
+        var pointer = Pointer;
+        _pointer = IntPtr.Zero;
+        _disposed = true;
+        GC.SuppressFinalize(this);
+        return pointer;
+    }
+
     public void Dispose()
     {
         if (!_disposed && _pointer != IntPtr.Zero)

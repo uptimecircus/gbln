@@ -16,29 +16,33 @@ internal static class ValueConversion
     // ==================== GBLN → C# ====================
 
     /// <summary>
-    /// Convert GBLN value to C# object.
-    /// Returns Dictionary, List, or primitive value.
+    /// Convert an owned GBLN value to a C# object.
     /// </summary>
-    internal static object? ToCSharp(ManagedValue managed)
-    {
-        var ptr = managed.Pointer;
-        var type = FfiWrapper.gbln_value_type(ptr);
+    internal static object? ToCSharp(ManagedValue managed) => ToCSharp(managed.Pointer);
 
+    /// <summary>
+    /// Convert a GBLN value to a C# object. The pointer is only read, never
+    /// freed: children of objects and arrays belong to their parent.
+    /// Untyped values arrive as the type they are inferred as.
+    /// </summary>
+    private static object? ToCSharp(IntPtr ptr)
+    {
+        var type = FfiWrapper.gbln_value_type(ptr);
         return type switch
         {
             FfiWrapper.ValueType.Null => null,
-            FfiWrapper.ValueType.Bool => FfiWrapper.gbln_value_as_bool(ptr),
-            FfiWrapper.ValueType.I8 => (long)FfiWrapper.gbln_value_as_i8(ptr),
-            FfiWrapper.ValueType.I16 => (long)FfiWrapper.gbln_value_as_i16(ptr),
-            FfiWrapper.ValueType.I32 => (long)FfiWrapper.gbln_value_as_i32(ptr),
-            FfiWrapper.ValueType.I64 => FfiWrapper.gbln_value_as_i64(ptr),
-            FfiWrapper.ValueType.U8 => (long)FfiWrapper.gbln_value_as_u8(ptr),
-            FfiWrapper.ValueType.U16 => (long)FfiWrapper.gbln_value_as_u16(ptr),
-            FfiWrapper.ValueType.U32 => (long)FfiWrapper.gbln_value_as_u32(ptr),
-            FfiWrapper.ValueType.U64 => (long)FfiWrapper.gbln_value_as_u64(ptr),
-            FfiWrapper.ValueType.F32 => (double)FfiWrapper.gbln_value_as_f32(ptr),
-            FfiWrapper.ValueType.F64 => FfiWrapper.gbln_value_as_f64(ptr),
-            FfiWrapper.ValueType.Str => FfiWrapper.gbln_value_as_str(ptr),
+            FfiWrapper.ValueType.Bool => FfiWrapper.gbln_value_as_bool(ptr, out _),
+            FfiWrapper.ValueType.I8 => (long)FfiWrapper.gbln_value_as_i8(ptr, out _),
+            FfiWrapper.ValueType.I16 => (long)FfiWrapper.gbln_value_as_i16(ptr, out _),
+            FfiWrapper.ValueType.I32 => (long)FfiWrapper.gbln_value_as_i32(ptr, out _),
+            FfiWrapper.ValueType.I64 => FfiWrapper.gbln_value_as_i64(ptr, out _),
+            FfiWrapper.ValueType.U8 => (long)FfiWrapper.gbln_value_as_u8(ptr, out _),
+            FfiWrapper.ValueType.U16 => (long)FfiWrapper.gbln_value_as_u16(ptr, out _),
+            FfiWrapper.ValueType.U32 => (long)FfiWrapper.gbln_value_as_u32(ptr, out _),
+            FfiWrapper.ValueType.U64 => FfiWrapper.gbln_value_as_u64(ptr, out _), // ulong: u64 exceeds long
+            FfiWrapper.ValueType.F32 => (double)FfiWrapper.gbln_value_as_f32(ptr, out _),
+            FfiWrapper.ValueType.F64 => FfiWrapper.gbln_value_as_f64(ptr, out _),
+            FfiWrapper.ValueType.Str => FfiWrapper.TakeString(FfiWrapper.gbln_value_as_string(ptr, out _)),
             FfiWrapper.ValueType.Object => ObjectToCSharp(ptr),
             FfiWrapper.ValueType.Array => ArrayToCSharp(ptr),
             _ => throw new SerialiseException($"Unknown GBLN type: {type}")
@@ -46,20 +50,12 @@ internal static class ValueConversion
     }
 
     /// <summary>
-    /// Convert GBLN object to C# Dictionary.
+    /// Convert a GBLN object to a Dictionary, keys in document order.
     /// </summary>
     private static Dictionary<string, object?> ObjectToCSharp(IntPtr objectPtr)
     {
-        var len = (int)FfiWrapper.gbln_object_len(objectPtr);
-        var dict = new Dictionary<string, object?>(len);
-
-        if (len == 0)
-        {
-            return dict;
-        }
-
-        // Get all keys
-        var keysPtr = FfiWrapper.gbln_object_keys(objectPtr);
+        var keysPtr = FfiWrapper.gbln_object_keys(objectPtr, out var count);
+        var dict = new Dictionary<string, object?>((int)count);
         if (keysPtr == IntPtr.Zero)
         {
             return dict;
@@ -67,62 +63,32 @@ internal static class ValueConversion
 
         try
         {
-            // Marshal string array from C
-            var keys = new string[len];
-            for (int i = 0; i < len; i++)
+            for (var i = 0; i < (int)count; i++)
             {
-                var stringPtr = Marshal.ReadIntPtr(keysPtr, i * IntPtr.Size);
-                keys[i] = Marshal.PtrToStringUTF8(stringPtr) ?? "";
-            }
-
-            // Get value for each key
-            foreach (var key in keys)
-            {
+                var key = Marshal.PtrToStringUTF8(Marshal.ReadIntPtr(keysPtr, i * IntPtr.Size)) ?? "";
                 var valuePtr = FfiWrapper.gbln_object_get(objectPtr, key);
-                if (valuePtr == IntPtr.Zero)
-                {
-                    dict[key] = null;
-                }
-                else
-                {
-                    // Don't free valuePtr - object owns it
-                    using var managed = new ManagedValue(valuePtr);
-                    dict[key] = ToCSharp(managed);
-                }
+                dict[key] = valuePtr == IntPtr.Zero ? null : ToCSharp(valuePtr);
             }
         }
         finally
         {
-            // CRITICAL: Always free keys array
-            FfiWrapper.gbln_keys_free(keysPtr);
+            FfiWrapper.gbln_keys_free(keysPtr, count);
         }
-
         return dict;
     }
 
     /// <summary>
-    /// Convert GBLN array to C# List.
+    /// Convert a GBLN array (mixed, object or typed) to a List.
     /// </summary>
     private static List<object?> ArrayToCSharp(IntPtr arrayPtr)
     {
-        var len = (int)FfiWrapper.gbln_array_len(arrayPtr);
-        var list = new List<object?>(len);
-
-        for (nuint i = 0; i < (nuint)len; i++)
+        var len = FfiWrapper.gbln_array_len(arrayPtr);
+        var list = new List<object?>((int)len);
+        for (nuint i = 0; i < len; i++)
         {
             var elementPtr = FfiWrapper.gbln_array_get(arrayPtr, i);
-            if (elementPtr == IntPtr.Zero)
-            {
-                list.Add(null);
-            }
-            else
-            {
-                // Don't free elementPtr - array owns it
-                using var managed = new ManagedValue(elementPtr);
-                list.Add(ToCSharp(managed));
-            }
+            list.Add(elementPtr == IntPtr.Zero ? null : ToCSharp(elementPtr));
         }
-
         return list;
     }
 
@@ -140,16 +106,15 @@ internal static class ValueConversion
             bool b => new ManagedValue(FfiWrapper.gbln_value_new_bool(b)),
             string s => StringToGbln(s),
 
-            // Integers - auto-select smallest type
-            sbyte i8 => new ManagedValue(FfiWrapper.gbln_value_new_i8(i8)),
-            short i16 => new ManagedValue(FfiWrapper.gbln_value_new_i16(i16)),
-            int i32 => new ManagedValue(FfiWrapper.gbln_value_new_i32(i32)),
-            long i64 => IntegerToGbln(i64),
-
-            byte u8 => new ManagedValue(FfiWrapper.gbln_value_new_u8(u8)),
-            ushort u16 => new ManagedValue(FfiWrapper.gbln_value_new_u16(u16)),
-            uint u32 => new ManagedValue(FfiWrapper.gbln_value_new_u32(u32)),
-            ulong u64 => new ManagedValue(FfiWrapper.gbln_value_new_u64(u64)),
+            // Integers: the smallest type of the same signedness
+            sbyte i8 => SignedToGbln(i8),
+            short i16 => SignedToGbln(i16),
+            int i32 => SignedToGbln(i32),
+            long i64 => SignedToGbln(i64),
+            byte u8 => UnsignedToGbln(u8),
+            ushort u16 => UnsignedToGbln(u16),
+            uint u32 => UnsignedToGbln(u32),
+            ulong u64 => UnsignedToGbln(u64),
 
             // Floats
             float f32 => new ManagedValue(FfiWrapper.gbln_value_new_f32(f32)),
@@ -167,34 +132,33 @@ internal static class ValueConversion
     }
 
     /// <summary>
-    /// Convert integer to GBLN with auto-type selection.
+    /// A signed C# integer becomes the smallest signed GBLN type that holds
+    /// it, so it stays signed on the way back.
     /// </summary>
-    private static ManagedValue IntegerToGbln(long value)
+    private static ManagedValue SignedToGbln(long value)
     {
-        // Signed
-        if (value < 0)
-        {
-            if (value >= sbyte.MinValue)
-                return new ManagedValue(FfiWrapper.gbln_value_new_i8((sbyte)value));
-            else if (value >= short.MinValue)
-                return new ManagedValue(FfiWrapper.gbln_value_new_i16((short)value));
-            else if (value >= int.MinValue)
-                return new ManagedValue(FfiWrapper.gbln_value_new_i32((int)value));
-            else
-                return new ManagedValue(FfiWrapper.gbln_value_new_i64(value));
-        }
-        // Unsigned
-        else
-        {
-            if (value <= byte.MaxValue)
-                return new ManagedValue(FfiWrapper.gbln_value_new_u8((byte)value));
-            else if (value <= ushort.MaxValue)
-                return new ManagedValue(FfiWrapper.gbln_value_new_u16((ushort)value));
-            else if (value <= uint.MaxValue)
-                return new ManagedValue(FfiWrapper.gbln_value_new_u32((uint)value));
-            else
-                return new ManagedValue(FfiWrapper.gbln_value_new_u64((ulong)value));
-        }
+        if (value >= sbyte.MinValue && value <= sbyte.MaxValue)
+            return new ManagedValue(FfiWrapper.gbln_value_new_i8((sbyte)value));
+        if (value >= short.MinValue && value <= short.MaxValue)
+            return new ManagedValue(FfiWrapper.gbln_value_new_i16((short)value));
+        if (value >= int.MinValue && value <= int.MaxValue)
+            return new ManagedValue(FfiWrapper.gbln_value_new_i32((int)value));
+        return new ManagedValue(FfiWrapper.gbln_value_new_i64(value));
+    }
+
+    /// <summary>
+    /// An unsigned C# integer becomes the smallest unsigned GBLN type that
+    /// holds it.
+    /// </summary>
+    private static ManagedValue UnsignedToGbln(ulong value)
+    {
+        if (value <= byte.MaxValue)
+            return new ManagedValue(FfiWrapper.gbln_value_new_u8((byte)value));
+        if (value <= ushort.MaxValue)
+            return new ManagedValue(FfiWrapper.gbln_value_new_u16((ushort)value));
+        if (value <= uint.MaxValue)
+            return new ManagedValue(FfiWrapper.gbln_value_new_u32((uint)value));
+        return new ManagedValue(FfiWrapper.gbln_value_new_u64(value));
     }
 
     /// <summary>
@@ -203,7 +167,7 @@ internal static class ValueConversion
     private static ManagedValue StringToGbln(string str)
     {
         // Count UTF-8 characters (not bytes!)
-        var charCount = str.Length; // C# string length is character count
+        var charCount = str.EnumerateRunes().Count(); // Unicode scalar values, as GBLN counts
 
         nuint maxLen;
         if (charCount <= 64)
@@ -213,10 +177,7 @@ internal static class ValueConversion
         else if (charCount <= 1024)
             maxLen = 1024;
         else
-            throw new SerialiseException(
-                $"String too long: {charCount} characters (max 1024). " +
-                $"String: {str.Substring(0, Math.Min(50, str.Length))}..."
-            );
+            maxLen = (nuint)charCount; // GBLN 1.0.1 allows any s<n>
 
         var ptr = FfiWrapper.gbln_value_new_str(str, maxLen);
         if (ptr == IntPtr.Zero)
@@ -254,14 +215,12 @@ internal static class ValueConversion
 
                 if (result != FfiWrapper.GBLN_OK)
                 {
-                    var errorMsg = FfiWrapper.gbln_get_error_message();
+                    var errorMsg = FfiWrapper.LastErrorMessage();
                     throw new SerialiseException(
                         $"Failed to insert key '{key}' into object: {errorMsg}"
                     );
                 }
-
-                // Success: object owns value now
-                // Don't dispose gblnValue (using will do it, but it's safe)
+                gblnValue.Release(); // the object owns it now
             }
 
             return obj;
@@ -299,13 +258,12 @@ internal static class ValueConversion
 
                 if (result != FfiWrapper.GBLN_OK)
                 {
-                    var errorMsg = FfiWrapper.gbln_get_error_message();
+                    var errorMsg = FfiWrapper.LastErrorMessage();
                     throw new SerialiseException(
                         $"Failed to push element to array: {errorMsg}"
                     );
                 }
-
-                // Success: array owns value now
+                gblnValue.Release(); // the array owns it now
             }
 
             return arr;

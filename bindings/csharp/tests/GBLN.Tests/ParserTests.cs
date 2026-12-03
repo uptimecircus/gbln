@@ -15,7 +15,7 @@ public class ParserTests
         const string gbln = "age<i8>(25)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -30,7 +30,7 @@ public class ParserTests
         const string gbln = "name<s32>(Alice)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -45,7 +45,7 @@ public class ParserTests
         const string gbln = "active<b>(t)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -60,7 +60,7 @@ public class ParserTests
         const string gbln = "inactive<b>(f)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -75,7 +75,7 @@ public class ParserTests
         const string gbln = "empty<n>()";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.Null(result);
@@ -88,7 +88,7 @@ public class ParserTests
         const string gbln = "price<f32>(19.99)";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -106,7 +106,7 @@ public class ParserTests
         }";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -129,7 +129,7 @@ public class ParserTests
         }";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -148,7 +148,7 @@ public class ParserTests
         const string gbln = "tags<s16>[rust python golang]";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -169,7 +169,7 @@ public class ParserTests
         ]";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -201,7 +201,7 @@ public class ParserTests
         }";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -229,7 +229,7 @@ public class ParserTests
         }";
 
         // Act
-        var result = Parser.Parse(gbln);
+        var result = TestDocument.SingleRecord(Parser.Parse(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -288,13 +288,11 @@ public class ParserTests
     }
 
     [Fact]
-    public void Parse_EmptyString_ThrowsParseException()
+    public void Parse_EmptyString_IsTheEmptyDocument()
     {
-        // Arrange
-        const string gbln = "";
-
-        // Act & Assert
-        Assert.Throws<ParseException>(() => Parser.Parse(gbln));
+        // GBLN 1.0.1: a document of zero records
+        var records = Assert.IsType<Dictionary<string, object?>>(Parser.Parse(""));
+        Assert.Empty(records);
     }
 
     [Fact]
@@ -305,6 +303,7 @@ public class ParserTests
 
         // Act
         var success = Parser.TryParse(gbln, out var result);
+        result = success ? TestDocument.SingleRecord(result) : null;
 
         // Assert
         Assert.True(success);
@@ -333,7 +332,7 @@ public class ParserTests
         const string gbln = "name<s32>(Alice)";
 
         // Act
-        var result = await Parser.ParseAsync(gbln);
+        var result = TestDocument.SingleRecord(await Parser.ParseAsync(gbln));
 
         // Assert
         Assert.NotNull(result);
@@ -347,7 +346,7 @@ public class ParserTests
         const string path = "Fixtures/valid/simple.gbln";
 
         // Act
-        var result = await Parser.ParseFileAsync(path);
+        var result = TestDocument.SingleRecord(await Parser.ParseFileAsync(path));
 
         // Assert
         Assert.NotNull(result);
@@ -365,7 +364,7 @@ public class ParserTests
         const string path = "Fixtures/valid/simple.gbln";
 
         // Act
-        var result = Parser.ParseFile(path);
+        var result = TestDocument.SingleRecord(Parser.ParseFile(path));
 
         // Assert
         Assert.NotNull(result);
@@ -381,7 +380,7 @@ public class ParserTests
         const string path = "Fixtures/valid/nested.gbln";
 
         // Act
-        var result = Parser.ParseFile(path);
+        var result = TestDocument.SingleRecord(Parser.ParseFile(path));
 
         // Assert
         Assert.NotNull(result);
@@ -419,7 +418,7 @@ public class ParserTests
     public void ParseFile_NullPath_ThrowsArgumentException()
     {
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => Parser.ParseFile(null!));
+        Assert.ThrowsAny<ArgumentException>(() => Parser.ParseFile(null!));
     }
 
     [Fact]

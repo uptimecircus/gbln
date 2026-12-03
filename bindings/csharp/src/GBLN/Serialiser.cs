@@ -31,13 +31,11 @@ public static class Serialiser
     ///     ["name"] = "Alice"
     /// };
     /// string gbln = Serialiser.ToString(user);
-    /// // Output: {id&lt;u32&gt;(12345)name&lt;s64&gt;(Alice)}
+    /// // Output: id&lt;u16&gt;(12345)name&lt;s64&gt;(Alice): a dictionary is written as a document
     /// </code>
     /// </example>
     public static string ToString(object? value, bool mini = true)
     {
-        ArgumentNullException.ThrowIfNull(value);
-
         // Convert C# object to GBLN value
         using var managed = ValueConversion.FromCSharp(value);
 

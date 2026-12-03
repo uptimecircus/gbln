@@ -286,10 +286,10 @@ public class SerialiserTests
     }
 
     [Fact]
-    public void ToString_NullInput_ThrowsArgumentNullException()
+    public void ToString_NullInput_WritesNull()
     {
-        // Act & Assert
-        Assert.Throws<ArgumentNullException>(() => Serialiser.ToString(null!, mini: true));
+        // null is a GBLN value: <n>()
+        Assert.Equal("<n>()", Serialiser.ToString(null, mini: true));
     }
 
     [Fact]
@@ -308,14 +308,14 @@ public class SerialiserTests
     }
 
     [Fact]
-    public void TryToString_NullInput_ReturnsFalse()
+    public void TryToString_NullInput_WritesNull()
     {
         // Act
-        var success = Serialiser.TryToString(null!, out var result);
+        var success = Serialiser.TryToString(null, out var result);
 
-        // Assert
-        Assert.False(success);
-        Assert.Null(result);
+        // Assert: null is a GBLN value
+        Assert.True(success);
+        Assert.Equal("<n>()", result);
     }
 
     [Fact]
@@ -500,8 +500,7 @@ public class SerialiserTests
         var result = Serialiser.ToString(empty, mini: true);
 
         // Assert
-        Assert.NotNull(result);
-        Assert.Contains("{", result);
-        Assert.Contains("}", result);
+        // An empty dictionary is the empty document (GBLN 1.0.1)
+        Assert.Equal("", result);
     }
 }
