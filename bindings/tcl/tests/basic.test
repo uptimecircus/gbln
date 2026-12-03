@@ -12,32 +12,40 @@ if {[lsearch [namespace children] ::tcltest] == -1} {
 
 package require gbln
 
+# A GBLN document is a dict of named records; most tests read one record
+proc single_record {document} {
+    if {[dict size $document] != 1} {
+        return -code error "expected one record, got [dict size $document]"
+    }
+    return [lindex $document 1]
+}
+
 #-----------------------------------------------------------------------
 # Basic parsing tests
 #-----------------------------------------------------------------------
 
 test basic-parse-1.1 {Parse simple integer} -body {
-    ::gbln::parse {value<i32>(42)}
+    single_record [::gbln::parse {value<i32>(42)}]
 } -result {42}
 
 test basic-parse-1.2 {Parse simple string} -body {
-    ::gbln::parse {name<s64>(Alice)}
+    single_record [::gbln::parse {name<s64>(Alice)}]
 } -result {Alice}
 
 test basic-parse-1.3 {Parse boolean true} -body {
-    ::gbln::parse {active<b>(t)}
-} -result {1}
+    single_record [::gbln::parse {active<b>(t)}]
+} -result {true}
 
 test basic-parse-1.4 {Parse boolean false} -body {
-    ::gbln::parse {active<b>(f)}
-} -result {0}
+    single_record [::gbln::parse {active<b>(f)}]
+} -result {false}
 
 test basic-parse-1.5 {Parse null} -body {
-    ::gbln::parse {empty<n>()}
+    single_record [::gbln::parse {empty<n>()}]
 } -result {}
 
 test basic-parse-1.6 {Parse float} -body {
-    set result [::gbln::parse {price<f64>(19.99)}]
+    set result [single_record [::gbln::parse {price<f64>(19.99)}]]
     expr {abs($result - 19.99) < 0.001}
 } -result {1}
 
@@ -46,37 +54,37 @@ test basic-parse-1.6 {Parse float} -body {
 #-----------------------------------------------------------------------
 
 test object-parse-2.1 {Parse simple object} -body {
-    set result [::gbln::parse {user{id<u32>(12345)name<s64>(Alice)}}]
+    set result [single_record [::gbln::parse {user{id<u32>(12345)name<s64>(Alice)}}]]
     dict get $result id
 } -result {12345}
 
 test object-parse-2.2 {Parse nested object} -body {
     set gbln {user{id<u32>(1)profile{name<s64>(Alice)age<i8>(25)}}}
-    set result [::gbln::parse $gbln]
+    set result [single_record [::gbln::parse $gbln]]
     dict get $result profile name
 } -result {Alice}
 
 test object-parse-2.3 {Parse object with multiple types} -body {
     set gbln {data{int<i32>(42)str<s32>(hello)bool<b>(t)float<f32>(3.14)}}
-    set result [::gbln::parse $gbln]
+    set result [single_record [::gbln::parse $gbln]]
     list [dict get $result int] [dict get $result str] [dict get $result bool]
-} -result {42 hello 1}
+} -result {42 hello true}
 
 #-----------------------------------------------------------------------
 # Array parsing tests
 #-----------------------------------------------------------------------
 
 test array-parse-3.1 {Parse simple array} -body {
-    ::gbln::parse {numbers<i32>[1 2 3 4 5]}
+    single_record [::gbln::parse {numbers<i32>[1 2 3 4 5]}]
 } -result {1 2 3 4 5}
 
 test array-parse-3.2 {Parse string array} -body {
-    ::gbln::parse {tags<s16>[rust python golang]}
+    single_record [::gbln::parse {tags<s16>[rust python golang]}]
 } -result {rust python golang}
 
 test array-parse-3.3 {Parse object array} -body {
     set gbln {users[{id<u32>(1)name<s32>(Alice)}{id<u32>(2)name<s32>(Bob)}]}
-    set result [::gbln::parse $gbln]
+    set result [single_record [::gbln::parse $gbln]]
     dict get [lindex $result 0] name
 } -result {Alice}
 
@@ -93,8 +101,8 @@ test serialise-4.2 {Serialise simple string} -body {
 } -match regexp -result {<s\d+>\(hello\)}
 
 test serialise-4.3 {Serialise boolean} -body {
-    ::gbln::to_string {1}
-} -match regexp -result {<b>\([tf]|true|false\)}
+    ::gbln::to_string {true}
+} -result {<b>(t)}
 
 test serialise-4.4 {Serialise dict} -body {
     set data [dict create name "Alice" age 25]
@@ -103,7 +111,7 @@ test serialise-4.4 {Serialise dict} -body {
 } -result {1}
 
 test serialise-4.5 {Serialise list} -body {
-    set result [::gbln::to_string {1 2 3}]
+    set result [::gbln::to_string [list 1 2 3]]
     string match {*\[*1*2*3*\]} $result
 } -result {1}
 
@@ -121,7 +129,7 @@ test roundtrip-5.1 {Round-trip simple value} -body {
 
 test roundtrip-5.2 {Round-trip object} -body {
     set original {user{id<u32>(12345)name<s64>(Alice)age<i8>(25)}}
-    set parsed [::gbln::parse $original]
+    set parsed [single_record [::gbln::parse $original]]
     set serialised [::gbln::to_string $parsed]
     set reparsed [::gbln::parse $serialised]
     expr {[dict get $parsed id] == [dict get $reparsed id] &&
@@ -142,11 +150,11 @@ test roundtrip-5.3 {Round-trip array} -body {
 #-----------------------------------------------------------------------
 
 test error-6.1 {Invalid GBLN syntax} -body {
-    ::gbln::parse {invalid{}}
+    ::gbln::parse {in-valid<i8>(1)}
 } -returnCodes error -match glob -result {*}
 
 test error-6.2 {Missing closing brace} -body {
-    ::gbln::parse {user{id<u32>(1)}
+    ::gbln::parse "user\{id<u32>(1)"
 } -returnCodes error -match glob -result {*}
 
 test error-6.3 {Invalid type hint} -body {
@@ -158,7 +166,7 @@ test error-6.3 {Invalid type hint} -body {
 #-----------------------------------------------------------------------
 
 test validation-7.1 {Integer range validation - i8 in range} -body {
-    ::gbln::parse {age<i8>(127)}
+    single_record [::gbln::parse {age<i8>(127)}]
 } -result {127}
 
 test validation-7.2 {Integer range validation - i8 out of range} -body {
@@ -166,11 +174,11 @@ test validation-7.2 {Integer range validation - i8 out of range} -body {
 } -returnCodes error -match glob -result {*}
 
 test validation-7.3 {Unsigned integer - u8} -body {
-    ::gbln::parse {value<u8>(255)}
+    single_record [::gbln::parse {value<u8>(255)}]
 } -result {255}
 
 test validation-7.4 {String length validation - s8 within limit} -body {
-    ::gbln::parse {name<s8>(Alice)}
+    single_record [::gbln::parse {name<s8>(Alice)}]
 } -result {Alice}
 
 test validation-7.5 {String length validation - s8 exceeds limit} -body {
@@ -183,12 +191,12 @@ test validation-7.5 {String length validation - s8 exceeds limit} -body {
 
 test comment-8.1 {Parse with comment} -body {
     set gbln ":| This is a comment\nvalue<i32>(42)"
-    ::gbln::parse $gbln
+    single_record [::gbln::parse $gbln]
 } -result {42}
 
 test comment-8.2 {Parse object with inline comments} -body {
     set gbln "user{\n  id<u32>(1) :| User ID\n  name<s64>(Alice) :| User name\n}"
-    set result [::gbln::parse $gbln]
+    set result [single_record [::gbln::parse $gbln]]
     dict get $result name
 } -result {Alice}
 

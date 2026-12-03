@@ -12,6 +12,14 @@ if {[lsearch [namespace children] ::tcltest] == -1} {
 
 package require gbln
 
+# A GBLN document is a dict of named records; most tests read one record
+proc single_record {document} {
+    if {[dict size $document] != 1} {
+        return -code error "expected one record, got [dict size $document]"
+    }
+    return [lindex $document 1]
+}
+
 #-----------------------------------------------------------------------
 # File I/O tests
 #-----------------------------------------------------------------------
@@ -20,7 +28,7 @@ test io-1.1 {Write and read GBLN file} -setup {
     set test_file [makeFile {} test_io.gbln]
 } -body {
     set original {user{id<u32>(12345)name<s64>(Alice)age<i8>(25)}}
-    set parsed [::gbln::parse $original]
+    set parsed [single_record [::gbln::parse $original]]
 
     # Write to file
     ::gbln::write_io $parsed $test_file
@@ -71,7 +79,7 @@ test io-1.4 {Round-trip with compression} -setup {
     set test_file [makeFile {} test_roundtrip.gbln.xz]
 } -body {
     set original {users[{id<u32>(1)name<s32>(Alice)}{id<u32>(2)name<s32>(Bob)}]}
-    set parsed [::gbln::parse $original]
+    set parsed [single_record [::gbln::parse $original]]
 
     # Write compressed
     ::gbln::write_io $parsed $test_file -compression 1
@@ -92,7 +100,7 @@ test io-1.4 {Round-trip with compression} -setup {
 test io-2.1 {Parse file directly} -setup {
     set test_file [makeFile {user{id<u32>(999)name<s64>(TestUser)}} test_parse.gbln]
 } -body {
-    set result [::gbln::parse_file $test_file]
+    set result [single_record [::gbln::parse_file $test_file]]
     dict get $result name
 } -cleanup {
     removeFile test_parse.gbln
@@ -102,7 +110,7 @@ test io-2.2 {Parse file with comments} -setup {
     set content ":| User configuration\nuser{\n  id<u32>(42)\n  name<s64>(Alice)\n}"
     set test_file [makeFile $content test_comments.gbln]
 } -body {
-    set result [::gbln::parse_file $test_file]
+    set result [single_record [::gbln::parse_file $test_file]]
     list [dict get $result id] [dict get $result name]
 } -cleanup {
     removeFile test_comments.gbln

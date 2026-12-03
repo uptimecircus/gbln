@@ -72,8 +72,10 @@ TEA_SETUP_COMPILER
 
 TEA_ADD_SOURCES([generic/gbln.c generic/gbln_commands.c generic/gbln_conversion.c])
 TEA_ADD_HEADERS([generic/gbln.h])
-TEA_ADD_INCLUDES([])
-TEA_ADD_LIBS([])
+# The C FFI: its header, and libgbln (pass its directory as LDFLAGS,
+# e.g. LDFLAGS="-L../../core/ffi/libs/macos-arm64")
+TEA_ADD_INCLUDES([-I\${srcdir}/../../core/ffi/include])
+TEA_ADD_LIBS([-lgbln])
 TEA_ADD_CFLAGS([])
 TEA_ADD_STUB_SOURCES([])
 TEA_ADD_TCL_SOURCES([library/gbln.tcl])
@@ -82,15 +84,7 @@ TEA_ADD_TCL_SOURCES([library/gbln.tcl])
 # Check for platform-specific settings
 #--------------------------------------------------------------------
 
-case "${TEA_PLATFORM}" in
-    unix)
-	# Add -ldl for dynamic library loading on Unix
-	TEA_ADD_LIBS([-ldl])
-	;;
-    windows)
-	# Windows doesn't need -ldl
-	;;
-esac
+# libgbln is linked directly; no platform needs -ldl
 
 #--------------------------------------------------------------------
 # Choose which headers you need. Extension authors should try very

@@ -1,368 +1,220 @@
 /*
  * GBLN Tcl Extension - Value Conversion
- * 
+ *
  * Copyright 2025 Vivian Voss
  * SPDX-License-Identifier: Apache-2.0
- * 
- * Bidirectional conversion between Tcl objects and GBLN values.
- * Maps Tcl dicts → GBLN objects, Tcl lists → GBLN arrays.
+ *
+ * GBLN to Tcl: objects become dicts (keys in document order), arrays
+ * lists, booleans true/false, null the empty string, numbers and strings
+ * themselves. An untyped value arrives as the type it is inferred as.
+ *
+ * Tcl to GBLN: Tcl values are strings, so the representation Tcl holds
+ * decides. A dict becomes an object, a list built as a list an array.
+ * Anything else is a single value: an integer i64, a double f64, true or
+ * false a boolean, the empty string null, any other text a string.
  */
 
 #include "gbln.h"
+#include <stdio.h>
+#include <string.h>
 
-/*
- * Convert GBLN value to Tcl object (recursive)
- */
-int Gbln_ValueToTclObj(Tcl_Interp* interp, GblnValue value, Tcl_Obj** out_obj) {
-    if (g_ffi == NULL) {
-        Tcl_SetResult(interp, "GBLN FFI not initialised", TCL_STATIC);
-        return TCL_ERROR;
+/* Read the last FFI error into the interpreter result, freeing it */
+int Gbln_SetLastError(Tcl_Interp* interp, const char* fallback) {
+    char* message = gbln_last_error_message();
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(message != NULL ? message : fallback, -1));
+    if (message != NULL) {
+        gbln_string_free(message);
     }
-    
-    int value_type = g_ffi->value_type(value);
-    
-    switch (value_type) {
-        case GBLN_TYPE_I8: {
-            int8_t val;
-            if (g_ffi->as_i8(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract i8 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewIntObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_I16: {
-            int16_t val;
-            if (g_ffi->as_i16(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract i16 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewIntObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_I32: {
-            int32_t val;
-            if (g_ffi->as_i32(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract i32 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewIntObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_I64: {
-            int64_t val;
-            if (g_ffi->as_i64(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract i64 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewWideIntObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_U8: {
-            uint8_t val;
-            if (g_ffi->as_u8(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract u8 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewIntObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_U16: {
-            uint16_t val;
-            if (g_ffi->as_u16(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract u16 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewIntObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_U32: {
-            uint32_t val;
-            if (g_ffi->as_u32(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract u32 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewWideIntObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_U64: {
-            uint64_t val;
-            if (g_ffi->as_u64(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract u64 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewWideIntObj((int64_t)val);
-            break;
-        }
-        
-        case GBLN_TYPE_F32: {
-            float val;
-            if (g_ffi->as_f32(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract f32 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewDoubleObj((double)val);
-            break;
-        }
-        
-        case GBLN_TYPE_F64: {
-            double val;
-            if (g_ffi->as_f64(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract f64 value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewDoubleObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_STR: {
-            const char* val;
-            if (g_ffi->as_string(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract string value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewStringObj(val, -1);
-            break;
-        }
-        
-        case GBLN_TYPE_BOOL: {
-            int val;
-            if (g_ffi->as_bool(value, &val) != GBLN_OK) {
-                Tcl_SetResult(interp, "Failed to extract boolean value", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            *out_obj = Tcl_NewBooleanObj(val);
-            break;
-        }
-        
-        case GBLN_TYPE_NULL: {
-            *out_obj = Tcl_NewObj();
-            break;
-        }
-        
-        case GBLN_TYPE_OBJECT: {
-            size_t key_count = 0;
-            char** keys = g_ffi->object_keys(value, &key_count);
-            
-            if (keys == NULL) {
-                Tcl_SetResult(interp, "Failed to get object keys", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            
-            Tcl_Obj* dict_obj = Tcl_NewDictObj();
-            
-            for (size_t i = 0; i < key_count; i++) {
-                GblnValue child_value = g_ffi->object_get(value, keys[i]);
-                if (child_value == NULL) {
-                    g_ffi->free_keys(keys, key_count);
-                    Tcl_SetResult(interp, "Failed to get object value", TCL_STATIC);
-                    return TCL_ERROR;
-                }
-                
-                Tcl_Obj* child_obj;
-                if (Gbln_ValueToTclObj(interp, child_value, &child_obj) != TCL_OK) {
-                    g_ffi->free_keys(keys, key_count);
-                    return TCL_ERROR;
-                }
-                
-                Tcl_Obj* key_obj = Tcl_NewStringObj(keys[i], -1);
-                Tcl_DictObjPut(interp, dict_obj, key_obj, child_obj);
-            }
-            
-            g_ffi->free_keys(keys, key_count);
-            *out_obj = dict_obj;
-            break;
-        }
-        
-        case GBLN_TYPE_ARRAY: {
-            size_t array_len = g_ffi->array_len(value);
-            Tcl_Obj* list_obj = Tcl_NewListObj(0, NULL);
-            
-            for (size_t i = 0; i < array_len; i++) {
-                GblnValue child_value = g_ffi->array_get(value, i);
-                if (child_value == NULL) {
-                    Tcl_SetResult(interp, "Failed to get array element", TCL_STATIC);
-                    return TCL_ERROR;
-                }
-                
-                Tcl_Obj* child_obj;
-                if (Gbln_ValueToTclObj(interp, child_value, &child_obj) != TCL_OK) {
-                    return TCL_ERROR;
-                }
-                
-                Tcl_ListObjAppendElement(interp, list_obj, child_obj);
-            }
-            
-            *out_obj = list_obj;
-            break;
-        }
-        
-        default: {
-            Tcl_SetResult(interp, "Unknown GBLN value type", TCL_STATIC);
+    return TCL_ERROR;
+}
+
+static int Gbln_ObjectToTcl(Tcl_Interp* interp, const struct GblnValue* value, Tcl_Obj** out_obj) {
+    uintptr_t count = 0;
+    char** keys = gbln_object_keys(value, &count);
+    Tcl_Obj* dict = Tcl_NewDictObj();
+
+    for (uintptr_t i = 0; i < count; i++) {
+        Tcl_Obj* child;
+        if (Gbln_ValueToTclObj(interp, gbln_object_get(value, keys[i]), &child) != TCL_OK) {
+            gbln_keys_free(keys, count);
+            Tcl_DecrRefCount(dict);
             return TCL_ERROR;
         }
+        Tcl_DictObjPut(interp, dict, Tcl_NewStringObj(keys[i], -1), child);
     }
-    
+    if (keys != NULL) {
+        gbln_keys_free(keys, count);
+    }
+    *out_obj = dict;
     return TCL_OK;
 }
 
-/*
- * Convert Tcl object to GBLN value (recursive)
- * 
- * Type inference rules:
- * - Dict → GBLN object
- * - List → GBLN array
- * - Integer → i64
- * - Wide integer → i64
- * - Double → f64
- * - Boolean → bool
- * - String → string (s256)
- */
-int Gbln_TclObjToValue(Tcl_Interp* interp, Tcl_Obj* obj, GblnValue* out_value) {
-    if (g_ffi == NULL) {
-        Tcl_SetResult(interp, "GBLN FFI not initialised", TCL_STATIC);
+static int Gbln_ArrayToTcl(Tcl_Interp* interp, const struct GblnValue* value, Tcl_Obj** out_obj) {
+    uintptr_t len = gbln_array_len(value);
+    Tcl_Obj* list = Tcl_NewListObj(0, NULL);
+
+    for (uintptr_t i = 0; i < len; i++) {
+        Tcl_Obj* child;
+        if (Gbln_ValueToTclObj(interp, gbln_array_get(value, i), &child) != TCL_OK) {
+            Tcl_DecrRefCount(list);
+            return TCL_ERROR;
+        }
+        Tcl_ListObjAppendElement(interp, list, child);
+    }
+    *out_obj = list;
+    return TCL_OK;
+}
+
+static Tcl_Obj* Gbln_StringToTcl(const struct GblnValue* value) {
+    bool ok;
+    char* text = gbln_value_as_string(value, &ok);
+    Tcl_Obj* obj = Tcl_NewStringObj(text != NULL ? text : "", -1);
+    if (text != NULL) {
+        gbln_string_free(text);
+    }
+    return obj;
+}
+
+/* Unsigned 64-bit values beyond the wide-int range are given as text */
+static Tcl_Obj* Gbln_U64ToTcl(uint64_t n) {
+    if (n <= (uint64_t)INT64_MAX) {
+        return Tcl_NewWideIntObj((Tcl_WideInt)n);
+    }
+    char digits[24];
+    snprintf(digits, sizeof(digits), "%llu", (unsigned long long)n);
+    return Tcl_NewStringObj(digits, -1);
+}
+
+int Gbln_ValueToTclObj(Tcl_Interp* interp, const struct GblnValue* value, Tcl_Obj** out_obj) {
+    bool ok;
+    if (value == NULL) {
+        Tcl_SetObjResult(interp, Tcl_NewStringObj("GBLN value missing", -1));
         return TCL_ERROR;
     }
-    
-    /* Try dict first (most specific) */
-    Tcl_Size dict_size;
-    if (Tcl_DictObjSize(interp, obj, &dict_size) == TCL_OK) {
-        /* It's a dict → convert to GBLN object */
-        GblnValue gbln_obj = g_ffi->new_object();
-        if (gbln_obj == NULL) {
-            Tcl_SetResult(interp, "Failed to create GBLN object", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        
-        Tcl_DictSearch search;
-        Tcl_Obj* key_obj;
-        Tcl_Obj* value_obj;
-        int done;
-        
-        if (Tcl_DictObjFirst(interp, obj, &search, &key_obj, &value_obj, &done) != TCL_OK) {
-            g_ffi->free_value(gbln_obj);
-            return TCL_ERROR;
-        }
-        
-        while (!done) {
-            const char* key = Tcl_GetString(key_obj);
-            
-            GblnValue child_value;
-            if (Gbln_TclObjToValue(interp, value_obj, &child_value) != TCL_OK) {
-                g_ffi->free_value(gbln_obj);
-                Tcl_DictObjDone(&search);
-                return TCL_ERROR;
-            }
-            
-            if (g_ffi->object_set(gbln_obj, key, child_value) != GBLN_OK) {
-                g_ffi->free_value(child_value);
-                g_ffi->free_value(gbln_obj);
-                Tcl_DictObjDone(&search);
-                Tcl_SetResult(interp, "Failed to set object key", TCL_STATIC);
-                return TCL_ERROR;
-            }
-            
-            Tcl_DictObjNext(&search, &key_obj, &value_obj, &done);
-        }
-        
-        Tcl_DictObjDone(&search);
-        *out_value = gbln_obj;
-        return TCL_OK;
+
+    switch (gbln_value_type(value)) {
+        case I8:  *out_obj = Tcl_NewWideIntObj(gbln_value_as_i8(value, &ok)); return TCL_OK;
+        case I16: *out_obj = Tcl_NewWideIntObj(gbln_value_as_i16(value, &ok)); return TCL_OK;
+        case I32: *out_obj = Tcl_NewWideIntObj(gbln_value_as_i32(value, &ok)); return TCL_OK;
+        case I64: *out_obj = Tcl_NewWideIntObj(gbln_value_as_i64(value, &ok)); return TCL_OK;
+        case U8:  *out_obj = Tcl_NewWideIntObj(gbln_value_as_u8(value, &ok)); return TCL_OK;
+        case U16: *out_obj = Tcl_NewWideIntObj(gbln_value_as_u16(value, &ok)); return TCL_OK;
+        case U32: *out_obj = Tcl_NewWideIntObj(gbln_value_as_u32(value, &ok)); return TCL_OK;
+        case U64: *out_obj = Gbln_U64ToTcl(gbln_value_as_u64(value, &ok)); return TCL_OK;
+        case F32: *out_obj = Tcl_NewDoubleObj(gbln_value_as_f32(value, &ok)); return TCL_OK;
+        case F64: *out_obj = Tcl_NewDoubleObj(gbln_value_as_f64(value, &ok)); return TCL_OK;
+        case Str: *out_obj = Gbln_StringToTcl(value); return TCL_OK;
+        case Bool:
+            *out_obj = Tcl_NewStringObj(gbln_value_as_bool(value, &ok) ? "true" : "false", -1);
+            return TCL_OK;
+        case Null: *out_obj = Tcl_NewObj(); return TCL_OK;
+        case Object: return Gbln_ObjectToTcl(interp, value, out_obj);
+        case Array: return Gbln_ArrayToTcl(interp, value, out_obj);
     }
-    
-    /* Try list */
-    Tcl_Size list_len;
-    if (Tcl_ListObjLength(interp, obj, &list_len) == TCL_OK && list_len > 0) {
-        /* It's a list → convert to GBLN array */
-        GblnValue gbln_array = g_ffi->new_array();
-        if (gbln_array == NULL) {
-            Tcl_SetResult(interp, "Failed to create GBLN array", TCL_STATIC);
+    Tcl_SetObjResult(interp, Tcl_NewStringObj("Unknown GBLN value type", -1));
+    return TCL_ERROR;
+}
+
+/* Insert a converted child; the object takes it over on success */
+static int Gbln_DictToValue(Tcl_Interp* interp, Tcl_Obj* obj, struct GblnValue** out_value) {
+    struct GblnValue* object = gbln_value_new_object();
+    Tcl_DictSearch search;
+    Tcl_Obj *key, *child_obj;
+    int done;
+
+    if (Tcl_DictObjFirst(interp, obj, &search, &key, &child_obj, &done) != TCL_OK) {
+        gbln_value_free(object);
+        return TCL_ERROR;
+    }
+    for (; !done; Tcl_DictObjNext(&search, &key, &child_obj, &done)) {
+        struct GblnValue* child;
+        if (Gbln_TclObjToValue(interp, child_obj, &child) != TCL_OK) {
+            Tcl_DictObjDone(&search);
+            gbln_value_free(object);
             return TCL_ERROR;
         }
-        
-        for (int i = 0; i < list_len; i++) {
-            Tcl_Obj* elem_obj;
-            if (Tcl_ListObjIndex(interp, obj, i, &elem_obj) != TCL_OK) {
-                g_ffi->free_value(gbln_array);
-                return TCL_ERROR;
-            }
-            
-            GblnValue child_value;
-            if (Gbln_TclObjToValue(interp, elem_obj, &child_value) != TCL_OK) {
-                g_ffi->free_value(gbln_array);
-                return TCL_ERROR;
-            }
-            
-            if (g_ffi->array_push(gbln_array, child_value) != GBLN_OK) {
-                g_ffi->free_value(child_value);
-                g_ffi->free_value(gbln_array);
-                Tcl_SetResult(interp, "Failed to push array element", TCL_STATIC);
-                return TCL_ERROR;
-            }
+        if (gbln_object_insert(object, Tcl_GetString(key), child) != Ok) {
+            Tcl_DictObjDone(&search);
+            gbln_value_free(child);
+            gbln_value_free(object);
+            return Gbln_SetLastError(interp, "Failed to insert object key");
         }
-        
-        *out_value = gbln_array;
-        return TCL_OK;
     }
-    
-    /* Try boolean */
-    int bool_val;
-    if (Tcl_GetBooleanFromObj(NULL, obj, &bool_val) == TCL_OK) {
-        *out_value = g_ffi->new_bool(bool_val);
-        if (*out_value == NULL) {
-            Tcl_SetResult(interp, "Failed to create GBLN boolean", TCL_STATIC);
+    Tcl_DictObjDone(&search);
+    *out_value = object;
+    return TCL_OK;
+}
+
+/* Push converted elements; the array takes each over on success */
+static int Gbln_ListToValue(Tcl_Interp* interp, Tcl_Obj* obj, struct GblnValue** out_value) {
+    Tcl_Size count;
+    Tcl_Obj** elements;
+    if (Tcl_ListObjGetElements(interp, obj, &count, &elements) != TCL_OK) {
+        return TCL_ERROR;
+    }
+
+    struct GblnValue* array = gbln_value_new_array();
+    for (Tcl_Size i = 0; i < count; i++) {
+        struct GblnValue* child;
+        if (Gbln_TclObjToValue(interp, elements[i], &child) != TCL_OK) {
+            gbln_value_free(array);
             return TCL_ERROR;
         }
-        return TCL_OK;
-    }
-    
-    /* Try wide integer (int64) */
-    Tcl_WideInt wide_val;
-    if (Tcl_GetWideIntFromObj(NULL, obj, &wide_val) == TCL_OK) {
-        *out_value = g_ffi->new_i64(wide_val);
-        if (*out_value == NULL) {
-            Tcl_SetResult(interp, "Failed to create GBLN i64", TCL_STATIC);
-            return TCL_ERROR;
+        if (gbln_array_push(array, child) != Ok) {
+            gbln_value_free(child);
+            gbln_value_free(array);
+            return Gbln_SetLastError(interp, "Failed to push array element");
         }
-        return TCL_OK;
     }
-    
-    /* Try regular integer */
-    int int_val;
-    if (Tcl_GetIntFromObj(NULL, obj, &int_val) == TCL_OK) {
-        *out_value = g_ffi->new_i64(int_val);
-        if (*out_value == NULL) {
-            Tcl_SetResult(interp, "Failed to create GBLN i64", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        return TCL_OK;
+    *out_value = array;
+    return TCL_OK;
+}
+
+/* The smallest of s2, s4 ... s1024 that holds the text; beyond, its length */
+static struct GblnValue* Gbln_NewString(Tcl_Obj* obj) {
+    const char* text = Tcl_GetString(obj);
+    Tcl_Size chars = Tcl_GetCharLength(obj);
+    uintptr_t bound = 2;
+    while (bound < (uintptr_t)chars && bound < 1024) {
+        bound *= 2;
     }
-    
-    /* Try double */
-    double double_val;
-    if (Tcl_GetDoubleFromObj(NULL, obj, &double_val) == TCL_OK) {
-        *out_value = g_ffi->new_f64(double_val);
-        if (*out_value == NULL) {
-            Tcl_SetResult(interp, "Failed to create GBLN f64", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        return TCL_OK;
+    if (bound < (uintptr_t)chars) {
+        bound = (uintptr_t)chars;
     }
-    
-    /* Fallback: treat as string */
-    const char* str_val = Tcl_GetString(obj);
-    *out_value = g_ffi->new_string(str_val);
+    return gbln_value_new_str(text, bound);
+}
+
+/* A single value: integer, double, true/false, empty (null) or text */
+static struct GblnValue* Gbln_ScalarToValue(Tcl_Obj* obj) {
+    Tcl_WideInt wide;
+    double real;
+    const char* text = Tcl_GetString(obj);
+
+    if (text[0] == '\0') {
+        return gbln_value_new_null();
+    }
+    if (Tcl_GetWideIntFromObj(NULL, obj, &wide) == TCL_OK) {
+        return gbln_value_new_i64(wide);
+    }
+    if (Tcl_GetDoubleFromObj(NULL, obj, &real) == TCL_OK) {
+        return gbln_value_new_f64(real);
+    }
+    if (strcmp(text, "true") == 0 || strcmp(text, "false") == 0) {
+        return gbln_value_new_bool(text[0] == 't');
+    }
+    return Gbln_NewString(obj);
+}
+
+int Gbln_TclObjToValue(Tcl_Interp* interp, Tcl_Obj* obj, struct GblnValue** out_value) {
+    if (obj->typePtr != NULL && obj->typePtr == Tcl_GetObjType("dict")) {
+        return Gbln_DictToValue(interp, obj, out_value);
+    }
+    if (obj->typePtr != NULL && obj->typePtr == Tcl_GetObjType("list")) {
+        return Gbln_ListToValue(interp, obj, out_value);
+    }
+    *out_value = Gbln_ScalarToValue(obj);
     if (*out_value == NULL) {
-        Tcl_SetResult(interp, "Failed to create GBLN string", TCL_STATIC);
-        return TCL_ERROR;
+        return Gbln_SetLastError(interp, "Failed to create GBLN value");
     }
-    
     return TCL_OK;
 }

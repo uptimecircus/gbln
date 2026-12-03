@@ -1,375 +1,198 @@
 /*
  * GBLN Tcl Extension - Command Implementations
- * 
+ *
  * Copyright 2025 Vivian Voss
  * SPDX-License-Identifier: Apache-2.0
- * 
- * Implements Tcl commands for parsing, serialising, and I/O operations.
+ *
+ * ::gbln::parse, parse_file, to_string, to_string_pretty, write_io,
+ * read_io and config, on top of the C FFI (core/ffi/include/gbln.h).
  */
 
 #include "gbln.h"
+#include <stdio.h>
+#include <string.h>
 
-/*
- * ::gbln::parse - Parse GBLN string
- * 
- * Usage: ::gbln::parse $gbln_string
- * Returns: Tcl dict/list representing the parsed value
- */
+/* Hand a parsed or read value to Tcl as the result and free it */
+static int Gbln_ReturnValue(Tcl_Interp* interp, struct GblnValue* value) {
+    Tcl_Obj* result;
+    int status = Gbln_ValueToTclObj(interp, value, &result);
+    gbln_value_free(value);
+    if (status == TCL_OK) {
+        Tcl_SetObjResult(interp, result);
+    }
+    return status;
+}
+
 int Gbln_ParseCmd(ClientData clientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    (void)clientData;
     if (objc != 2) {
         Tcl_WrongNumArgs(interp, 1, objv, "gbln_string");
         return TCL_ERROR;
     }
-    
-    const char* input = Tcl_GetString(objv[1]);
-    
-    GblnValue value;
-    int error_code = g_ffi->parse(input, &value);
-    
-    if (error_code != GBLN_OK) {
-        const char* error_msg = g_ffi->get_error_message(error_code);
-        Tcl_SetResult(interp, (char*)error_msg, TCL_VOLATILE);
-        return TCL_ERROR;
+    struct GblnValue* value = NULL;
+    if (gbln_parse(Tcl_GetString(objv[1]), &value) != Ok) {
+        return Gbln_SetLastError(interp, "GBLN parse failed");
     }
-    
-    Tcl_Obj* result_obj;
-    if (Gbln_ValueToTclObj(interp, value, &result_obj) != TCL_OK) {
-        g_ffi->free_value(value);
-        return TCL_ERROR;
-    }
-    
-    g_ffi->free_value(value);
-    Tcl_SetObjResult(interp, result_obj);
-    return TCL_OK;
+    return Gbln_ReturnValue(interp, value);
 }
 
-/*
- * ::gbln::parse_file - Parse GBLN file
- * 
- * Usage: ::gbln::parse_file $file_path
- * Returns: Tcl dict/list representing the parsed value
- */
+/* A source file or an I/O file, plain or xz-compressed */
 int Gbln_ParseFileCmd(ClientData clientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    (void)clientData;
     if (objc != 2) {
         Tcl_WrongNumArgs(interp, 1, objv, "file_path");
         return TCL_ERROR;
     }
-    
-    const char* file_path = Tcl_GetString(objv[1]);
-    
-    GblnValue value;
-    int error_code = g_ffi->parse_file(file_path, &value);
-    
-    if (error_code != GBLN_OK) {
-        const char* error_msg = g_ffi->get_error_message(error_code);
-        Tcl_SetResult(interp, (char*)error_msg, TCL_VOLATILE);
+    struct GblnValue* value = NULL;
+    if (gbln_read_io(Tcl_GetString(objv[1]), &value) != Ok) {
+        return Gbln_SetLastError(interp, "GBLN file could not be read");
+    }
+    return Gbln_ReturnValue(interp, value);
+}
+
+/* Convert a Tcl value and write it with the given writer */
+static int Gbln_WriteString(Tcl_Interp* interp, Tcl_Obj* obj, char* (*writer)(const struct GblnValue*)) {
+    struct GblnValue* value;
+    if (Gbln_TclObjToValue(interp, obj, &value) != TCL_OK) {
         return TCL_ERROR;
     }
-    
-    Tcl_Obj* result_obj;
-    if (Gbln_ValueToTclObj(interp, value, &result_obj) != TCL_OK) {
-        g_ffi->free_value(value);
-        return TCL_ERROR;
+    char* text = writer(value);
+    gbln_value_free(value);
+    if (text == NULL) {
+        return Gbln_SetLastError(interp, "GBLN value could not be written");
     }
-    
-    g_ffi->free_value(value);
-    Tcl_SetObjResult(interp, result_obj);
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(text, -1));
+    gbln_string_free(text);
     return TCL_OK;
 }
 
-/*
- * ::gbln::to_string - Serialise to GBLN string (compact)
- * 
- * Usage: ::gbln::to_string $value
- * Returns: GBLN string representation
- */
 int Gbln_ToStringCmd(ClientData clientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    (void)clientData;
     if (objc != 2) {
         Tcl_WrongNumArgs(interp, 1, objv, "value");
         return TCL_ERROR;
     }
-    
-    GblnValue value;
-    if (Gbln_TclObjToValue(interp, objv[1], &value) != TCL_OK) {
-        return TCL_ERROR;
-    }
-    
-    char* output;
-    int error_code = g_ffi->to_string(value, &output);
-    
-    if (error_code != GBLN_OK) {
-        g_ffi->free_value(value);
-        const char* error_msg = g_ffi->get_error_message(error_code);
-        Tcl_SetResult(interp, (char*)error_msg, TCL_VOLATILE);
-        return TCL_ERROR;
-    }
-    
-    Tcl_SetResult(interp, output, TCL_VOLATILE);
-    
-    g_ffi->free_string(output);
-    g_ffi->free_value(value);
-    
-    return TCL_OK;
+    return Gbln_WriteString(interp, objv[1], gbln_to_string);
 }
 
-/*
- * ::gbln::to_string_pretty - Serialise to GBLN string (formatted)
- * 
- * Usage: ::gbln::to_string_pretty $value
- * Returns: Formatted GBLN string representation
- */
 int Gbln_ToStringPrettyCmd(ClientData clientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    (void)clientData;
     if (objc != 2) {
         Tcl_WrongNumArgs(interp, 1, objv, "value");
         return TCL_ERROR;
     }
-    
-    GblnValue value;
-    if (Gbln_TclObjToValue(interp, objv[1], &value) != TCL_OK) {
-        return TCL_ERROR;
-    }
-    
-    char* output;
-    int error_code = g_ffi->to_string_pretty(value, &output);
-    
-    if (error_code != GBLN_OK) {
-        g_ffi->free_value(value);
-        const char* error_msg = g_ffi->get_error_message(error_code);
-        Tcl_SetResult(interp, (char*)error_msg, TCL_VOLATILE);
-        return TCL_ERROR;
-    }
-    
-    Tcl_SetResult(interp, output, TCL_VOLATILE);
-    
-    g_ffi->free_string(output);
-    g_ffi->free_value(value);
-    
-    return TCL_OK;
+    return Gbln_WriteString(interp, objv[1], gbln_to_string_pretty);
 }
 
-/*
- * ::gbln::write_io - Write GBLN value to file with optional compression
- * 
- * Usage: ::gbln::write_io $value $file_path ?-compression 1?
- * Returns: Empty string on success
- */
+/* Read the optional "-compression 0|1" pair starting at objv[at] */
+static int Gbln_CompressionOption(Tcl_Interp* interp, int objc, Tcl_Obj* const objv[], int at, int* compression) {
+    *compression = 0;
+    if (objc == at) {
+        return TCL_OK;
+    }
+    if (objc != at + 2 || strcmp(Tcl_GetString(objv[at]), "-compression") != 0) {
+        Tcl_SetObjResult(interp, Tcl_NewStringObj("Invalid option. Use: -compression 0|1", -1));
+        return TCL_ERROR;
+    }
+    return Tcl_GetBooleanFromObj(interp, objv[at + 1], compression);
+}
+
+/* ::gbln::write_io value file_path ?-compression 0|1? (MINI GBLN) */
 int Gbln_WriteIoCmd(ClientData clientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc < 3 || objc > 5) {
+    (void)clientData;
+    int compression;
+    if (objc < 3) {
         Tcl_WrongNumArgs(interp, 1, objv, "value file_path ?-compression 0|1?");
         return TCL_ERROR;
     }
-    
-    /* Parse arguments */
-    Tcl_Obj* value_obj = objv[1];
-    const char* file_path = Tcl_GetString(objv[2]);
-    int compression = 0;
-    
-    /* Parse optional -compression flag */
-    if (objc >= 4) {
-        const char* flag = Tcl_GetString(objv[3]);
-        if (strcmp(flag, "-compression") != 0) {
-            Tcl_SetResult(interp, "Invalid option. Use: -compression 0|1", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        
-        if (objc == 5) {
-            if (Tcl_GetIntFromObj(interp, objv[4], &compression) != TCL_OK) {
-                return TCL_ERROR;
-            }
-        } else {
-            Tcl_SetResult(interp, "Missing value for -compression", TCL_STATIC);
-            return TCL_ERROR;
-        }
-    }
-    
-    /* Convert Tcl object to GBLN value */
-    GblnValue value;
-    if (Gbln_TclObjToValue(interp, value_obj, &value) != TCL_OK) {
+    if (Gbln_CompressionOption(interp, objc, objv, 3, &compression) != TCL_OK) {
         return TCL_ERROR;
     }
-    
-    /* Create config */
-    GblnConfig config = g_ffi->config_new();
-    if (config == NULL) {
-        g_ffi->free_value(value);
-        Tcl_SetResult(interp, "Failed to create config", TCL_STATIC);
+
+    struct GblnValue* value;
+    if (Gbln_TclObjToValue(interp, objv[1], &value) != TCL_OK) {
         return TCL_ERROR;
     }
-    
-    g_ffi->config_set_compression(config, compression);
-    
-    /* Write to file */
-    int error_code = g_ffi->write_io(value, file_path, config);
-    
-    g_ffi->config_free(config);
-    g_ffi->free_value(value);
-    
-    if (error_code != GBLN_OK) {
-        const char* error_msg = g_ffi->get_error_message(error_code);
-        Tcl_SetResult(interp, (char*)error_msg, TCL_VOLATILE);
-        return TCL_ERROR;
-    }
-    
-    return TCL_OK;
+    struct GblnConfig* config = gbln_config_new(true, compression != 0, 6, 2, true);
+    enum GblnErrorCode code = gbln_write_io(value, Tcl_GetString(objv[2]), config);
+    gbln_config_free(config);
+    gbln_value_free(value);
+    return code == Ok ? TCL_OK : Gbln_SetLastError(interp, "GBLN file could not be written");
 }
 
-/*
- * ::gbln::read_io - Read GBLN value from file with optional decompression
- * 
- * Usage: ::gbln::read_io $file_path ?-compression 1?
- * Returns: Tcl dict/list representing the value
- */
+/* ::gbln::read_io file_path ?-compression 0|1?: compression is detected,
+ * the option is accepted for symmetry with write_io */
 int Gbln_ReadIoCmd(ClientData clientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc < 2 || objc > 4) {
+    (void)clientData;
+    int compression;
+    if (objc < 2) {
         Tcl_WrongNumArgs(interp, 1, objv, "file_path ?-compression 0|1?");
         return TCL_ERROR;
     }
-    
-    /* Parse arguments */
-    const char* file_path = Tcl_GetString(objv[1]);
-    int compression = 0;
-    
-    /* Parse optional -compression flag */
-    if (objc >= 3) {
-        const char* flag = Tcl_GetString(objv[2]);
-        if (strcmp(flag, "-compression") != 0) {
-            Tcl_SetResult(interp, "Invalid option. Use: -compression 0|1", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        
-        if (objc == 4) {
-            if (Tcl_GetIntFromObj(interp, objv[3], &compression) != TCL_OK) {
-                return TCL_ERROR;
-            }
-        } else {
-            Tcl_SetResult(interp, "Missing value for -compression", TCL_STATIC);
-            return TCL_ERROR;
-        }
-    }
-    
-    /* Create config */
-    GblnConfig config = g_ffi->config_new();
-    if (config == NULL) {
-        Tcl_SetResult(interp, "Failed to create config", TCL_STATIC);
+    if (Gbln_CompressionOption(interp, objc, objv, 2, &compression) != TCL_OK) {
         return TCL_ERROR;
     }
-    
-    g_ffi->config_set_compression(config, compression);
-    
-    /* Read from file */
-    GblnValue value;
-    int error_code = g_ffi->read_io(file_path, &value, config);
-    
-    g_ffi->config_free(config);
-    
-    if (error_code != GBLN_OK) {
-        const char* error_msg = g_ffi->get_error_message(error_code);
-        Tcl_SetResult(interp, (char*)error_msg, TCL_VOLATILE);
+    struct GblnValue* value = NULL;
+    if (gbln_read_io(Tcl_GetString(objv[1]), &value) != Ok) {
+        return Gbln_SetLastError(interp, "GBLN file could not be read");
+    }
+    return Gbln_ReturnValue(interp, value);
+}
+
+/* A config handle travels through Tcl as the text of its pointer */
+static int Gbln_ConfigFromObj(Tcl_Interp* interp, Tcl_Obj* obj, struct GblnConfig** config) {
+    void* pointer = NULL;
+    if (sscanf(Tcl_GetString(obj), "%p", &pointer) != 1 || pointer == NULL) {
+        Tcl_SetObjResult(interp, Tcl_NewStringObj("Invalid config handle", -1));
         return TCL_ERROR;
     }
-    
-    /* Convert to Tcl object */
-    Tcl_Obj* result_obj;
-    if (Gbln_ValueToTclObj(interp, value, &result_obj) != TCL_OK) {
-        g_ffi->free_value(value);
-        return TCL_ERROR;
-    }
-    
-    g_ffi->free_value(value);
-    Tcl_SetObjResult(interp, result_obj);
+    *config = (struct GblnConfig*)pointer;
     return TCL_OK;
 }
 
 /*
- * ::gbln::config - Create and manage GBLN config objects
- * 
- * Usage: 
- *   set cfg [::gbln::config create]
- *   ::gbln::config set_compression $cfg 1
- *   ::gbln::config get_compression $cfg
- *   ::gbln::config free $cfg
+ * ::gbln::config create
+ * ::gbln::config set_compression handle 0|1
+ * ::gbln::config get_compression handle
+ * ::gbln::config free handle
  */
 int Gbln_ConfigCmd(ClientData clientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    (void)clientData;
+    struct GblnConfig* config;
     if (objc < 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "subcommand ?args?");
+        Tcl_WrongNumArgs(interp, 1, objv, "create|set_compression|get_compression|free ?args?");
         return TCL_ERROR;
     }
-    
-    const char* subcommand = Tcl_GetString(objv[1]);
-    
-    if (strcmp(subcommand, "create") == 0) {
-        if (objc != 2) {
-            Tcl_WrongNumArgs(interp, 2, objv, "");
-            return TCL_ERROR;
-        }
-        
-        GblnConfig config = g_ffi->config_new();
-        if (config == NULL) {
-            Tcl_SetResult(interp, "Failed to create config", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        
-        /* Return pointer as string (hex) */
-        char ptr_str[32];
-        snprintf(ptr_str, sizeof(ptr_str), "%p", config);
-        Tcl_SetResult(interp, ptr_str, TCL_VOLATILE);
+    const char* sub = Tcl_GetString(objv[1]);
+
+    if (strcmp(sub, "create") == 0 && objc == 2) {
+        char handle[32];
+        snprintf(handle, sizeof(handle), "%p", (void*)gbln_config_new_io());
+        Tcl_SetObjResult(interp, Tcl_NewStringObj(handle, -1));
         return TCL_OK;
     }
-    
-    if (strcmp(subcommand, "set_compression") == 0) {
-        if (objc != 4) {
-            Tcl_WrongNumArgs(interp, 2, objv, "config_ptr enabled");
-            return TCL_ERROR;
+    if (objc < 3 || Gbln_ConfigFromObj(interp, objv[2], &config) != TCL_OK) {
+        if (objc < 3) {
+            Tcl_WrongNumArgs(interp, 2, objv, "handle ?value?");
         }
-        
-        GblnConfig config;
-        if (sscanf(Tcl_GetString(objv[2]), "%p", &config) != 1) {
-            Tcl_SetResult(interp, "Invalid config pointer", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        
+        return TCL_ERROR;
+    }
+    if (strcmp(sub, "set_compression") == 0 && objc == 4) {
         int enabled;
-        if (Tcl_GetIntFromObj(interp, objv[3], &enabled) != TCL_OK) {
+        if (Tcl_GetBooleanFromObj(interp, objv[3], &enabled) != TCL_OK) {
             return TCL_ERROR;
         }
-        
-        g_ffi->config_set_compression(config, enabled);
+        gbln_config_set_compress(config, enabled != 0);
         return TCL_OK;
     }
-    
-    if (strcmp(subcommand, "get_compression") == 0) {
-        if (objc != 3) {
-            Tcl_WrongNumArgs(interp, 2, objv, "config_ptr");
-            return TCL_ERROR;
-        }
-        
-        GblnConfig config;
-        if (sscanf(Tcl_GetString(objv[2]), "%p", &config) != 1) {
-            Tcl_SetResult(interp, "Invalid config pointer", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        
-        int enabled = g_ffi->config_get_compression(config);
-        Tcl_SetObjResult(interp, Tcl_NewIntObj(enabled));
+    if (strcmp(sub, "get_compression") == 0 && objc == 3) {
+        Tcl_SetObjResult(interp, Tcl_NewBooleanObj(gbln_config_get_compress(config)));
         return TCL_OK;
     }
-    
-    if (strcmp(subcommand, "free") == 0) {
-        if (objc != 3) {
-            Tcl_WrongNumArgs(interp, 2, objv, "config_ptr");
-            return TCL_ERROR;
-        }
-        
-        GblnConfig config;
-        if (sscanf(Tcl_GetString(objv[2]), "%p", &config) != 1) {
-            Tcl_SetResult(interp, "Invalid config pointer", TCL_STATIC);
-            return TCL_ERROR;
-        }
-        
-        g_ffi->config_free(config);
+    if (strcmp(sub, "free") == 0 && objc == 3) {
+        gbln_config_free(config);
         return TCL_OK;
     }
-    
-    Tcl_SetResult(interp, "Invalid subcommand. Use: create, set_compression, get_compression, or free", TCL_STATIC);
+    Tcl_SetObjResult(interp, Tcl_NewStringObj("Use: create, set_compression, get_compression or free", -1));
     return TCL_ERROR;
 }

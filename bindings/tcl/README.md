@@ -61,23 +61,28 @@ user{
 
 ### From Source (TEA)
 
+The extension links against libgbln and includes the C FFI header, both from
+`core/ffi/` of https://github.com/uptimecircus/gbln.
+
+**Directly with the compiler** (verified on macOS ARM64 with Tcl 9.1):
+
 ```bash
-# Clone repository
-git clone https://github.com/gbln-org/gbln-tcl.git
-cd gbln-tcl
-
-# Configure (TEA standard)
-./configure --prefix=/usr/local
-
-# Build
-make
-
-# Test
-make test
-
-# Install
-sudo make install
+cd bindings/tcl
+TCL=/opt/homebrew/opt/tcl-tk          # where Tcl's headers and libtclstub live
+FFI=../../core/ffi
+cc -dynamiclib -O2 -DUSE_TCL_STUBS -I$TCL/include/tcl-tk -I$FFI/include \
+   generic/gbln.c generic/gbln_commands.c generic/gbln_conversion.c \
+   -L$TCL/lib -ltclstub -L$FFI/libs/macos-arm64 -lgbln \
+   -Wl,-rpath,$PWD/$FFI/libs/macos-arm64 -o libgbln_tcl.dylib
 ```
+
+Then a `pkgIndex.tcl` beside it that loads the library and sources
+`library/gbln.tcl` (see `pkgIndex.tcl.in`), and the tests:
+`TCLLIBPATH=<that directory> tclsh tests/all.tcl`.
+
+**With TEA**: `configure.ac` and `Makefile.in` are TEA 3.13; generating
+`configure` needs TEA's `tclconfig/` directory beside them, which this
+repository does not carry. Pass the libgbln directory as `LDFLAGS`.
 
 ### Using in Tcl
 
