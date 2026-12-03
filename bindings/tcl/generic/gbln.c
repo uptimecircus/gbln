@@ -202,7 +202,7 @@ int DLLEXPORT Gbln_Init(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "::gbln::config", Gbln_ConfigCmd, NULL, NULL);
     
     /* Provide the package */
-    if (Tcl_PkgProvide(interp, "gbln", "0.10.0") != TCL_OK) {
+    if (Tcl_PkgProvide(interp, "gbln", "0.10.1") != TCL_OK) {
         return TCL_ERROR;
     }
     
@@ -230,7 +230,7 @@ int DLLEXPORT Gbln_SafeInit(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "::gbln::config", Gbln_ConfigCmd, NULL, NULL);
     
     /* Provide the package */
-    if (Tcl_PkgProvide(interp, "gbln", "0.10.0") != TCL_OK) {
+    if (Tcl_PkgProvide(interp, "gbln", "0.10.1") != TCL_OK) {
         return TCL_ERROR;
     }
     
