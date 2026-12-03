@@ -13,7 +13,7 @@
 
     <!-- Package metadata -->
     <PackageId>GBLN</PackageId>
-    <Version>0.10.1</Version>
+    <Version>0.10.2</Version>
     <Authors>Vivian Burkhard Voss</Authors>
     <Company>GBLN Project</Company>
     <Description>C# bindings for GBLN (Goblin Bounded Lean Notation) - the first type-safe LLM-native data format</Description>
