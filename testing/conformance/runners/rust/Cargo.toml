@@ -1,0 +1,10 @@
+[package]
+name = "gbln-conformance"
+version = "1.0.1"
+edition = "2021"
+description = "Runs the GBLN conformance cases against the Rust core"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+gbln = { path = "../../../../core/rust", default-features = false }

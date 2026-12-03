@@ -1,0 +1,6 @@
+m	array	5
+m[0]	untyped:i64	42
+m[1]	untyped:f64	-1.5
+m[2]	untyped:bool	t
+m[3]	untyped:null	null
+m[4]	untyped:str	hello

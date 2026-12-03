@@ -1,0 +1,6 @@
+a	untyped:i64	007
+b	untyped:null	
+c	untyped:str	TRUE
+d	untyped:f64	nan
+e	untyped:str	Alice Smith
+f	untyped:f64	99999999999999999999
