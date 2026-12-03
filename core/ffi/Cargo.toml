@@ -1,6 +1,6 @@
 [package]
 name = "gbln-ffi"
-version = "0.9.0"
+version = "0.10.0"
 edition = "2021"
 authors = ["Vivian Voss <ask@vvoss.dev>"]
 description = "C FFI bindings for GBLN parser"
@@ -16,3 +16,8 @@ gbln = { path = "../rust", features = ["compression"] }
 
 [build-dependencies]
 cbindgen = "0.27"
+
+# No strip: on macOS 27 Apple's strip leaves libgbln.dylib with a
+# mis-aligned LINKEDIT string pool that dyld refuses to load.
+[profile.release]
+strip = false
