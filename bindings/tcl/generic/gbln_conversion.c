@@ -232,8 +232,8 @@ int Gbln_TclObjToValue(Tcl_Interp* interp, Tcl_Obj* obj, GblnValue* out_value) {
     }
     
     /* Try dict first (most specific) */
-    Tcl_Obj* dict_test;
-    if (Tcl_DictObjSize(interp, obj, (int*)&dict_test) == TCL_OK) {
+    Tcl_Size dict_size;
+    if (Tcl_DictObjSize(interp, obj, &dict_size) == TCL_OK) {
         /* It's a dict → convert to GBLN object */
         GblnValue gbln_obj = g_ffi->new_object();
         if (gbln_obj == NULL) {
@@ -278,7 +278,7 @@ int Gbln_TclObjToValue(Tcl_Interp* interp, Tcl_Obj* obj, GblnValue* out_value) {
     }
     
     /* Try list */
-    int list_len;
+    Tcl_Size list_len;
     if (Tcl_ListObjLength(interp, obj, &list_len) == TCL_OK && list_len > 0) {
         /* It's a list → convert to GBLN array */
         GblnValue gbln_array = g_ffi->new_array();

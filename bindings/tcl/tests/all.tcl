@@ -5,7 +5,7 @@
 #	Copyright 2025 Vivian Voss
 #	SPDX-License-Identifier: Apache-2.0
 
-package require Tcl 8.6
+package require Tcl 8.6-
 package require tcltest 2.5
 
 namespace import ::tcltest::*

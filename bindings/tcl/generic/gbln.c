@@ -182,8 +182,8 @@ void Gbln_UnloadLibrary(void) {
  * Extension initialisation (called when package is loaded)
  */
 int DLLEXPORT Gbln_Init(Tcl_Interp* interp) {
-    /* Require Tcl 8.6 or later */
-    if (Tcl_InitStubs(interp, "8.6", 0) == NULL) {
+    /* Require the Tcl it was built against: 8.6 or later */
+    if (Tcl_InitStubs(interp, TCL_VERSION, 0) == NULL) {
         return TCL_ERROR;
     }
     
@@ -213,8 +213,8 @@ int DLLEXPORT Gbln_Init(Tcl_Interp* interp) {
  * Safe interpreter initialisation (no file I/O commands)
  */
 int DLLEXPORT Gbln_SafeInit(Tcl_Interp* interp) {
-    /* Require Tcl 8.6 or later */
-    if (Tcl_InitStubs(interp, "8.6", 0) == NULL) {
+    /* Require the Tcl it was built against: 8.6 or later */
+    if (Tcl_InitStubs(interp, TCL_VERSION, 0) == NULL) {
         return TCL_ERROR;
     }
     

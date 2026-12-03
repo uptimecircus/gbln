@@ -12,6 +12,11 @@
 #define GBLN_H
 
 #include <tcl.h>
+
+/* Tcl 9 counts sizes in Tcl_Size (64 bit); Tcl 8.6 in int */
+#ifndef TCL_SIZE_MAX
+typedef int Tcl_Size;
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
