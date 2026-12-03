@@ -23,6 +23,8 @@ pub enum GblnErrorCode {
     ErrorDuplicateKey = 10,
     ErrorNullPointer = 11,
     ErrorIo = 12,
+    ErrorInvalidEncoding = 13,
+    ErrorNestingTooDeep = 14,
 }
 
 // Thread-local error storage
@@ -59,5 +61,7 @@ pub fn map_error_kind(kind: &ErrorKind) -> GblnErrorCode {
         ErrorKind::InvalidTypeHint => GblnErrorCode::ErrorInvalidTypeHint,
         ErrorKind::DuplicateKey => GblnErrorCode::ErrorDuplicateKey,
         ErrorKind::IoError => GblnErrorCode::ErrorIo,
+        ErrorKind::InvalidEncoding => GblnErrorCode::ErrorInvalidEncoding,
+        ErrorKind::NestingTooDeep => GblnErrorCode::ErrorNestingTooDeep,
     }
 }

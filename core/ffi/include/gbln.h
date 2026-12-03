@@ -27,6 +27,8 @@ typedef enum GblnErrorCode {
     ErrorDuplicateKey = 10,
     ErrorNullPointer = 11,
     ErrorIo = 12,
+    ErrorInvalidEncoding = 13,
+    ErrorNestingTooDeep = 14,
 } GblnErrorCode;
 
 /**

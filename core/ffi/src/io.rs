@@ -149,21 +149,7 @@ pub extern "C" fn gbln_read_io(
             let suggestion = e.suggestion.clone();
             set_last_error(e.to_string(), suggestion);
 
-            // Map error kind
-            use gbln::ErrorKind;
-            match e.kind {
-                ErrorKind::IoError => GblnErrorCode::ErrorIo,
-                ErrorKind::UnexpectedCharacter => GblnErrorCode::ErrorUnexpectedChar,
-                ErrorKind::UnterminatedString => GblnErrorCode::ErrorUnterminatedString,
-                ErrorKind::UnexpectedToken => GblnErrorCode::ErrorUnexpectedToken,
-                ErrorKind::UnexpectedEof => GblnErrorCode::ErrorUnexpectedEof,
-                ErrorKind::InvalidSyntax => GblnErrorCode::ErrorInvalidSyntax,
-                ErrorKind::IntegerOutOfRange => GblnErrorCode::ErrorIntOutOfRange,
-                ErrorKind::StringTooLong => GblnErrorCode::ErrorStringTooLong,
-                ErrorKind::TypeMismatch => GblnErrorCode::ErrorTypeMismatch,
-                ErrorKind::InvalidTypeHint => GblnErrorCode::ErrorInvalidTypeHint,
-                ErrorKind::DuplicateKey => GblnErrorCode::ErrorDuplicateKey,
-            }
+            crate::error::map_error_kind(&e.kind)
         }
     }
 }

@@ -187,7 +187,7 @@ void test_error_handling() {
     struct GblnValue* value = NULL;
 
     enum GblnErrorCode err = gbln_parse(input, &value);
-    assert(err == ErrorTypeMismatch);
+    assert(err == ErrorIntOutOfRange);
 
     char* error_msg = gbln_last_error_message();
     assert(error_msg != NULL);

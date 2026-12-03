@@ -165,7 +165,7 @@ void test_typed_arrays_validation() {
     // Invalid: value out of range
     value = NULL;
     err = gbln_parse("{ages<i8>[25 300]}", &value);
-    assert(err == ErrorTypeMismatch);  // 300 out of range for i8
+    assert(err == ErrorIntOutOfRange);  // 300 out of range for i8
     
     char* error_msg = gbln_last_error_message();
     assert(error_msg != NULL);
