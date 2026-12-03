@@ -4,6 +4,12 @@ use std::env;
 use std::path::PathBuf;
 
 fn main() {
+    // macOS: name the dylib @rpath/libgbln.dylib, so a program linked
+    // against it finds it through its rpath instead of this build's path
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        println!("cargo:rustc-cdylib-link-arg=-Wl,-install_name,@rpath/libgbln.dylib");
+    }
+
     let crate_dir = env::var("CARGO_MANIFEST_DIR").unwrap();
     let output_file = PathBuf::from(&crate_dir).join("include").join("gbln.h");
 
