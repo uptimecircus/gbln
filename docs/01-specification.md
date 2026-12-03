@@ -1,9 +1,9 @@
-# GBLN Specification v1.0.1
+# GBLN Specification v1.0.2
 ## Formal Language Specification
 
-**Version**: 1.0.1  
-**Date**: 2026-12-03 (1.0: 2025-01-21)  
-**Status**: Final; 1.0.1 clarifies 1.0 without changing what a valid document means, except where Appendix C says so  
+**Version**: 1.0.2  
+**Date**: 2026-12-03 (1.0: 2025-01-21; 1.0.1: 2026-12-03)  
+**Status**: Final; 1.0.1 and 1.0.2 clarify 1.0 without changing what a valid document means, except where Appendix C says so  
 **Authors**: Vivian Voss
 
 ---
@@ -27,7 +27,7 @@
 
 ### Scope
 
-This document defines the complete syntax, semantics, and behaviour of the GBLN (Goblin Bounded Lean Notation) serialisation format version 1.0.1.
+This document defines the complete syntax, semantics, and behaviour of the GBLN (Goblin Bounded Lean Notation) serialisation format version 1.0.2.
 
 **Design Goals:**
 1. **LLM-optimised**: 84% fewer tokens than JSON for AI contexts via I/O format
@@ -200,7 +200,7 @@ The following character sequences are reserved:
 ### Complete Grammar
 
 ```ebnf
-(* GBLN Grammar v1.0.1 - Extended Backus-Naur Form *)
+(* GBLN Grammar v1.0.2 - Extended Backus-Naur Form *)
 
 (* Core Concept: Every record is EITHER single-value OR multi-value *)
 (* This makes parsing deterministic and unambiguous *)
@@ -208,9 +208,9 @@ The following character sequences are reserved:
 (* Document Structure: a sequence of named records, one key scope *)
 document     = ws , { record , ws } ;
 record       = key_value | named_object | named_array | named_typed_array ;
-named_object = identifier , object ;
-named_array  = identifier , array ;
-named_typed_array = identifier , typed_items ;
+named_object = identifier , ws , object ;
+named_array  = identifier , ws , array ;
+named_typed_array = identifier , ws , typed_items ;
 
 (* Fragment: one value without a name. Files hold documents; bindings
  * MAY read and write a fragment, so that every value round-trips. *)
@@ -225,19 +225,19 @@ fragment     = ws , ( typed_value | object | array | typed_items ) , ws ;
 object       = "{" , ws , { record , ws } , "}" ;
 
 (* Key-Value Pairs: the type hint is optional; without it the value is untyped *)
-key_value    = identifier , [ "<" , type_hint , ">" ] , "(" , value_content , ")" ;
+key_value    = identifier , ws , [ type_part , ws ] , "(" , value_content , ")" ;
 
 (* Mixed and object arrays: items without a name *)
 array        = "[" , ws , { item , ws } , "]" ;
 item         = typed_value | object | array | typed_items | bare_word ;
-typed_value  = "<" , type_hint , ">" , "(" , value_content , ")" ;
+typed_value  = type_part , ws , "(" , value_content , ")" ;
 
 (* Bare word: an untyped item of a mixed array *)
 bare_word    = word_start , { word_char } ;
 word_start   = ( any_char - ( whitespace | "<" | ">" | "{" | "}" | "[" | "]" | "(" | ")" | "\\" ) ) | escape ;
 
 (* Typed array: one hint, items separated by whitespace *)
-typed_items  = "<" , type_hint , ">" , "[" , ws , { word , ws } , "]" ;
+typed_items  = type_part , ws , "[" , ws , { word , ws } , "]" ;
 word         = word_char , { word_char } ;
 word_char    = ( any_char - ( whitespace | "]" | "\\" ) ) | escape ;
 
@@ -249,6 +249,10 @@ content_char  = ( any_char - ( "(" | ")" | "\\" ) ) | escape ;
 escape        = "\\" , any_char ;
 
 (* Type Hints *)
+(* Whitespace may stand around the name inside the angle brackets, comments
+ * may not. Any text between "<" and ">" that is not a type_hint is an
+ * Invalid type hint. *)
+type_part    = "<" , { whitespace } , type_hint , { whitespace } , ">" ;
 type_hint    = int_type | float_type | string_type | bool_type | null_type ;
 
 int_type     = ( "i" | "u" ) , ( "8" | "16" | "32" | "64" ) ;
@@ -309,7 +313,8 @@ identifier<type>[items]                       :| Typed array
 **Parsing Algorithm:**
 ```
 1. Read identifier
-2. Read <type> (required for single values, optional for containers)
+2. Read <type> if present: optional before '(' and '[', never before '{'
+   (whitespace and comments may stand between the key, <type> and the bracket)
 3. Peek next non-whitespace character:
    
    IF '(' → Single Value Record
@@ -1062,13 +1067,21 @@ formula<s64>(f(x) = (x + 1) * (x - 1))
 
 ### Invalid Escape Sequences
 
-Escape sequences **NOT** in the table above **SHOULD** be preserved as-is:
+Escape sequences **NOT** in the table above **MUST** be kept as written, backslash and character both (1.0 said SHOULD):
 
 ```gbln
 text<s32>(unknown: \x41)  :| Preserved as "unknown: \x41"
 ```
 
 Implementations **MAY** warn about unknown escape sequences but **MUST NOT** reject them.
+
+### Writing Escapes
+
+A writer escapes `(`, `)`, LF, CR and tab. A backslash that forms an unknown escape with the next character is written **as it stands**, so the pair reads back as written; every other backslash is written as `\\`. In a typed array item or a bare word, a space or `]` is written only as part of such a pair (`\ `, `\]`), as the reader produced it; a space or `]` without a backslash before it cannot be written there and is refused.
+
+```gbln
+a<s8>[x\ y z\]w]     :| items "x\ y" and "z\]w", written back exactly so
+```
 
 ---
 
@@ -1090,7 +1103,7 @@ Error: <error_category>
 
 ### Error Categories
 
-The category is normative and has these names, used by the conformance cases in `testing/conformance/`: **Syntax** (unexpected character, token or end of input; a key that is no identifier), **InvalidEncoding**, **IntegerOutOfRange**, **StringTooLong**, **TypeMismatch**, **InvalidTypeHint**, **DuplicateKey**, **NestingTooDeep**. An implementation may divide Syntax further.
+The category is normative and has these names, used by the conformance cases in `testing/conformance/`: **Syntax** (unexpected character, token or end of input; a key that is no identifier), **InvalidEncoding**, **IntegerOutOfRange**, **StringTooLong**, **TypeMismatch**, **InvalidTypeHint** (any text between `<` and `>` that is not a type hint: unknown names, `s0`, negative or malformed lengths such as `<s-1>`, `<s+8>`, `<s 8>`, an empty `<>`; reported at the first character after `<`; a missing `>` is Syntax), **DuplicateKey**, **NestingTooDeep**. An implementation may divide Syntax further.
 
 #### Syntax Errors
 
@@ -1219,7 +1232,7 @@ Conforming implementations **SHOULD** support:
 
 - ⚠️ Streaming parsing (for large files)
 - ⚠️ Pretty printing (formatting output)
-- ⚠️ Round-trip guarantee (parse → serialise → parse). A writer **MUST** preserve declared type hints: `<s16>` is written as `<s16>`, a typed array as a typed array, an untyped value untyped with its content as written; it **MUST** keep key order and escape `\`, `(`, `)`, LF, CR and tab in text; it **MUST** refuse, not distort, a value it cannot express (a string over its bound, a typed array item of another type or holding whitespace or `]`, a bare word that would read back otherwise, a key that is no identifier, nesting beyond its limit)
+- ⚠️ Round-trip guarantee (parse → serialise → parse). A writer **MUST** preserve declared type hints: `<s16>` is written as `<s16>`, a typed array as a typed array, an untyped value untyped with its content as written; it **MUST** keep key order and escape `\`, `(`, `)`, LF, CR and tab in text; it **MUST** refuse, not distort, a value it cannot express (a string over its bound, a typed array item of another type, empty, or holding a space or `]` that no backslash pairs with (Writing Escapes), a bare word that would read back otherwise, a key that is no identifier, nesting beyond its limit)
 - ⚠️ At least 64 levels of nesting
 
 ### MAY Support
@@ -1365,6 +1378,13 @@ GBLN uses a dual-file system to separate human-editable sources from optimised I
 
 ## Appendix C: Version History
 
+### Version 1.0.2 (2026-12-03)
+Four further points from cogship.d's implementation of 1.0.1, each with a conformance case:
+- Whitespace and comments may stand between a key, its type hint and the opening bracket; whitespace may stand around the name inside `< >` (the 1.0.1 grammar allowed neither, the prose both)
+- Writers write a backslash that forms an unknown escape as it stands, so `\ ` and `\]` in words are written back as read, not refused; unknown escapes MUST be kept (was SHOULD)
+- Any text between `<` and `>` that is no type hint, including negative or malformed lengths, is an **Invalid type hint** at the first character after `<`
+- The Parsing Algorithm no longer calls the type required for single values, in line with Untyped Values
+
 ### Version 1.0.1 (2026-12-03)
 Clarifications from an independent implementation (cogship.d), each with a conformance case:
 - Optional typing, which 1.0 promised in its design goals and Rule 1 but contradicted in Rule 2 and the Type System, is specified: untyped values, their fixed inference order, bare words in mixed arrays
@@ -1388,7 +1408,7 @@ Clarifications from an independent implementation (cogship.d), each with a confo
 
 ---
 
-*GBLN Specification v1.0.1*  
+*GBLN Specification v1.0.2*  
 *© 2025 Vivian Voss - Apache 2.0 License*
 
 ---
