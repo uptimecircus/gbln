@@ -8,6 +8,7 @@ use warnings;
 use GBLN::FfiWrapper;
 use GBLN::ValueConversion;
 use Carp qw(croak);
+use Encode qw(decode_utf8);
 
 our $VERSION = '0.1.0';
 
@@ -23,11 +24,11 @@ sub to_string {
 
     # Call appropriate C function
     my $c_str_ptr = $mini
-        ? $ffi->gbln_to_string($gbln_ptr)
-        : $ffi->gbln_to_string_pretty($gbln_ptr);
+        ? GBLN::FfiWrapper::gbln_to_string($gbln_ptr)
+        : GBLN::FfiWrapper::gbln_to_string_pretty($gbln_ptr);
 
     # Free GBLN value
-    $ffi->gbln_value_free($gbln_ptr);
+    GBLN::FfiWrapper::gbln_value_free($gbln_ptr);
 
     croak 'Serialisation failed (null pointer returned)' unless $c_str_ptr;
 
@@ -35,11 +36,12 @@ sub to_string {
     my $result = $ffi->cast('opaque', 'string', $c_str_ptr);
 
     # Free C string
-    $ffi->gbln_string_free($c_str_ptr);
+    GBLN::FfiWrapper::gbln_string_free($c_str_ptr);
 
     croak 'Serialisation returned null string' unless defined $result;
 
-    return $result;
+    # The C library writes UTF-8 bytes; return Perl characters
+    return decode_utf8($result);
 }
 
 # Serialise Perl value to pretty-printed GBLN string

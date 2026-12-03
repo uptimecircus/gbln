@@ -31,7 +31,7 @@ sub write_io {
         croak 'Config must be a GBLN::Config object'
             unless ref $config && $config->isa('GBLN::Config');
 
-        $c_config = $ffi->gbln_config_new(
+        $c_config = GBLN::FfiWrapper::gbln_config_new(
             $config->mini_mode,
             $config->compress,
             $config->compression_level,
@@ -40,27 +40,27 @@ sub write_io {
         );
     } else {
         # Default I/O config
-        $c_config = $ffi->gbln_config_new_io();
+        $c_config = GBLN::FfiWrapper::gbln_config_new_io();
     }
 
     # Convert path to UTF-8
     my $path_bytes = encode_utf8($path);
 
     # Call C FFI
-    my $err = $ffi->gbln_write_io($gbln_ptr, $path_bytes, $c_config);
+    my $err = GBLN::FfiWrapper::gbln_write_io($gbln_ptr, $path_bytes, $c_config);
 
     # Free resources
-    $ffi->gbln_value_free($gbln_ptr);
-    $ffi->gbln_config_free($c_config);
+    GBLN::FfiWrapper::gbln_value_free($gbln_ptr);
+    GBLN::FfiWrapper::gbln_config_free($c_config);
 
     if ($err != GBLN::FfiWrapper::GBLN_OK) {
         # Get error message
-        my $msg_ptr = $ffi->gbln_last_error_message();
+        my $msg_ptr = GBLN::FfiWrapper::gbln_last_error_message();
         my $msg = 'I/O error';
 
         if ($msg_ptr) {
             $msg = $ffi->cast('opaque', 'string', $msg_ptr) // "I/O error (code $err)";
-            $ffi->gbln_string_free($msg_ptr);
+            GBLN::FfiWrapper::gbln_string_free($msg_ptr);
         }
 
         croak "I/O error: $msg";
@@ -85,16 +85,16 @@ sub read_io {
     my $out_value;
 
     # Call C FFI
-    my $err = $ffi->gbln_read_io($path_bytes, \$out_value);
+    my $err = GBLN::FfiWrapper::gbln_read_io($path_bytes, \$out_value);
 
     if ($err != GBLN::FfiWrapper::GBLN_OK) {
         # Get error message
-        my $msg_ptr = $ffi->gbln_last_error_message();
+        my $msg_ptr = GBLN::FfiWrapper::gbln_last_error_message();
         my $msg = 'I/O error';
 
         if ($msg_ptr) {
             $msg = $ffi->cast('opaque', 'string', $msg_ptr) // "I/O error (code $err)";
-            $ffi->gbln_string_free($msg_ptr);
+            GBLN::FfiWrapper::gbln_string_free($msg_ptr);
         }
 
         croak "I/O error: $msg";
@@ -106,7 +106,7 @@ sub read_io {
     my $perl_value = GBLN::ValueConversion::to_perl($out_value);
 
     # Free C value
-    $ffi->gbln_value_free($out_value);
+    GBLN::FfiWrapper::gbln_value_free($out_value);
 
     return $perl_value;
 }

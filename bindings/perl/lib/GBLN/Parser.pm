@@ -28,12 +28,12 @@ sub parse {
     my $value_ptr;
 
     # Call C function
-    my $error_code = $ffi->gbln_parse($c_input, \$value_ptr);
+    my $error_code = GBLN::FfiWrapper::gbln_parse($c_input, \$value_ptr);
 
     # Check for errors
     if ($error_code != GBLN::FfiWrapper::GBLN_OK) {
         # Get error message
-        my $error_msg_ptr = $ffi->gbln_last_error_message();
+        my $error_msg_ptr = GBLN::FfiWrapper::gbln_last_error_message();
         my $error_msg = 'Parse failed';
 
         if ($error_msg_ptr) {
@@ -43,7 +43,7 @@ sub parse {
         }
 
         # Get suggestion if available
-        my $suggestion_ptr = $ffi->gbln_last_error_suggestion();
+        my $suggestion_ptr = GBLN::FfiWrapper::gbln_last_error_suggestion();
         my $suggestion;
 
         if ($suggestion_ptr) {
@@ -51,8 +51,8 @@ sub parse {
         }
 
         # Free error strings
-        $ffi->gbln_string_free($error_msg_ptr) if $error_msg_ptr;
-        $ffi->gbln_string_free($suggestion_ptr) if $suggestion_ptr;
+        GBLN::FfiWrapper::gbln_string_free($error_msg_ptr) if $error_msg_ptr;
+        GBLN::FfiWrapper::gbln_string_free($suggestion_ptr) if $suggestion_ptr;
 
         # Build error message
         my $full_error = "Parse error: $error_msg";
@@ -67,7 +67,7 @@ sub parse {
     my $perl_value = GBLN::ValueConversion::to_perl($value_ptr);
 
     # Free C value
-    $ffi->gbln_value_free($value_ptr);
+    GBLN::FfiWrapper::gbln_value_free($value_ptr);
 
     return $perl_value;
 }

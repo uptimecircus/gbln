@@ -12,3 +12,4 @@ MANIFEST.SKIP
 README.md
 t/00-load.t
 t/01-basic-parse.t
+t/02-round-trip.t

@@ -7,6 +7,7 @@ use strict;
 use warnings;
 use GBLN::FfiWrapper;
 use Carp qw(croak);
+use Encode qw(decode_utf8 encode_utf8);
 use Scalar::Util qw(blessed looks_like_number);
 
 our $VERSION = '0.1.0';
@@ -22,7 +23,7 @@ sub to_perl {
 
     # Use gbln_value_type() instead of trying all accessors
     # This is much more efficient - O(1) instead of O(n) type checks
-    my $value_type = $ffi->gbln_value_type($value_ptr);
+    my $value_type = GBLN::FfiWrapper::gbln_value_type($value_ptr);
 
     # Handle each type based on discriminant
     if ($value_type == GBLN::FfiWrapper::GBLN_TYPE_NULL) {
@@ -31,7 +32,7 @@ sub to_perl {
 
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_BOOL) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_bool($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_bool($value_ptr, \$ok);
         if ($ok) {
             return $result ? 1 : 0;
         }
@@ -41,28 +42,28 @@ sub to_perl {
     # Signed integers
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_I8) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_i8($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_i8($value_ptr, \$ok);
         return int($result) if $ok;
         croak 'Failed to extract i8 value';
     }
 
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_I16) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_i16($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_i16($value_ptr, \$ok);
         return int($result) if $ok;
         croak 'Failed to extract i16 value';
     }
 
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_I32) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_i32($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_i32($value_ptr, \$ok);
         return int($result) if $ok;
         croak 'Failed to extract i32 value';
     }
 
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_I64) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_i64($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_i64($value_ptr, \$ok);
         return int($result) if $ok;
         croak 'Failed to extract i64 value';
     }
@@ -70,28 +71,28 @@ sub to_perl {
     # Unsigned integers
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_U8) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_u8($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_u8($value_ptr, \$ok);
         return int($result) if $ok;
         croak 'Failed to extract u8 value';
     }
 
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_U16) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_u16($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_u16($value_ptr, \$ok);
         return int($result) if $ok;
         croak 'Failed to extract u16 value';
     }
 
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_U32) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_u32($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_u32($value_ptr, \$ok);
         return int($result) if $ok;
         croak 'Failed to extract u32 value';
     }
 
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_U64) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_u64($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_u64($value_ptr, \$ok);
         return int($result) if $ok;
         croak 'Failed to extract u64 value';
     }
@@ -99,14 +100,14 @@ sub to_perl {
     # Floats
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_F32) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_f32($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_f32($value_ptr, \$ok);
         return $result + 0.0 if $ok;  # Force float context
         croak 'Failed to extract f32 value';
     }
 
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_F64) {
         my $ok = 0;
-        my $result = $ffi->gbln_value_as_f64($value_ptr, \$ok);
+        my $result = GBLN::FfiWrapper::gbln_value_as_f64($value_ptr, \$ok);
         return $result + 0.0 if $ok;  # Force float context
         croak 'Failed to extract f64 value';
     }
@@ -114,10 +115,11 @@ sub to_perl {
     # String
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_STR) {
         my $ok = 0;
-        my $str_ptr = $ffi->gbln_value_as_string($value_ptr, \$ok);
+        my $str_ptr = GBLN::FfiWrapper::gbln_value_as_string($value_ptr, \$ok);
         if ($ok) {
             # NOTE: Don't free - string is owned by the Value
-            return defined $str_ptr ? $str_ptr : '';
+            # The C library speaks UTF-8 bytes; Perl strings hold characters
+            return defined $str_ptr ? decode_utf8($str_ptr) : '';
         }
         croak 'Failed to extract string value';
     }
@@ -125,10 +127,10 @@ sub to_perl {
     # Array
     elsif ($value_type == GBLN::FfiWrapper::GBLN_TYPE_ARRAY) {
         my @result;
-        my $array_len = $ffi->gbln_array_len($value_ptr);
+        my $array_len = GBLN::FfiWrapper::gbln_array_len($value_ptr);
 
         for my $i (0 .. $array_len - 1) {
-            my $elem = $ffi->gbln_array_get($value_ptr, $i);
+            my $elem = GBLN::FfiWrapper::gbln_array_get($value_ptr, $i);
             if ($elem) {
                 push @result, to_perl($elem);
             }
@@ -143,20 +145,20 @@ sub to_perl {
         my $count = 0;
 
         # Get all keys from object
-        my $keys_ptr = $ffi->gbln_object_keys($value_ptr, \$count);
+        my $keys_ptr = GBLN::FfiWrapper::gbln_object_keys($value_ptr, \$count);
 
         if (!$keys_ptr && $count > 0) {
             croak 'Failed to get object keys';
         }
 
-        # Iterate over keys and get values
-        for my $i (0 .. $count - 1) {
-            # FFI::Platypus automatically handles pointer array indexing
-            my $key = $keys_ptr->[$i];
-            next unless defined $key;
+        # Read the C array of $count strings, then each value by its key
+        my $keys = $count
+            ? GBLN::FfiWrapper::get_ffi()->cast('opaque', "string[$count]", $keys_ptr)
+            : [];
+        for my $key (map { decode_utf8($_) } grep { defined } @$keys) {
 
             # Get value for this key
-            my $val = $ffi->gbln_object_get($value_ptr, $key);
+            my $val = GBLN::FfiWrapper::gbln_object_get($value_ptr, encode_utf8($key));
             if ($val) {
                 $result{$key} = to_perl($val);
             } else {
@@ -166,7 +168,7 @@ sub to_perl {
         }
 
         # Free keys array
-        $ffi->gbln_keys_free($keys_ptr, $count) if $keys_ptr;
+        GBLN::FfiWrapper::gbln_keys_free($keys_ptr, $count) if $keys_ptr;
 
         return \%result;
     }
@@ -185,13 +187,13 @@ sub to_c {
 
     # undef → Null
     if (!defined $value) {
-        return $ffi->gbln_value_new_null();
+        return GBLN::FfiWrapper::gbln_value_new_null();
     }
 
     # Hash ref → Object
     elsif (ref $value eq 'HASH') {
         # Create empty object
-        my $obj = $ffi->gbln_value_new_object();
+        my $obj = GBLN::FfiWrapper::gbln_value_new_object();
         croak 'Failed to create object' unless $obj;
 
         # Insert each key-value pair
@@ -202,18 +204,18 @@ sub to_c {
             my $gbln_val = eval { to_c($value->{$key}) };
             if ($@) {
                 # Free object if value conversion fails
-                $ffi->gbln_value_free($obj);
+                GBLN::FfiWrapper::gbln_value_free($obj);
                 die $@;
             }
 
             # Insert into object (ownership of gbln_val transfers to obj)
-            my $err = $ffi->gbln_object_insert($obj, $key, $gbln_val);
+            my $err = GBLN::FfiWrapper::gbln_object_insert($obj, $key, $gbln_val);
 
             if ($err != GBLN::FfiWrapper::GBLN_OK) {
                 # If insert failed, gbln_val was NOT transferred, so free it
-                $ffi->gbln_value_free($gbln_val);
+                GBLN::FfiWrapper::gbln_value_free($gbln_val);
                 # Also free the object
-                $ffi->gbln_value_free($obj);
+                GBLN::FfiWrapper::gbln_value_free($obj);
 
                 if ($err == GBLN::FfiWrapper::GBLN_ERROR_DUPLICATE_KEY) {
                     croak "Duplicate key: $key";
@@ -229,7 +231,7 @@ sub to_c {
     # Array ref → Array
     elsif (ref $value eq 'ARRAY') {
         # Create empty array
-        my $arr = $ffi->gbln_value_new_array();
+        my $arr = GBLN::FfiWrapper::gbln_value_new_array();
         croak 'Failed to create array' unless $arr;
 
         # Push each element
@@ -238,18 +240,18 @@ sub to_c {
             my $gbln_item = eval { to_c($item) };
             if ($@) {
                 # Free array if item conversion fails
-                $ffi->gbln_value_free($arr);
+                GBLN::FfiWrapper::gbln_value_free($arr);
                 die $@;
             }
 
             # Push to array (ownership of gbln_item transfers to arr)
-            my $err = $ffi->gbln_array_push($arr, $gbln_item);
+            my $err = GBLN::FfiWrapper::gbln_array_push($arr, $gbln_item);
 
             if ($err != GBLN::FfiWrapper::GBLN_OK) {
                 # If push failed, gbln_item was NOT transferred, so free it
-                $ffi->gbln_value_free($gbln_item);
+                GBLN::FfiWrapper::gbln_value_free($gbln_item);
                 # Also free the array
-                $ffi->gbln_value_free($arr);
+                GBLN::FfiWrapper::gbln_value_free($arr);
                 croak "Failed to push array element: error code $err";
             }
         }
@@ -267,7 +269,7 @@ sub to_c {
                 return _integer_to_gbln($value, $ffi);
             } else {
                 # Float → use f64 for precision
-                return $ffi->gbln_value_new_f64($value);
+                return GBLN::FfiWrapper::gbln_value_new_f64($value);
             }
         }
 
@@ -275,7 +277,7 @@ sub to_c {
         elsif ($value eq 'true' || $value eq 'false' ||
                $value eq '1' || $value eq '0') {
             my $bool_val = ($value eq 'true' || $value eq '1') ? 1 : 0;
-            return $ffi->gbln_value_new_bool($bool_val);
+            return GBLN::FfiWrapper::gbln_value_new_bool($bool_val);
         }
 
         # String → auto-select size based on length
@@ -295,29 +297,29 @@ sub _integer_to_gbln {
 
     # Select smallest type that fits the value
     if ($value >= -128 && $value <= 127) {
-        return $ffi->gbln_value_new_i8($value);
+        return GBLN::FfiWrapper::gbln_value_new_i8($value);
     }
     elsif ($value >= -32768 && $value <= 32767) {
-        return $ffi->gbln_value_new_i16($value);
+        return GBLN::FfiWrapper::gbln_value_new_i16($value);
     }
     elsif ($value >= -2147483648 && $value <= 2147483647) {
-        return $ffi->gbln_value_new_i32($value);
+        return GBLN::FfiWrapper::gbln_value_new_i32($value);
     }
     elsif ($value >= -9223372036854775808 && $value <= 9223372036854775807) {
-        return $ffi->gbln_value_new_i64($value);
+        return GBLN::FfiWrapper::gbln_value_new_i64($value);
     }
     # Try unsigned if value is positive
     elsif ($value >= 0 && $value <= 255) {
-        return $ffi->gbln_value_new_u8($value);
+        return GBLN::FfiWrapper::gbln_value_new_u8($value);
     }
     elsif ($value >= 0 && $value <= 65535) {
-        return $ffi->gbln_value_new_u16($value);
+        return GBLN::FfiWrapper::gbln_value_new_u16($value);
     }
     elsif ($value >= 0 && $value <= 4294967295) {
-        return $ffi->gbln_value_new_u32($value);
+        return GBLN::FfiWrapper::gbln_value_new_u32($value);
     }
     elsif ($value >= 0 && $value <= 18446744073709551615) {
-        return $ffi->gbln_value_new_u64($value);
+        return GBLN::FfiWrapper::gbln_value_new_u64($value);
     }
     else {
         croak "Integer value out of range: $value";
@@ -343,11 +345,12 @@ sub _string_to_gbln {
         $max_len = 1024;
     }
     else {
-        croak "String too long: $char_count characters (max 1024)";
+        # GBLN 1.0.1 allows any s<n>: beyond 1024, the exact count
+        $max_len = $char_count;
     }
 
-    # FFI::Platypus handles UTF-8 encoding automatically
-    my $result = $ffi->gbln_value_new_str($value, $max_len);
+    # The C library takes UTF-8 bytes; the bound counts characters
+    my $result = GBLN::FfiWrapper::gbln_value_new_str(encode_utf8($value), $max_len);
 
     croak 'Failed to create string value' unless $result;
 

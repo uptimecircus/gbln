@@ -178,12 +178,13 @@ sub _get_platform_library {
 
 # Get system architecture
 sub _get_architecture {
-    # Try POSIX::uname first
-    eval {
+    # Try POSIX::uname first. A return inside eval leaves only the eval
+    # block, so take the machine name as the eval's value.
+    my $machine = eval {
         require POSIX;
-        my (undef, undef, undef, undef, $machine) = POSIX::uname();
-        return lc($machine) if $machine;
+        (POSIX::uname())[4];
     };
+    return lc($machine) if $machine;
 
     # Fallback to Config
     require Config;
