@@ -23,7 +23,7 @@ pub extern "C" fn gbln_value_as_i8(value: *const GblnValue, ok: *mut bool) -> i8
         return 0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::I8(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -55,7 +55,7 @@ pub extern "C" fn gbln_value_as_i16(value: *const GblnValue, ok: *mut bool) -> i
         return 0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::I16(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -87,7 +87,7 @@ pub extern "C" fn gbln_value_as_i32(value: *const GblnValue, ok: *mut bool) -> i
         return 0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::I32(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -119,7 +119,7 @@ pub extern "C" fn gbln_value_as_i64(value: *const GblnValue, ok: *mut bool) -> i
         return 0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::I64(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -151,7 +151,7 @@ pub extern "C" fn gbln_value_as_u8(value: *const GblnValue, ok: *mut bool) -> u8
         return 0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::U8(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -183,7 +183,7 @@ pub extern "C" fn gbln_value_as_u16(value: *const GblnValue, ok: *mut bool) -> u
         return 0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::U16(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -215,7 +215,7 @@ pub extern "C" fn gbln_value_as_u32(value: *const GblnValue, ok: *mut bool) -> u
         return 0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::U32(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -247,7 +247,7 @@ pub extern "C" fn gbln_value_as_u64(value: *const GblnValue, ok: *mut bool) -> u
         return 0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::U64(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -279,7 +279,7 @@ pub extern "C" fn gbln_value_as_f32(value: *const GblnValue, ok: *mut bool) -> f
         return 0.0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::F32(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -311,7 +311,7 @@ pub extern "C" fn gbln_value_as_f64(value: *const GblnValue, ok: *mut bool) -> f
         return 0.0;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::F64(n) => {
             if !ok.is_null() {
                 unsafe {
@@ -348,8 +348,8 @@ pub extern "C" fn gbln_value_as_string(value: *const GblnValue, ok: *mut bool) -
         return ptr::null_mut();
     }
 
-    match unsafe { (*value).inner() } {
-        Value::Str(s) => {
+    match &*unsafe { (*value).inner() }.inferred() {
+        Value::Str(s, _) | Value::Untyped(s) => {
             if !ok.is_null() {
                 unsafe {
                     *ok = true;
@@ -390,7 +390,7 @@ pub extern "C" fn gbln_value_as_bool(value: *const GblnValue, ok: *mut bool) -> 
         return false;
     }
 
-    match unsafe { (*value).inner() } {
+    match &*unsafe { (*value).inner() }.inferred() {
         Value::Bool(b) => {
             if !ok.is_null() {
                 unsafe {
@@ -417,5 +417,5 @@ pub extern "C" fn gbln_value_is_null(value: *const GblnValue) -> bool {
         return true;
     }
 
-    matches!(unsafe { (*value).inner() }, Value::Null)
+    matches!(*unsafe { (*value).inner() }.inferred(), Value::Null)
 }

@@ -54,8 +54,9 @@ pub enum GblnValueType {
 }
 
 impl From<&Value> for GblnValueType {
+    /// An untyped value reports the type it is inferred as
     fn from(value: &Value) -> Self {
-        match value {
+        match &*value.inferred() {
             Value::I8(_) => GblnValueType::I8,
             Value::I16(_) => GblnValueType::I16,
             Value::I32(_) => GblnValueType::I32,
@@ -66,11 +67,11 @@ impl From<&Value> for GblnValueType {
             Value::U64(_) => GblnValueType::U64,
             Value::F32(_) => GblnValueType::F32,
             Value::F64(_) => GblnValueType::F64,
-            Value::Str(_) => GblnValueType::Str,
+            Value::Str(..) | Value::Untyped(_) => GblnValueType::Str,
             Value::Bool(_) => GblnValueType::Bool,
             Value::Null => GblnValueType::Null,
             Value::Object(_) => GblnValueType::Object,
-            Value::Array(_) => GblnValueType::Array,
+            Value::Array(_) | Value::TypedArray(..) => GblnValueType::Array,
         }
     }
 }

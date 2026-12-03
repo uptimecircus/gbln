@@ -95,7 +95,13 @@ pub extern "C" fn gbln_to_string(value: *const GblnValue) -> *mut c_char {
     }
 
     let value = unsafe { (*value).inner() };
-    let result = to_string(value);
+    let result = match to_string(value) {
+        Ok(text) => text,
+        Err(e) => {
+            set_last_error(e.to_string(), e.suggestion.clone());
+            return ptr::null_mut();
+        }
+    };
 
     match CString::new(result) {
         Ok(s) => s.into_raw(),
@@ -123,7 +129,13 @@ pub extern "C" fn gbln_to_string_pretty(value: *const GblnValue) -> *mut c_char 
     }
 
     let value = unsafe { (*value).inner() };
-    let result = to_string_pretty(value);
+    let result = match to_string_pretty(value) {
+        Ok(text) => text,
+        Err(e) => {
+            set_last_error(e.to_string(), e.suggestion.clone());
+            return ptr::null_mut();
+        }
+    };
 
     match CString::new(result) {
         Ok(s) => s.into_raw(),
@@ -221,7 +233,7 @@ pub extern "C" fn gbln_array_len(value: *const GblnValue) -> usize {
     }
 
     match unsafe { (*value).inner() } {
-        Value::Array(arr) => arr.len(),
+        Value::Array(arr) | Value::TypedArray(_, arr) => arr.len(),
         _ => 0,
     }
 }
@@ -239,7 +251,7 @@ pub extern "C" fn gbln_array_get(value: *const GblnValue, index: usize) -> *cons
     }
 
     match unsafe { (*value).inner() } {
-        Value::Array(arr) => arr
+        Value::Array(arr) | Value::TypedArray(_, arr) => arr
             .get(index)
             .map(|v| v as *const Value as *const GblnValue)
             .unwrap_or(ptr::null()),

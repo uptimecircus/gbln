@@ -11,7 +11,7 @@
 use crate::error::{set_last_error, GblnErrorCode};
 use crate::types::{GblnValue, GblnValueType};
 use gbln::Value;
-use std::collections::HashMap;
+use gbln::Fields;
 use std::ffi::{CStr, CString};
 use std::os::raw::c_char;
 use std::ptr;
@@ -253,7 +253,7 @@ pub extern "C" fn gbln_value_new_str(value: *const c_char, max_len: usize) -> *m
         return ptr::null_mut();
     }
 
-    Box::into_raw(Box::new(GblnValue::new(Value::Str(value_str.to_string()))))
+    Box::into_raw(Box::new(GblnValue::new(Value::Str(value_str.to_string(), max_len))))
 }
 
 /// Create boolean value
@@ -275,7 +275,7 @@ pub extern "C" fn gbln_value_new_null() -> *mut GblnValue {
 /// Create empty object
 #[no_mangle]
 pub extern "C" fn gbln_value_new_object() -> *mut GblnValue {
-    Box::into_raw(Box::new(GblnValue::new(Value::Object(HashMap::new()))))
+    Box::into_raw(Box::new(GblnValue::new(Value::Object(Fields::new()))))
 }
 
 /// Insert field into object
