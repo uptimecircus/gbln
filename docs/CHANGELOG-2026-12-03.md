@@ -60,16 +60,16 @@ Four points from cogship.d's implementation of 1.0.1, each with a conformance ca
 
 ## Core, FFI and bindings 0.10.1
 
-Core 0.10.1 implements 1.0.2; the API is unchanged. The FFI and the bindings that embed it follow to 0.10.1; `core/ffi/libs/` holds all eight 0.10.1 libraries, built from core/ffi 7aaba37.
+Core 0.10.1 implements 1.0.2; the API is unchanged. The FFI and the bindings that embed it follow to 0.10.1; `core/ffi/libs/` holds all eight 0.10.1 libraries, built from core/ffi fd31d2a. The macOS library is now named `@rpath/libgbln.dylib`; it carried the absolute path of the build machine, which broke every program linked against it elsewhere.
 
-## Binding test suites on macOS ARM64 (against the 0.10.1 library)
+## Binding test suites on macOS ARM64 (against the 0.10.1 libraries from fd31d2a)
 
 | Binding | Result | Notes |
 |---------|--------|-------|
 | Python | 45 of 45 | |
 | Ruby | 43 of 43 | 7 failed before, unrelated to 1.0.1: missing `tmpdir`, ASCII-8BIT strings, stale expectations; out-of-range values now raise ValidationError; codes 13 and 14 known |
 | Perl | 20 of 20 | could never run before: platform detection returned from inside `eval`, all 61 FFI calls were made as methods, object keys and UTF-8 were mishandled; new `t/02-round-trip.t` |
-| Tcl | cannot run | builds against Tcl 9 now (Tcl_Size, stubs), but loads 49 functions under names the C FFI never had (36 missing); its FFI layer needs rewriting |
-| C# | crashes | the library now loads (DllImportResolver), but the declarations omit `bool* ok`, name two functions that do not exist, omit key counts, and free child values the parent owns; needs rewriting of its FFI layer |
+| Tcl | 41 of 41 | extension rewritten against `gbln.h`, linked to libgbln (ticket #209); before, it loaded 49 functions under names the FFI never had |
+| C# | 138 of 138 | FFI layer rewritten one for one with `gbln.h` (ticket #208); before, it crashed: missing `bool* ok`, shifted type enum, double frees |
 | Swift | not run | SwiftPM build error unrelated to the library |
 | Go, PHP, Java, Kotlin, C++ | not run | toolchains absent on this machine |
