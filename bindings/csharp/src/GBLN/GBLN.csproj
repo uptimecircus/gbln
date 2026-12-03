@@ -19,26 +19,41 @@
     <Description>C# bindings for GBLN (Goblin Bounded Lean Notation) - the first type-safe LLM-native data format</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://gbln.dev</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/gbln-org/gbln-csharp</RepositoryUrl>
+    <RepositoryUrl>https://github.com/uptimecircus/gbln</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>serialization;gbln;llm;data-format;type-safe</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-
-    <!-- Enable runtime-specific native libraries -->
-    <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
-  <!-- Include native libraries for all platforms -->
+  <!-- Native libraries: every platform core/ffi/libs carries, all built
+       from one commit (docs/builds/BUILD_SYSTEM.md), under their .NET
+       runtime identifiers. Packed as runtimes/<rid>/native and copied to
+       the output, so project references find them too. -->
+  <PropertyGroup>
+    <GblnLibs>$(MSBuildThisFileDirectory)..\..\..\..\core\ffi\libs</GblnLibs>
+  </PropertyGroup>
   <ItemGroup>
-    <Content Include="runtimes\**\*.*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <PackagePath>runtimes\%(RecursiveDir)%(Filename)%(Extension)</PackagePath>
-      <Pack>true</Pack>
-    </Content>
+    <GblnNative Include="$(GblnLibs)\macos-arm64\libgbln.dylib" Rid="osx-arm64" />
+    <GblnNative Include="$(GblnLibs)\linux-x64\libgbln.so" Rid="linux-x64" />
+    <GblnNative Include="$(GblnLibs)\linux-arm64\libgbln.so" Rid="linux-arm64" />
+    <GblnNative Include="$(GblnLibs)\freebsd-x64\libgbln.so" Rid="freebsd-x64" />
+    <GblnNative Include="$(GblnLibs)\freebsd-arm64\libgbln.so" Rid="freebsd-arm64" />
+    <GblnNative Include="$(GblnLibs)\windows-x64\gbln.dll" Rid="win-x64" />
+    <GblnNative Include="$(GblnLibs)\android-arm64\libgbln.so" Rid="android-arm64" />
+    <GblnNative Include="$(GblnLibs)\android-x64\libgbln.so" Rid="android-x64" />
+    <None Include="@(GblnNative)"
+          Pack="true"
+          PackagePath="runtimes\%(Rid)\native\%(Filename)%(Extension)"
+          Link="runtimes\%(Rid)\native\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
   </ItemGroup>
+  <Target Name="GblnCheckNativeLibraries" BeforeTargets="Build;Pack">
+    <Error Condition="!Exists('%(GblnNative.FullPath)')" Text="Native library missing: %(GblnNative.FullPath)" />
+  </Target>
 
 </Project>

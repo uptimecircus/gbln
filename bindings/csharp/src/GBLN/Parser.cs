@@ -68,7 +68,7 @@ public static class Parser
     /// </example>
     public static object? ParseFile(string path)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(path); if (path.Length == 0) throw new ArgumentException("Path must not be empty.", nameof(path));
 
         if (!File.Exists(path))
         {
@@ -130,7 +130,7 @@ public static class Parser
     /// </example>
     public static async Task<object?> ParseFileAsync(string path)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(path); if (path.Length == 0) throw new ArgumentException("Path must not be empty.", nameof(path));
 
         if (!File.Exists(path))
         {

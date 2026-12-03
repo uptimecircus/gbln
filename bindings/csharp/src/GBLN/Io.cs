@@ -33,7 +33,7 @@ public static class Io
     /// </example>
     public static object? ReadFile(string path)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(path); if (path.Length == 0) throw new ArgumentException("Path must not be empty.", nameof(path));
 
         int result = FfiWrapper.gbln_read_io(path, out IntPtr outValue);
 
@@ -74,7 +74,7 @@ public static class Io
     /// <exception cref="ParseException">Thrown if file contains invalid GBLN syntax</exception>
     public static Task<object?> ReadFileAsync(string path)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(path); if (path.Length == 0) throw new ArgumentException("Path must not be empty.", nameof(path));
 
         return Task.Run(() => ReadFile(path));
     }
@@ -103,7 +103,7 @@ public static class Io
     /// </example>
     public static void WriteFile(string path, object? value, bool mini = true)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(path); if (path.Length == 0) throw new ArgumentException("Path must not be empty.", nameof(path));
         ArgumentNullException.ThrowIfNull(value);
 
         // Convert C# object to GBLN value
@@ -171,7 +171,7 @@ public static class Io
     /// <exception cref="SerialiseException">Thrown if C# object cannot be serialised</exception>
     public static Task WriteFileAsync(string path, object? value, bool mini = true)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentNullException.ThrowIfNull(path); if (path.Length == 0) throw new ArgumentException("Path must not be empty.", nameof(path));
         ArgumentNullException.ThrowIfNull(value);
 
         return Task.Run(() => WriteFile(path, value, mini));

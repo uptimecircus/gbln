@@ -23,7 +23,26 @@ internal static class NativeLibraryLoader
         // .NET provides RuntimeIdentifier like "osx-arm64", "linux-x64", etc.
         // Map to our library directory structure
 
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        if (OperatingSystem.IsAndroid())
+        {
+            var arch = RuntimeInformation.ProcessArchitecture;
+            if (arch == Architecture.Arm64)
+            {
+                return "android-arm64";
+            }
+            else if (arch == Architecture.X64)
+            {
+                return "android-x64";
+            }
+            else
+            {
+                throw new PlatformNotSupportedException(
+                    $"Android {arch} is not supported. " +
+                    $"Supported: Android ARM64, x64"
+                );
+            }
+        }
+        else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {
             var arch = RuntimeInformation.ProcessArchitecture;
 
@@ -51,15 +70,11 @@ internal static class NativeLibraryLoader
             {
                 return "osx-arm64";
             }
-            else if (arch == Architecture.X64)
-            {
-                return "osx-x64";
-            }
             else
             {
                 throw new PlatformNotSupportedException(
                     $"macOS {arch} is not supported. " +
-                    $"Supported: macOS ARM64, x64"
+                    $"Supported: macOS ARM64"
                 );
             }
         }
@@ -103,7 +118,7 @@ internal static class NativeLibraryLoader
         {
             throw new PlatformNotSupportedException(
                 $"Operating system {rid} is not supported. " +
-                $"Supported: Linux, macOS, Windows, FreeBSD (x64/ARM64)"
+                $"Supported: Linux, FreeBSD, Android (x64/ARM64), macOS ARM64, Windows x64"
             );
         }
     }
@@ -147,53 +162,32 @@ internal static class NativeLibraryLoader
     }
 
     /// <summary>
-    /// Load the library from runtimes/{platform}/native/ beside the assembly,
-    /// else from GBLN_LIBRARY_PATH. Throws early, with the places it looked.
+    /// Load the library named by GBLN_LIBRARY_PATH, else the one in
+    /// runtimes/{platform}/native/ beside the assembly (a portable build of
+    /// a project or package reference). Otherwise return zero and let .NET
+    /// probe as for any native asset of a package (deps.json, app folder).
     /// </summary>
     private static IntPtr LoadLibrary()
     {
-        try
+        var envPath = Environment.GetEnvironmentVariable("GBLN_LIBRARY_PATH");
+        if (!string.IsNullOrEmpty(envPath))
         {
-            var platform = DetectPlatform();
-            var libName = GetLibraryFileName();
-
-            // Library should be in runtimes/{platform}/native/
-            var assemblyDir = Path.GetDirectoryName(typeof(NativeLibraryLoader).Assembly.Location);
-            var libraryPath = Path.Combine(assemblyDir!, "runtimes", platform, "native", libName);
-
-            if (!File.Exists(libraryPath))
+            if (!File.Exists(envPath))
             {
-                // Try environment variable
-                var envPath = Environment.GetEnvironmentVariable("GBLN_LIBRARY_PATH");
-                if (!string.IsNullOrEmpty(envPath) && File.Exists(envPath))
-                {
-                    libraryPath = envPath;
-                }
-                else
-                {
-                    throw new FileNotFoundException(
-                        $"GBLN native library not found.\n" +
-                        $"Expected: {libraryPath}\n" +
-                        $"Platform: {platform}\n" +
-                        $"Library: {libName}\n\n" +
-                        $"Troubleshooting:\n" +
-                        $"1. Ensure NuGet package restored correctly\n" +
-                        $"2. Check runtimes/{platform}/native/ exists\n" +
-                        $"3. Set GBLN_LIBRARY_PATH environment variable to custom library location\n\n" +
-                        $"Supported platforms: Linux, macOS, Windows, FreeBSD (x64/ARM64)"
-                    );
-                }
+                throw new FileNotFoundException($"GBLN_LIBRARY_PATH names no file: {envPath}");
             }
+            return NativeLibrary.Load(envPath);
+        }
 
-            return NativeLibrary.Load(libraryPath);
-        }
-        catch (Exception ex)
+        var assemblyDir = Path.GetDirectoryName(typeof(NativeLibraryLoader).Assembly.Location);
+        if (!string.IsNullOrEmpty(assemblyDir))
         {
-            throw new InvalidOperationException(
-                $"Failed to initialise GBLN library: {ex.Message}\n" +
-                $"See inner exception for details.",
-                ex
-            );
+            var libraryPath = Path.Combine(assemblyDir, "runtimes", DetectPlatform(), "native", GetLibraryFileName());
+            if (File.Exists(libraryPath))
+            {
+                return NativeLibrary.Load(libraryPath);
+            }
         }
+        return IntPtr.Zero;
     }
 }
