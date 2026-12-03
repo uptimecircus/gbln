@@ -166,3 +166,10 @@ fn t_refuses_keys_that_are_no_identifiers_and_deep_nesting() {
         ErrorKind::NestingTooDeep
     );
 }
+
+#[test]
+fn t_typed_array_items_may_start_with_any_character_bare_words_may_not() {
+    assert_eq!(mini("a<s32>[<x> (y) {z}]"), "a<s32>[<x> \\(y\\) {z}]");
+    let bare = Value::Array(vec![Value::Untyped("<x>".to_string())]);
+    assert_eq!(to_string(&bare).unwrap_err().kind, ErrorKind::TypeMismatch);
+}

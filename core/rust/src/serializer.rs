@@ -89,7 +89,7 @@ impl Writer {
                 self.nested('[', ']', false, |w| w.typed_items(hint, items))
             }
             Value::Untyped(text) => {
-                self.out.push_str(&word(text)?);
+                self.out.push_str(&bare_word(text)?);
                 Ok(())
             }
             scalar => {
@@ -132,7 +132,7 @@ impl Writer {
                 self.out.push(' ');
             }
             let text = match item {
-                Value::Str(s, _) => word(s)?,
+                Value::Str(s, _) => item_word(s)?,
                 Value::Null => "n".to_string(),
                 _ => text,
             };
@@ -197,17 +197,29 @@ fn scalar_parts(value: &Value) -> Result<(TypeHint, String), Error> {
     })
 }
 
-/// Text as a bare word: escaped, and refused where whitespace, `]`, a
-/// leading structure character or a leading `:|` would read back otherwise
-fn word(text: &str) -> Result<String, Error> {
-    let starts_structure = text.starts_with(['<', '>', '{', '}', '[', ']', '(', ')']);
-    if text.is_empty() || starts_structure || text.starts_with(":|") || text.contains([' ', ']']) {
+/// Text as an item of a typed array: escaped, and refused where it is
+/// empty, holds a space or `]`, or starts with `:|`, since it would then
+/// read back otherwise
+fn item_word(text: &str) -> Result<String, Error> {
+    if text.is_empty() || text.starts_with(":|") || text.contains([' ', ']']) {
+        return Err(refusal(
+            ErrorKind::TypeMismatch,
+            &format!("'{}' cannot stand as an item", text),
+        ));
+    }
+    Ok(escape_text(text))
+}
+
+/// Text as a bare word in a mixed array: an item word that also starts
+/// with no structure character
+fn bare_word(text: &str) -> Result<String, Error> {
+    if text.starts_with(['<', '>', '{', '}', '[', ']', '(', ')']) {
         return Err(refusal(
             ErrorKind::TypeMismatch,
             &format!("'{}' cannot stand as a bare word", text),
         ));
     }
-    Ok(escape_text(text))
+    item_word(text)
 }
 
 /// Escape text for content: backslash, both parentheses, LF, CR and tab
