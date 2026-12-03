@@ -129,10 +129,10 @@ module GBLN
 
   # Get the GBLN library version
   #
-  # @return [String] Version string (e.g., "0.10.1")
+  # @return [String] Version string (e.g., "0.10.2")
   #
   # @example
-  #   puts GBLN.version  # => "0.10.1"
+  #   puts GBLN.version  # => "0.10.2"
   def self.version
     VERSION
   end

@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    gbln (0.10.1)
+    gbln (0.10.2)
       ffi (~> 1.15)
 
 GEM
