@@ -1,4 +1,4 @@
-# GBLN conformance cases, specification 1.0.1
+# GBLN conformance cases, specification 1.0.3
 
 Language-independent cases that every GBLN implementation runs: the Rust core, the C FFI, every binding, and independent readers such as cogship.d's.
 
