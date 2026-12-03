@@ -28,13 +28,13 @@ fn serialize_value(value: &Value, pretty: bool, indent: usize) -> String {
         Value::U16(n) => format!("<u16>({})", n),
         Value::U32(n) => format!("<u32>({})", n),
         Value::U64(n) => format!("<u64>({})", n),
-        Value::F32(n) => format!("<f32>({})", n),
-        Value::F64(n) => format!("<f64>({})", n),
+        Value::F32(n) => format!("<f32>({})", format_float(f64::from(*n), format!("{:?}", n))),
+        Value::F64(n) => format!("<f64>({})", format_float(*n, format!("{:?}", n))),
         Value::Str(s) => {
             // Infer string type from length
             let len = s.chars().count();
             let type_hint = infer_string_type(len);
-            format!("<{}>({})", type_hint, s)
+            format!("<{}>({})", type_hint, escape_text(s))
         }
         Value::Bool(b) => {
             let val = if *b { "t" } else { "f" };
@@ -144,7 +144,7 @@ fn serialize_array(arr: &[Value], pretty: bool, indent: usize) -> String {
 
     // Check if it's a homogeneous typed array
     if let Some(first) = arr.first() {
-        if is_simple_type(first) && arr.iter().all(|v| same_type(v, first)) {
+        if is_simple_type(first) && arr.iter().all(|v| same_type(v, first) && is_word_safe(v)) {
             // Typed array: type[val1 val2 val3]
             return serialize_typed_array(arr, pretty);
         }
@@ -215,9 +215,9 @@ fn serialize_typed_array(arr: &[Value], _pretty: bool) -> String {
             Value::U16(n) => n.to_string(),
             Value::U32(n) => n.to_string(),
             Value::U64(n) => n.to_string(),
-            Value::F32(n) => n.to_string(),
-            Value::F64(n) => n.to_string(),
-            Value::Str(s) => s.clone(),
+            Value::F32(n) => format_float(f64::from(*n), format!("{:?}", n)),
+            Value::F64(n) => format_float(*n, format!("{:?}", n)),
+            Value::Str(s) => escape_text(s),
             Value::Bool(b) => if *b { "t" } else { "f" }.to_string(),
             Value::Null => "null".to_string(),
             _ => continue,
@@ -240,12 +240,12 @@ fn serialize_typed_value(value: &Value, _pretty: bool, _indent: usize) -> String
         Value::U16(n) => format!("<u16>({})", n),
         Value::U32(n) => format!("<u32>({})", n),
         Value::U64(n) => format!("<u64>({})", n),
-        Value::F32(n) => format!("<f32>({})", n),
-        Value::F64(n) => format!("<f64>({})", n),
+        Value::F32(n) => format!("<f32>({})", format_float(f64::from(*n), format!("{:?}", n))),
+        Value::F64(n) => format!("<f64>({})", format_float(*n, format!("{:?}", n))),
         Value::Str(s) => {
             let len = s.chars().count();
             let type_hint = infer_string_type(len);
-            format!("<{}>({})", type_hint, s)
+            format!("<{}>({})", type_hint, escape_text(s))
         }
         Value::Bool(b) => {
             let val = if *b { "t" } else { "f" };
@@ -302,5 +302,44 @@ fn infer_string_type(len: usize) -> String {
         129..=256 => "s256".to_string(),
         257..=512 => "s512".to_string(),
         _ => "s1024".to_string(),
+    }
+}
+
+/// Escape text for value content: backslash, both parentheses, line feed,
+/// carriage return and tab
+fn escape_text(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '\\' => out.push_str("\\\\"),
+            '(' => out.push_str("\\("),
+            ')' => out.push_str("\\)"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+/// Spell a float as the specification reads it: `nan`, `inf`, `-inf`, or
+/// the shortest decimal text that reads back to the same number
+fn format_float(n: f64, shortest: String) -> String {
+    if n.is_nan() {
+        "nan".to_string()
+    } else if n.is_infinite() {
+        if n > 0.0 { "inf" } else { "-inf" }.to_string()
+    } else {
+        shortest
+    }
+}
+
+/// A typed array item is a word: a string item must be non-empty and hold
+/// no space, `]` or text that would start a comment
+fn is_word_safe(value: &Value) -> bool {
+    match value {
+        Value::Str(s) => !s.is_empty() && !s.starts_with(":|") && !s.contains([' ', ']']),
+        _ => true,
     }
 }

@@ -50,6 +50,9 @@ pub struct Lexer<'a> {
     position: usize,
     line: usize,
     column: usize,
+    after_cr: bool,
+    token_line: usize,
+    token_column: usize,
 }
 
 impl<'a> Lexer<'a> {
@@ -60,12 +63,16 @@ impl<'a> Lexer<'a> {
             position: 0,
             line: 1,
             column: 1,
+            after_cr: false,
+            token_line: 1,
+            token_column: 1,
         }
     }
 
     /// Get the next token from the input
     pub fn next_token(&mut self) -> Result<Token, Error> {
         self.skip_whitespace_and_comments();
+        self.mark_token_start();
 
         match self.peek_char() {
             None => Ok(Token::Eof),
@@ -121,17 +128,27 @@ impl<'a> Lexer<'a> {
         self.chars.peek().map(|(_, ch)| *ch)
     }
 
-    /// Advance to the next character
+    /// Peek at the character after the current one
+    fn peek_second_char(&self) -> Option<char> {
+        self.chars.clone().nth(1).map(|(_, ch)| ch)
+    }
+
+    /// Advance to the next character. Line feed, carriage return and a
+    /// carriage return followed by a line feed each count as one line break;
+    /// columns count Unicode scalar values.
     fn advance(&mut self) -> Option<char> {
         if let Some((pos, ch)) = self.chars.next() {
             self.position = pos + ch.len_utf8();
 
-            if ch == '\n' {
-                self.line += 1;
-                self.column = 1;
-            } else {
-                self.column += 1;
+            match ch {
+                '\n' if self.after_cr => self.column = 1,
+                '\n' | '\r' => {
+                    self.line += 1;
+                    self.column = 1;
+                }
+                _ => self.column += 1,
             }
+            self.after_cr = ch == '\r';
 
             Some(ch)
         } else {
@@ -139,29 +156,20 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    /// Skip whitespace and comments
-    fn skip_whitespace_and_comments(&mut self) {
+    /// Skip whitespace and comments between tokens. A comment runs from
+    /// `:|` to the next line feed, carriage return or the end of input.
+    pub(crate) fn skip_whitespace_and_comments(&mut self) {
         loop {
             match self.peek_char() {
-                Some(' ') | Some('\t') | Some('\n') | Some('\r') => {
+                Some(ch) if is_whitespace(ch) => {
                     self.advance();
                 }
-                Some(':') => {
-                    // Check if this is a comment :|
-                    self.advance(); // consume ':'
-
-                    if self.peek_char() == Some('|') {
-                        // This is a comment, skip until newline
-                        self.advance(); // consume '|'
-                        while let Some(ch) = self.peek_char() {
-                            if ch == '\n' {
-                                break;
-                            }
-                            self.advance();
+                Some(':') if self.peek_second_char() == Some('|') => {
+                    while let Some(ch) = self.peek_char() {
+                        if ch == '\n' || ch == '\r' {
+                            break;
                         }
-                    } else {
-                        // Not a comment, ':' alone is an error
-                        break;
+                        self.advance();
                     }
                 }
                 _ => break,
@@ -198,6 +206,21 @@ impl<'a> Lexer<'a> {
         Ok(Token::Key(ident))
     }
 
+    fn mark_token_start(&mut self) {
+        self.token_line = self.line;
+        self.token_column = self.column;
+    }
+
+    /// Line where the last token or typed array item began
+    pub fn token_line(&self) -> usize {
+        self.token_line
+    }
+
+    /// Column where the last token or typed array item began
+    pub fn token_column(&self) -> usize {
+        self.token_column
+    }
+
     /// Get current line number (for error reporting)
     pub fn current_line(&self) -> usize {
         self.line
@@ -208,34 +231,27 @@ impl<'a> Lexer<'a> {
         self.column
     }
 
-    /// Read raw content until matching closing parenthesis
-    /// Used for reading values between ( and )
-    /// Consumes the closing ) as well
+    /// Read value content up to the matching closing parenthesis and
+    /// consume it. Balanced parentheses are content; escapes are decoded
+    /// and an escaped parenthesis leaves the depth alone; `:|` is content.
     pub fn read_parenthesized_content(&mut self) -> Result<String, Error> {
         let mut content = String::new();
         let mut depth = 0;
 
         loop {
             match self.peek_char() {
-                None => {
-                    return Err(Error::new(
-                        ErrorKind::UnexpectedEof,
-                        self.line,
-                        self.column,
-                        "Unexpected end of input while reading parenthesized content".to_string(),
-                    ))
-                }
+                None => return Err(self.unclosed_value_error()),
+                Some('\\') => self.read_escape(&mut content)?,
                 Some('(') => {
                     depth += 1;
                     content.push('(');
                     self.advance();
                 }
+                Some(')') if depth == 0 => {
+                    self.advance();
+                    return Ok(content);
+                }
                 Some(')') => {
-                    if depth == 0 {
-                        // Found matching closing paren - consume it
-                        self.advance();
-                        return Ok(content);
-                    }
                     depth -= 1;
                     content.push(')');
                     self.advance();
@@ -247,6 +263,76 @@ impl<'a> Lexer<'a> {
             }
         }
     }
+
+    /// Read one item of a typed array: a word that ends at whitespace or
+    /// `]`. Escapes are decoded; parentheses and `:|` are content.
+    /// Returns `None` once the closing `]` is reached (and consumed).
+    pub(crate) fn read_typed_array_item(&mut self) -> Result<Option<String>, Error> {
+        self.skip_whitespace_and_comments();
+        self.mark_token_start();
+        match self.peek_char() {
+            None => return Err(self.unclosed_array_error()),
+            Some(']') => {
+                self.advance();
+                return Ok(None);
+            }
+            _ => {}
+        }
+
+        let mut item = String::new();
+        loop {
+            match self.peek_char() {
+                None => return Err(self.unclosed_array_error()),
+                Some(ch) if is_whitespace(ch) || ch == ']' => return Ok(Some(item)),
+                Some('\\') => self.read_escape(&mut item)?,
+                Some(ch) => {
+                    item.push(ch);
+                    self.advance();
+                }
+            }
+        }
+    }
+
+    /// Decode one escape sequence into `out`. The six escapes of the
+    /// specification are decoded; any other is kept as written.
+    fn read_escape(&mut self, out: &mut String) -> Result<(), Error> {
+        self.advance();
+        match self.advance() {
+            None => return Err(self.unclosed_value_error()),
+            Some('n') => out.push('\n'),
+            Some('r') => out.push('\r'),
+            Some('t') => out.push('\t'),
+            Some(ch @ ('\\' | '(' | ')')) => out.push(ch),
+            Some(other) => {
+                out.push('\\');
+                out.push(other);
+            }
+        }
+        Ok(())
+    }
+
+    fn unclosed_value_error(&self) -> Error {
+        Error::new(
+            ErrorKind::UnexpectedEof,
+            self.line,
+            self.column,
+            "Unexpected end of input while reading parenthesized content".to_string(),
+        )
+    }
+
+    fn unclosed_array_error(&self) -> Error {
+        Error::new(
+            ErrorKind::UnexpectedEof,
+            self.line,
+            self.column,
+            "Unexpected end of input inside a typed array".to_string(),
+        )
+    }
+}
+
+/// The four whitespace characters of the specification
+pub(crate) fn is_whitespace(ch: char) -> bool {
+    matches!(ch, ' ' | '\t' | '\n' | '\r')
 }
 
 /// Check if character can start an identifier

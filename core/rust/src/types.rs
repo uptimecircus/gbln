@@ -5,6 +5,7 @@
 //!
 //! Defines all type hints and their validation bounds.
 
+use crate::error::ErrorKind;
 use crate::value::Value;
 
 /// Type hint for GBLN values
@@ -53,11 +54,16 @@ impl TypeHint {
             "b" => Ok(TypeHint::Bool),
             "n" => Ok(TypeHint::Null),
             _ if s.starts_with('s') => {
-                let len_str = &s[1..];
-                let len = len_str
-                    .parse::<usize>()
-                    .map_err(|_| format!("Invalid string type: {}", s))?;
-                Ok(TypeHint::Str(len))
+                let digits = &s[1..];
+                let len = if !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()) {
+                    digits.parse::<usize>().ok()
+                } else {
+                    None
+                };
+                match len {
+                    Some(n) if n > 0 => Ok(TypeHint::Str(n)),
+                    _ => Err(format!("Invalid string type: {}", s)),
+                }
             }
             _ => Err(format!("Unknown type hint: {}", s)),
         }
@@ -82,97 +88,122 @@ impl TypeHint {
         }
     }
 
-    /// Parse value from string according to type hint with validation
-    pub fn parse_value(&self, s: &str) -> Result<Value, String> {
+    /// Parse value content according to the type hint, with validation.
+    /// The error carries the category of the specification.
+    pub fn parse_value(&self, s: &str) -> Result<Value, (ErrorKind, String)> {
         match self {
-            TypeHint::I8 => {
-                let val = s
-                    .parse::<i8>()
-                    .map_err(|_| format!("Cannot parse '{}' as i8", s))?;
-                Ok(Value::I8(val))
-            }
-            TypeHint::I16 => {
-                let val = s
-                    .parse::<i16>()
-                    .map_err(|_| format!("Cannot parse '{}' as i16", s))?;
-                Ok(Value::I16(val))
-            }
-            TypeHint::I32 => {
-                let val = s
-                    .parse::<i32>()
-                    .map_err(|_| format!("Cannot parse '{}' as i32", s))?;
-                Ok(Value::I32(val))
-            }
-            TypeHint::I64 => {
-                let val = s
-                    .parse::<i64>()
-                    .map_err(|_| format!("Cannot parse '{}' as i64", s))?;
-                Ok(Value::I64(val))
-            }
-            TypeHint::U8 => {
-                let val = s
-                    .parse::<u8>()
-                    .map_err(|_| format!("Cannot parse '{}' as u8", s))?;
-                Ok(Value::U8(val))
-            }
-            TypeHint::U16 => {
-                let val = s
-                    .parse::<u16>()
-                    .map_err(|_| format!("Cannot parse '{}' as u16", s))?;
-                Ok(Value::U16(val))
-            }
-            TypeHint::U32 => {
-                let val = s
-                    .parse::<u32>()
-                    .map_err(|_| format!("Cannot parse '{}' as u32", s))?;
-                Ok(Value::U32(val))
-            }
-            TypeHint::U64 => {
-                let val = s
-                    .parse::<u64>()
-                    .map_err(|_| format!("Cannot parse '{}' as u64", s))?;
-                Ok(Value::U64(val))
-            }
-            TypeHint::F32 => {
-                let val = s
-                    .parse::<f32>()
-                    .map_err(|_| format!("Cannot parse '{}' as f32", s))?;
-                Ok(Value::F32(val))
-            }
-            TypeHint::F64 => {
-                let val = s
-                    .parse::<f64>()
-                    .map_err(|_| format!("Cannot parse '{}' as f64", s))?;
-                Ok(Value::F64(val))
-            }
+            TypeHint::I8 => parse_integer(s, "i8").map(Value::I8),
+            TypeHint::I16 => parse_integer(s, "i16").map(Value::I16),
+            TypeHint::I32 => parse_integer(s, "i32").map(Value::I32),
+            TypeHint::I64 => parse_integer(s, "i64").map(Value::I64),
+            TypeHint::U8 => parse_integer(s, "u8").map(Value::U8),
+            TypeHint::U16 => parse_integer(s, "u16").map(Value::U16),
+            TypeHint::U32 => parse_integer(s, "u32").map(Value::U32),
+            TypeHint::U64 => parse_integer(s, "u64").map(Value::U64),
+            TypeHint::F32 => parse_float(s, "f32").map(Value::F32),
+            TypeHint::F64 => parse_float(s, "f64").map(Value::F64),
             TypeHint::Str(max_len) => {
                 let char_count = s.chars().count();
                 if char_count > *max_len {
-                    return Err(format!(
-                        "String too long: {} characters (max {})",
-                        char_count, max_len
+                    return Err((
+                        ErrorKind::StringTooLong,
+                        format!(
+                            "String too long: {} characters (max {})",
+                            char_count, max_len
+                        ),
                     ));
                 }
                 Ok(Value::Str(s.to_string()))
             }
-            TypeHint::Bool => match s {
-                "t" | "true" => Ok(Value::Bool(true)),
-                "f" | "false" => Ok(Value::Bool(false)),
-                _ => Err(format!(
-                    "Invalid boolean value: '{}' (expected t/f or true/false)",
-                    s
+            TypeHint::Bool => match trim_whitespace(s).to_ascii_lowercase().as_str() {
+                "t" | "true" | "1" => Ok(Value::Bool(true)),
+                "f" | "false" | "0" => Ok(Value::Bool(false)),
+                _ => Err((
+                    ErrorKind::TypeMismatch,
+                    format!(
+                        "Invalid boolean value: '{}' (expected t, f, true, false, 1 or 0)",
+                        s
+                    ),
                 )),
             },
-            TypeHint::Null => {
-                if s.is_empty() || s == "null" {
-                    Ok(Value::Null)
-                } else {
-                    Err(format!(
-                        "Invalid null value: '{}' (expected empty or 'null')",
-                        s
-                    ))
-                }
-            }
+            TypeHint::Null => match trim_whitespace(s).to_ascii_lowercase().as_str() {
+                "" | "n" | "null" => Ok(Value::Null),
+                _ => Err((
+                    ErrorKind::TypeMismatch,
+                    format!("Invalid null value: '{}' (expected empty, n or null)", s),
+                )),
+            },
         }
     }
+}
+
+/// Trim the four whitespace characters of the specification, and no others
+fn trim_whitespace(s: &str) -> &str {
+    s.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r'))
+}
+
+/// A decimal integer: an optional `+` or `-`, then one or more ASCII digits
+/// (leading zeros allowed). A well-formed integer outside the type's range
+/// is an integer range error; anything else is a type mismatch.
+fn parse_integer<T: std::str::FromStr>(s: &str, name: &str) -> Result<T, (ErrorKind, String)> {
+    let digits = s.strip_prefix(['+', '-']).unwrap_or(s);
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+        return Err((
+            ErrorKind::TypeMismatch,
+            format!("Cannot parse '{}' as {}", s, name),
+        ));
+    }
+    let negative_zero = s.starts_with('-') && digits.bytes().all(|b| b == b'0');
+    if negative_zero && name.starts_with('u') {
+        return Err((
+            ErrorKind::IntegerOutOfRange,
+            format!("'{}' is negative, {} is unsigned", s, name),
+        ));
+    }
+    s.parse::<T>().map_err(|_| {
+        (
+            ErrorKind::IntegerOutOfRange,
+            format!("'{}' is out of range for {}", s, name),
+        )
+    })
+}
+
+/// A float: an optional sign, ASCII digits with an optional point and at
+/// least one digit, an optional exponent; or exactly `inf`, `+inf`, `-inf`
+/// or `nan`. The value is rounded to the width of the type under IEEE 754.
+fn parse_float<T: std::str::FromStr>(s: &str, name: &str) -> Result<T, (ErrorKind, String)> {
+    let mismatch = || {
+        (
+            ErrorKind::TypeMismatch,
+            format!("Cannot parse '{}' as {}", s, name),
+        )
+    };
+    if matches!(s, "inf" | "+inf" | "-inf" | "nan") {
+        return s.parse::<T>().map_err(|_| mismatch());
+    }
+    if !is_decimal_float(s) {
+        return Err(mismatch());
+    }
+    s.parse::<T>().map_err(|_| mismatch())
+}
+
+/// Recognise `[+-]? (digits [. digits?] | . digits) ([eE] [+-]? digits)?`
+fn is_decimal_float(s: &str) -> bool {
+    let s = s.strip_prefix(['+', '-']).unwrap_or(s);
+    let (mantissa, exponent) = match s.find(['e', 'E']) {
+        Some(i) => (&s[..i], Some(&s[i + 1..])),
+        None => (s, None),
+    };
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let all_digits = |t: &str| t.bytes().all(|b| b.is_ascii_digit());
+    let mantissa_ok =
+        all_digits(whole) && all_digits(fraction) && !(whole.is_empty() && fraction.is_empty());
+    let exponent_ok = match exponent {
+        None => true,
+        Some(e) => {
+            let e = e.strip_prefix(['+', '-']).unwrap_or(e);
+            !e.is_empty() && all_digits(e)
+        }
+    };
+    mantissa_ok && exponent_ok
 }

@@ -21,6 +21,7 @@ pub struct Error {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ErrorKind {
     // Lexer errors
+    InvalidEncoding,
     UnexpectedCharacter,
     UnterminatedString,
 
@@ -28,6 +29,7 @@ pub enum ErrorKind {
     UnexpectedToken,
     UnexpectedEof,
     InvalidSyntax,
+    NestingTooDeep,
 
     // Type errors
     IntegerOutOfRange,
