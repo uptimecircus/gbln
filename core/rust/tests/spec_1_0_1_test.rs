@@ -354,3 +354,23 @@ fn t_malformed_hints_are_invalid_type_hints() {
     }
     assert_eq!(refused("a<i8(1)").0, ErrorKind::UnexpectedCharacter);
 }
+
+// 1.0.3 (1): only space and tab may stand around the name inside < >;
+// a line break there is a syntax error
+#[test]
+fn t_line_break_inside_angle_brackets_is_a_syntax_error() {
+    assert_eq!(field("a< \ti8\t >(1)", "a"), Value::I8(1));
+    assert_eq!(refused("a<\ni8>(1)").0, ErrorKind::UnexpectedCharacter);
+    assert_eq!(refused("a<i8\r>(1)").0, ErrorKind::UnexpectedCharacter);
+}
+
+// 1.0.3 (3): a backslash before LF, CR or tab is written as \\ followed by
+// the escape of that character, never raw
+#[test]
+fn t_backslash_before_line_feed_or_tab_is_written_escaped() {
+    let v = parse("t<s16>(a\\\nb\\\tc)").unwrap();
+    assert_eq!(v["t"], Value::Str("a\\\nb\\\tc".into(), 16));
+    let written = to_string(&v).unwrap();
+    assert_eq!(written, "t<s16>(a\\\\\\nb\\\\\\tc)");
+    assert_eq!(parse(&written).unwrap(), v);
+}

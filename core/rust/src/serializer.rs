@@ -232,7 +232,8 @@ fn escape_text(s: &str) -> String {
 
 /// Escape `(`, `)`, LF, CR and tab. A backslash that forms an unknown
 /// escape with the next character is written as it stands, so the pair
-/// reads back as written; every other backslash is written as `\\`.
+/// reads back as written, unless that character is LF, CR or tab, which
+/// are always escaped; every other backslash is written as `\\`.
 /// Returns None if a character the caller refuses stands unpaired.
 fn escape_chars(s: &str, refuse: impl Fn(char) -> bool) -> Option<String> {
     let mut out = String::with_capacity(s.len());
@@ -240,7 +241,12 @@ fn escape_chars(s: &str, refuse: impl Fn(char) -> bool) -> Option<String> {
     while let Some(ch) = chars.next() {
         match ch {
             '\\' => match chars.peek() {
-                Some(&next) if !matches!(next, '\\' | '(' | ')' | 'n' | 'r' | 't') => {
+                Some(&next)
+                    if !matches!(
+                        next,
+                        '\\' | '(' | ')' | 'n' | 'r' | 't' | '\n' | '\r' | '\t'
+                    ) =>
+                {
                     out.push('\\');
                     out.push(next);
                     chars.next();
