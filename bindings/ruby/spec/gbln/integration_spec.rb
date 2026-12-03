@@ -139,10 +139,10 @@ RSpec.describe "GBLN Integration Tests" do
     end
 
     it "auto-selects optimal string types" do
-      # Short string → s64
+      # The smallest common length that holds it: "Hello" → s8
       data = { msg: "Hello" }
       gbln = GBLN.to_string(data)
-      expect(gbln).to include("<s64>")
+      expect(gbln).to include("<s8>")
 
       # Long string → s256 or higher
       data = { msg: "A" * 100 }

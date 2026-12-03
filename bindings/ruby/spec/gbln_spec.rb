@@ -46,7 +46,7 @@ RSpec.describe GBLN do
 
   describe ".read_io" do
     it "delegates to IO.read_io" do
-      path = "test.io.gbln.xz"
+      path = "/nonexistent/directory/test.io.gbln.xz"
       expect(GBLN::IO).to receive(:read_io).with(path).and_call_original
       expect { GBLN.read_io(path) }.to raise_error(GBLN::IOError)
     end
@@ -55,7 +55,7 @@ RSpec.describe GBLN do
   describe ".write_io" do
     it "delegates to IO.write_io" do
       value = { user: { id: 12345 } }
-      path = "test.io.gbln.xz"
+      path = "/nonexistent/directory/test.io.gbln.xz"
       config = nil
       expect(GBLN::IO).to receive(:write_io).with(value, path, config).and_call_original
       expect { GBLN.write_io(value, path) }.to raise_error(GBLN::IOError)

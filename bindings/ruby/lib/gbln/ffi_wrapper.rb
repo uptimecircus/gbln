@@ -105,7 +105,9 @@ module GBLN
       :error_invalid_type_hint, 9,
       :error_duplicate_key, 10,
       :error_null_pointer, 11,
-      :error_io, 12
+      :error_io, 12,
+      :error_invalid_encoding, 13,
+      :error_nesting_too_deep, 14
     ]
 
     # Value type enum (from C FFI extensions ticket #005B)

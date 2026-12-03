@@ -135,7 +135,7 @@ module GBLN
       result = FFI.gbln_value_as_string(value_ptr, ok_ptr)
       raise ParseError, "Failed to extract string" unless ok_ptr.read_char != 0
       raise ParseError, "String extraction returned nil" if result.nil?
-      result
+      result.force_encoding(Encoding::UTF_8)
     end
     private_class_method :extract_string
 
@@ -162,7 +162,7 @@ module GBLN
       raise ParseError, "Failed to get object keys" if keys_ptr.null? && count > 0
 
       # Convert keys array to Ruby strings
-      keys = keys_ptr.read_array_of_pointer(count).map(&:read_string)
+      keys = keys_ptr.read_array_of_pointer(count).map { |p| p.read_string.force_encoding(Encoding::UTF_8) }
 
       # Get value for each key
       keys.each do |key|
@@ -230,10 +230,9 @@ module GBLN
 
     # Create optimal GBLN string type from Ruby String.
     #
-    # Selects string type based on UTF-8 character count:
-    # - s64 for ≤64 characters
-    # - s256 for ≤256 characters
-    # - s1024 for ≤1024 characters
+    # Selects the smallest of s2, s4 … s1024 that holds the UTF-8 character
+    # count; beyond 1024 characters, the exact count (GBLN 1.0.1 allows any
+    # s<n> with n of at least 1).
     #
     # @param value [String]
     # @return [FFI::Pointer] Pointer to GblnValue
@@ -264,7 +263,7 @@ module GBLN
                 elsif char_count <= 1024
                   1024
                 else
-                  raise SerialiseError, "String too long: #{char_count} characters (max 1024)"
+                  char_count
                 end
 
       FFI.gbln_value_new_str(value, max_len)

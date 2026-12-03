@@ -16,6 +16,13 @@ module GBLN
   # @example Parse GBLN file
   #   data = GBLN::Parser.parse_file("config.gbln")
   module Parser
+    # Error codes for well-formed input whose values break their type
+    # (GBLN 1.0.1 Validation Rules); every other failure is a ParseError.
+    VALIDATION_CODES = %i[
+      error_int_out_of_range error_string_too_long error_type_mismatch
+      error_invalid_type_hint error_duplicate_key
+    ].freeze
+
     # Parse GBLN string to Ruby value.
     #
     # @param gbln_string [String] GBLN-formatted string
@@ -37,8 +44,8 @@ module GBLN
       result = FFI.gbln_parse(gbln_string, out_value_ptr)
 
       unless result == :ok
-        error_msg = FFI.gbln_last_error_message
-        raise ParseError, error_msg || "Parse failed with code: #{result}"
+        error_msg = FFI.gbln_last_error_message || "Parse failed with code: #{result}"
+        raise VALIDATION_CODES.include?(result) ? ValidationError : ParseError, error_msg
       end
 
       value_ptr = out_value_ptr.read_pointer
