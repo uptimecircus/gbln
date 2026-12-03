@@ -51,7 +51,7 @@ pub fn parse(input: &str) -> Result<JsValue, JsValue> {
 #[wasm_bindgen(js_name = toString)]
 pub fn to_string_js(value: JsValue) -> Result<String, JsValue> {
     let gbln_value = js_to_value(value)?;
-    Ok(to_string(&gbln_value))
+    to_string(&gbln_value).map_err(|e| JsValue::from_str(&e.to_string()))
 }
 
 /// Serialise JavaScript value to pretty-printed GBLN string.
@@ -72,7 +72,7 @@ pub fn to_string_js(value: JsValue) -> Result<String, JsValue> {
 #[wasm_bindgen(js_name = toStringPretty)]
 pub fn to_string_pretty_js(value: JsValue) -> Result<String, JsValue> {
     let gbln_value = js_to_value(value)?;
-    Ok(to_string_pretty(&gbln_value))
+    to_string_pretty(&gbln_value).map_err(|e| JsValue::from_str(&e.to_string()))
 }
 
 /// Convert GBLN Value to JavaScript value.
@@ -83,9 +83,10 @@ pub fn to_string_pretty_js(value: JsValue) -> Result<String, JsValue> {
 /// - Bool → boolean
 /// - Null → null
 /// - Object → object
-/// - Array → array
+/// - Array, typed array → array
+/// - Untyped → as the type it is inferred as
 fn value_to_js(value: &Value) -> Result<JsValue, JsValue> {
-    match value {
+    match &*value.inferred() {
         Value::I8(n) => Ok(JsValue::from(*n)),
         Value::I16(n) => Ok(JsValue::from(*n)),
         Value::I32(n) => Ok(JsValue::from(*n)),
@@ -96,7 +97,7 @@ fn value_to_js(value: &Value) -> Result<JsValue, JsValue> {
         Value::U64(n) => Ok(JsValue::from(*n as f64)), // u64 → f64 (JS limitation)
         Value::F32(n) => Ok(JsValue::from(*n)),
         Value::F64(n) => Ok(JsValue::from(*n)),
-        Value::Str(s) => Ok(JsValue::from_str(s)),
+        Value::Str(s, _) | Value::Untyped(s) => Ok(JsValue::from_str(s)),
         Value::Bool(b) => Ok(JsValue::from(*b)),
         Value::Null => Ok(JsValue::NULL),
 
@@ -111,7 +112,7 @@ fn value_to_js(value: &Value) -> Result<JsValue, JsValue> {
             Ok(obj.into())
         }
 
-        Value::Array(vec) => {
+        Value::Array(vec) | Value::TypedArray(_, vec) => {
             let arr = js_sys::Array::new();
             for val in vec {
                 let js_val = value_to_js(val)?;
@@ -127,7 +128,7 @@ fn value_to_js(value: &Value) -> Result<JsValue, JsValue> {
 /// Auto-detects appropriate GBLN type based on JavaScript value:
 /// - number (integer) → smallest fitting signed/unsigned int type
 /// - number (float) → f64
-/// - string → s64/s256/s1024 based on length
+/// - string → the smallest of s2, s4 … s1024 that holds it, else its exact length
 /// - boolean → Bool
 /// - null/undefined → Null
 /// - object → Object
@@ -179,7 +180,8 @@ fn js_to_value(js_val: JsValue) -> Result<Value, JsValue> {
 
     // String
     if let Some(s) = js_val.as_string() {
-        return Ok(Value::Str(s));
+        let bound = string_bound(s.chars().count());
+        return Ok(Value::Str(s, bound));
     }
 
     // Array
@@ -200,7 +202,7 @@ fn js_to_value(js_val: JsValue) -> Result<Value, JsValue> {
     if js_val.is_object() {
         let obj = js_sys::Object::from(js_val);
         let entries = js_sys::Object::entries(&obj);
-        let mut map = std::collections::HashMap::new();
+        let mut map = gbln::Fields::new();
 
         for i in 0..entries.length() {
             let entry = js_sys::Array::from(&entries.get(i));
@@ -219,4 +221,13 @@ fn js_to_value(js_val: JsValue) -> Result<Value, JsValue> {
         "Unsupported JavaScript type: {:?}",
         js_val
     )))
+}
+
+/// The smallest of the common string lengths that holds `count` characters;
+/// beyond 1024 the exact count
+fn string_bound(count: usize) -> usize {
+    [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
+        .into_iter()
+        .find(|&n| n >= count)
+        .unwrap_or(count)
 }
