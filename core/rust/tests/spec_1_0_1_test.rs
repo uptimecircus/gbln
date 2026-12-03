@@ -3,7 +3,7 @@
 
 //! Specification 1.0.1: one test per clarified point (GBLN ticket #207).
 
-use gbln::{parse, to_string, ErrorKind, Value};
+use gbln::{parse, to_string, ErrorKind, TypeHint, Value};
 
 fn field(input: &str, key: &str) -> Value {
     match parse(input).expect("should parse") {
@@ -27,10 +27,10 @@ fn t_comment_marker_with_or_without_space() {
 // Point 2: `:|` inside a value or a typed array item is content
 #[test]
 fn t_comment_marker_inside_a_value_is_content() {
-    assert_eq!(field("a<s16>(x:|y)", "a"), Value::Str("x:|y".into()));
+    assert_eq!(field("a<s16>(x:|y)", "a"), Value::Str("x:|y".into(), 16));
     assert_eq!(
         field("a<s8>[x:|y]", "a"),
-        Value::Array(vec![Value::Str("x:|y".into())])
+        Value::TypedArray(TypeHint::Str(8), vec![Value::Str("x:|y".into(), 8)])
     );
 }
 
@@ -82,9 +82,9 @@ fn t_keys_must_be_identifiers() {
 fn t_value_content_tracks_parenthesis_depth() {
     assert_eq!(
         field("f<s32>(f(x) = (x))", "f"),
-        Value::Str("f(x) = (x)".into())
+        Value::Str("f(x) = (x)".into(), 32)
     );
-    assert_eq!(field("p<s8>(\\(x)", "p"), Value::Str("(x".into()));
+    assert_eq!(field("p<s8>(\\(x)", "p"), Value::Str("(x".into(), 8));
 }
 
 // Point 6: the six escapes are decoded; unknown escapes are kept
@@ -92,9 +92,12 @@ fn t_value_content_tracks_parenthesis_depth() {
 fn t_escapes_are_decoded_and_unknown_ones_kept() {
     assert_eq!(
         field("t<s16>(a\\nb\\rc\\td\\\\)", "t"),
-        Value::Str("a\nb\rc\td\\".into())
+        Value::Str("a\nb\rc\td\\".into(), 16)
     );
-    assert_eq!(field("t<s16>(a\\x41)", "t"), Value::Str("a\\x41".into()));
+    assert_eq!(
+        field("t<s16>(a\\x41)", "t"),
+        Value::Str("a\\x41".into(), 16)
+    );
     assert_eq!(refused("t<s16>(a\\").0, ErrorKind::UnexpectedEof);
 }
 
@@ -103,17 +106,23 @@ fn t_escapes_are_decoded_and_unknown_ones_kept() {
 #[test]
 fn t_typed_array_items_take_escapes_and_parentheses() {
     let items = field("a<s8>[a\\tb f(x) a\\ b]", "a");
-    let expected = ["a\tb", "f(x)", "a\\ b"].map(|s| Value::Str(s.into()));
-    assert_eq!(items, Value::Array(expected.to_vec()));
+    let expected = ["a\tb", "f(x)", "a\\ b"].map(|s| Value::Str(s.into(), 8));
+    assert_eq!(
+        items,
+        Value::TypedArray(TypeHint::Str(8), expected.to_vec())
+    );
 }
 
 // Point 8: `tags<s16>[hello world]` is two valid items
 #[test]
 fn t_typed_array_splits_on_whitespace() {
-    let expected = vec![Value::Str("hello".into()), Value::Str("world".into())];
+    let expected = vec![
+        Value::Str("hello".into(), 16),
+        Value::Str("world".into(), 16),
+    ];
     assert_eq!(
         field("tags<s16>[hello world]", "tags"),
-        Value::Array(expected)
+        Value::TypedArray(TypeHint::Str(16), expected)
     );
 }
 
@@ -125,7 +134,7 @@ fn t_nan_and_infinities_are_written_as_the_specification_reads_them() {
         ("x<f64>(inf)", "inf"),
         ("x<f32>(-inf)", "-inf"),
     ] {
-        let written = to_string(&parse(input).unwrap());
+        let written = to_string(&parse(input).unwrap()).unwrap();
         assert!(written.contains(&format!(">({})", text)), "{}", written);
         assert!(parse(&written).is_ok());
     }
@@ -227,15 +236,15 @@ fn t_floats_round_to_the_type() {
 // Point 28: characters are Unicode scalar values, not normalised
 #[test]
 fn t_strings_count_scalar_values_without_normalisation() {
-    assert_eq!(field("c<s2>(北京)", "c"), Value::Str("北京".into()));
+    assert_eq!(field("c<s2>(北京)", "c"), Value::Str("北京".into(), 2));
     assert_eq!(refused("e<s1>(e\u{301})").0, ErrorKind::StringTooLong);
 }
 
 // Point 29: any positive string length, leading zeros allowed, s0 refused
 #[test]
 fn t_string_hints_take_any_positive_length() {
-    assert_eq!(field("a<s08>(x)", "a"), Value::Str("x".into()));
-    assert_eq!(field("a<s3>(abc)", "a"), Value::Str("abc".into()));
+    assert_eq!(field("a<s08>(x)", "a"), Value::Str("x".into(), 8));
+    assert_eq!(field("a<s3>(abc)", "a"), Value::Str("abc".into(), 3));
     assert_eq!(refused("a<s0>()").0, ErrorKind::InvalidTypeHint);
     assert_eq!(refused("a<s+8>(x)").0, ErrorKind::UnexpectedCharacter);
 }
@@ -244,5 +253,56 @@ fn t_string_hints_take_any_positive_length() {
 #[test]
 fn t_writer_escapes_what_the_reader_decodes() {
     let v = parse("t<s64>(a\\(b\\)c\\\\d\\ne)").unwrap();
-    assert_eq!(parse(&to_string(&v)).unwrap(), v);
+    assert_eq!(parse(&to_string(&v).unwrap()).unwrap(), v);
+}
+
+// Optional typing: untyped content is kept as written and inferred in the
+// fixed order null, boolean, i64, f64, text
+#[test]
+fn t_untyped_values_are_kept_and_inferred_in_the_fixed_order() {
+    let cases = [
+        ("", Value::Null),
+        ("null", Value::Null),
+        ("t", Value::Bool(true)),
+        ("false", Value::Bool(false)),
+        ("+007", Value::I64(7)),
+        ("99999999999999999999", Value::F64(1e20)),
+        ("19.5", Value::F64(19.5)),
+        ("nan", Value::F64(f64::NAN)),
+        ("TRUE", Value::Untyped("TRUE".into())),
+        ("Alice Smith", Value::Untyped("Alice Smith".into())),
+    ];
+    for (content, expected) in cases {
+        let value = field(&format!("x({})", content), "x");
+        assert_eq!(value, Value::Untyped(content.into()));
+        let inferred = value.inferred();
+        match (&inferred, &expected) {
+            (Value::F64(a), Value::F64(b)) if a.is_nan() => assert!(b.is_nan()),
+            _ => assert_eq!(inferred, expected, "{}", content),
+        }
+    }
+}
+
+// Point 14 with optional typing: bare words in a mixed array are untyped
+#[test]
+fn t_bare_words_in_a_mixed_array_are_untyped_items() {
+    let m = field("m[42 hello\\tworld a:|b <i8>(1) x]", "m");
+    let expected = vec![
+        Value::Untyped("42".into()),
+        Value::Untyped("hello\tworld".into()),
+        Value::Untyped("a:|b".into()),
+        Value::I8(1),
+        Value::Untyped("x".into()),
+    ];
+    assert_eq!(m, Value::Array(expected));
+}
+
+// Point 17: bytes that are not UTF-8 are refused where they stand
+#[test]
+fn t_bytes_that_are_not_utf8_are_refused_where_they_stand() {
+    let e = gbln::parse_bytes(b"a<i8>(1)\nb<s8>(x\xffy)").unwrap_err();
+    assert_eq!(
+        (e.kind, e.line, e.column),
+        (ErrorKind::InvalidEncoding, 2, 8)
+    );
 }

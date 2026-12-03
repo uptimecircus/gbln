@@ -16,6 +16,9 @@ pub enum Token {
     /// Type hint (e.g., "u32", "s64", "b")
     Type(String),
 
+    /// A bare word in a mixed array: an untyped item, escapes decoded
+    Word(String),
+
     /// Left parenthesis (
     LParen,
 
@@ -53,6 +56,7 @@ pub struct Lexer<'a> {
     after_cr: bool,
     token_line: usize,
     token_column: usize,
+    in_mixed_array: bool,
 }
 
 impl<'a> Lexer<'a> {
@@ -66,13 +70,24 @@ impl<'a> Lexer<'a> {
             after_cr: false,
             token_line: 1,
             token_column: 1,
+            in_mixed_array: false,
         }
+    }
+
+    /// Tell the lexer whether the next tokens stand directly inside a mixed
+    /// array, where anything that starts no structure is a bare word
+    pub(crate) fn set_in_mixed_array(&mut self, inside: bool) {
+        self.in_mixed_array = inside;
     }
 
     /// Get the next token from the input
     pub fn next_token(&mut self) -> Result<Token, Error> {
         self.skip_whitespace_and_comments();
         self.mark_token_start();
+
+        if self.in_mixed_array && self.peek_char().is_some_and(starts_word) {
+            return self.read_word().map(Token::Word);
+        }
 
         match self.peek_char() {
             None => Ok(Token::Eof),
@@ -126,6 +141,11 @@ impl<'a> Lexer<'a> {
     /// Peek at the current character without consuming it
     fn peek_char(&mut self) -> Option<char> {
         self.chars.peek().map(|(_, ch)| *ch)
+    }
+
+    /// Consume one character, keeping line and column
+    pub(crate) fn next_char(&mut self) -> Option<char> {
+        self.advance()
     }
 
     /// Peek at the character after the current one
@@ -279,14 +299,19 @@ impl<'a> Lexer<'a> {
             _ => {}
         }
 
-        let mut item = String::new();
+        self.read_word().map(Some)
+    }
+
+    /// Read a word up to whitespace or `]`, decoding escapes
+    fn read_word(&mut self) -> Result<String, Error> {
+        let mut word = String::new();
         loop {
             match self.peek_char() {
                 None => return Err(self.unclosed_array_error()),
-                Some(ch) if is_whitespace(ch) || ch == ']' => return Ok(Some(item)),
-                Some('\\') => self.read_escape(&mut item)?,
+                Some(ch) if is_whitespace(ch) || ch == ']' => return Ok(word),
+                Some('\\') => self.read_escape(&mut word)?,
                 Some(ch) => {
-                    item.push(ch);
+                    word.push(ch);
                     self.advance();
                 }
             }
@@ -325,9 +350,14 @@ impl<'a> Lexer<'a> {
             ErrorKind::UnexpectedEof,
             self.line,
             self.column,
-            "Unexpected end of input inside a typed array".to_string(),
+            "Unexpected end of input inside an array".to_string(),
         )
     }
+}
+
+/// A bare word starts with any character that starts no structure
+fn starts_word(ch: char) -> bool {
+    !is_whitespace(ch) && !matches!(ch, '<' | '>' | '{' | '}' | '[' | ']' | '(' | ')')
 }
 
 /// The four whitespace characters of the specification

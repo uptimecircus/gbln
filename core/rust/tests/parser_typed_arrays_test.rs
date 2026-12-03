@@ -18,11 +18,11 @@ fn test_typed_string_array_in_object() {
 
     match result {
         Value::Object(obj) => match obj.get("tags") {
-            Some(Value::Array(arr)) => {
+            Some(Value::TypedArray(_, arr)) => {
                 assert_eq!(arr.len(), 3);
-                assert_eq!(arr[0], Value::Str("rust".to_string()));
-                assert_eq!(arr[1], Value::Str("python".to_string()));
-                assert_eq!(arr[2], Value::Str("golang".to_string()));
+                assert_eq!(arr[0], Value::Str("rust".to_string(), 16));
+                assert_eq!(arr[1], Value::Str("python".to_string(), 16));
+                assert_eq!(arr[2], Value::Str("golang".to_string(), 16));
             }
             _ => panic!("Expected Array, got {:?}", obj.get("tags")),
         },
@@ -40,7 +40,7 @@ fn test_typed_integer_array_in_object() {
 
     match result {
         Value::Object(obj) => match obj.get("scores") {
-            Some(Value::Array(arr)) => {
+            Some(Value::TypedArray(_, arr)) => {
                 assert_eq!(arr.len(), 5);
                 assert_eq!(arr[0], Value::I32(98));
                 assert_eq!(arr[1], Value::I32(87));
@@ -64,7 +64,7 @@ fn test_typed_small_integer_array_with_validation() {
 
     match result {
         Value::Object(obj) => match obj.get("ages") {
-            Some(Value::Array(arr)) => {
+            Some(Value::TypedArray(_, arr)) => {
                 assert_eq!(arr.len(), 4);
                 assert_eq!(arr[0], Value::I8(25));
                 assert_eq!(arr[1], Value::I8(30));
@@ -97,7 +97,7 @@ fn test_typed_float_array_in_object() {
 
     match result {
         Value::Object(obj) => match obj.get("prices") {
-            Some(Value::Array(arr)) => {
+            Some(Value::TypedArray(_, arr)) => {
                 assert_eq!(arr.len(), 3);
                 assert_eq!(arr[0], Value::F32(19.99));
                 assert_eq!(arr[1], Value::F32(29.99));
@@ -119,7 +119,7 @@ fn test_typed_boolean_array_in_object() {
 
     match result {
         Value::Object(obj) => match obj.get("flags") {
-            Some(Value::Array(arr)) => {
+            Some(Value::TypedArray(_, arr)) => {
                 assert_eq!(arr.len(), 5);
                 assert_eq!(arr[0], Value::Bool(true));
                 assert_eq!(arr[1], Value::Bool(false));
@@ -149,16 +149,16 @@ fn test_multiple_typed_arrays_in_object() {
 
             // Check tags array
             match obj.get("tags") {
-                Some(Value::Array(arr)) => {
+                Some(Value::TypedArray(_, arr)) => {
                     assert_eq!(arr.len(), 3);
-                    assert_eq!(arr[0], Value::Str("rust".to_string()));
+                    assert_eq!(arr[0], Value::Str("rust".to_string(), 16));
                 }
                 _ => panic!("Expected tags array"),
             }
 
             // Check scores array
             match obj.get("scores") {
-                Some(Value::Array(arr)) => {
+                Some(Value::TypedArray(_, arr)) => {
                     assert_eq!(arr.len(), 3);
                     assert_eq!(arr[0], Value::I32(98));
                 }
@@ -167,7 +167,7 @@ fn test_multiple_typed_arrays_in_object() {
 
             // Check active array
             match obj.get("active") {
-                Some(Value::Array(arr)) => {
+                Some(Value::TypedArray(_, arr)) => {
                     assert_eq!(arr.len(), 3);
                     assert_eq!(arr[0], Value::Bool(true));
                 }
@@ -188,11 +188,11 @@ fn test_typed_array_with_string_length_validation() {
 
     match result {
         Value::Object(obj) => match obj.get("codes") {
-            Some(Value::Array(arr)) => {
+            Some(Value::TypedArray(_, arr)) => {
                 assert_eq!(arr.len(), 3);
-                assert_eq!(arr[0], Value::Str("ABC".to_string()));
-                assert_eq!(arr[1], Value::Str("DEFG".to_string()));
-                assert_eq!(arr[2], Value::Str("HI".to_string()));
+                assert_eq!(arr[0], Value::Str("ABC".to_string(), 4));
+                assert_eq!(arr[1], Value::Str("DEFG".to_string(), 4));
+                assert_eq!(arr[2], Value::Str("HI".to_string(), 4));
             }
             _ => panic!("Expected Array"),
         },
@@ -232,21 +232,21 @@ fn test_nested_object_with_typed_arrays() {
                     assert_eq!(user.len(), 3);
 
                     // Check name field
-                    assert_eq!(user.get("name"), Some(&Value::Str("Alice".to_string())));
+                    assert_eq!(user.get("name"), Some(&Value::Str("Alice".to_string(), 32)));
 
                     // Check tags array
                     match user.get("tags") {
-                        Some(Value::Array(arr)) => {
+                        Some(Value::TypedArray(_, arr)) => {
                             assert_eq!(arr.len(), 2);
-                            assert_eq!(arr[0], Value::Str("developer".to_string()));
-                            assert_eq!(arr[1], Value::Str("rust-fan".to_string()));
+                            assert_eq!(arr[0], Value::Str("developer".to_string(), 16));
+                            assert_eq!(arr[1], Value::Str("rust-fan".to_string(), 16));
                         }
                         _ => panic!("Expected tags array"),
                     }
 
                     // Check scores array
                     match user.get("scores") {
-                        Some(Value::Array(arr)) => {
+                        Some(Value::TypedArray(_, arr)) => {
                             assert_eq!(arr.len(), 3);
                             assert_eq!(arr[0], Value::I16(98));
                         }
@@ -270,7 +270,7 @@ fn test_empty_typed_array_in_object() {
 
     match result {
         Value::Object(obj) => match obj.get("tags") {
-            Some(Value::Array(arr)) => {
+            Some(Value::TypedArray(_, arr)) => {
                 assert_eq!(arr.len(), 0);
             }
             _ => panic!("Expected Array"),

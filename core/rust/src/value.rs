@@ -3,9 +3,13 @@
 
 //! GBLN Value Representation
 //!
-//! The in-memory representation of parsed GBLN data.
+//! The in-memory form of parsed GBLN data. It keeps what the document
+//! declared: each typed value its hint, each string its bound, each typed
+//! array its element hint, each untyped value its text as written, and each
+//! object its key order. Writing it back gives the same declarations.
 
-use std::collections::HashMap;
+use crate::fields::Fields;
+use crate::types::TypeHint;
 
 /// A GBLN value
 #[derive(Debug, Clone, PartialEq)]
@@ -26,8 +30,8 @@ pub enum Value {
     F32(f32),
     F64(f64),
 
-    // String
-    Str(String),
+    /// String and its declared maximum in characters (`s<n>`)
+    Str(String, usize),
 
     // Boolean
     Bool(bool),
@@ -35,15 +39,40 @@ pub enum Value {
     // Null
     Null,
 
-    // Object (preserves insertion order)
-    Object(HashMap<String, Value>),
+    /// Content written without a type hint, kept as written;
+    /// `inferred()` gives its type
+    Untyped(String),
 
-    // Array
+    /// Object, keys in document order
+    Object(Fields),
+
+    /// Mixed or object array
     Array(Vec<Value>),
+
+    /// Typed array: one hint, every item of that type
+    TypedArray(TypeHint, Vec<Value>),
 }
 
 impl Value {
-    // Type checking methods
+    /// The value an untyped value stands for, by the fixed order of the
+    /// specification: empty or `null` is null; `t`, `f`, `true`, `false` a
+    /// boolean; a decimal integer that fits i64 an i64; a float f64; any
+    /// other text stays untyped, a string without a bound. Every other value
+    /// is returned as it is.
+    pub fn inferred(&self) -> Value {
+        let Value::Untyped(text) = self else {
+            return self.clone();
+        };
+        match text.as_str() {
+            "" | "null" => Value::Null,
+            "t" | "true" => Value::Bool(true),
+            "f" | "false" => Value::Bool(false),
+            _ => TypeHint::I64
+                .parse_value(text)
+                .or_else(|_| TypeHint::F64.parse_value(text))
+                .unwrap_or_else(|_| self.clone()),
+        }
+    }
 
     pub fn is_i8(&self) -> bool {
         matches!(self, Value::I8(_))
@@ -53,23 +82,23 @@ impl Value {
         matches!(self, Value::U32(_))
     }
 
+    /// A string, typed or untyped text
     pub fn is_string(&self) -> bool {
-        matches!(self, Value::Str(_))
+        matches!(self.inferred(), Value::Str(..) | Value::Untyped(_))
     }
 
     pub fn is_bool(&self) -> bool {
-        matches!(self, Value::Bool(_))
+        matches!(self.inferred(), Value::Bool(_))
     }
 
     pub fn is_object(&self) -> bool {
         matches!(self, Value::Object(_))
     }
 
+    /// A mixed, object or typed array
     pub fn is_array(&self) -> bool {
-        matches!(self, Value::Array(_))
+        matches!(self, Value::Array(_) | Value::TypedArray(..))
     }
-
-    // Value accessors
 
     pub fn as_u32(&self) -> Option<u32> {
         if let Value::U32(n) = self {
@@ -87,35 +116,34 @@ impl Value {
         }
     }
 
+    /// The text of a string; an untyped value gives its text as written
     pub fn as_str(&self) -> Option<&str> {
-        if let Value::Str(s) = self {
-            Some(s)
-        } else {
-            None
+        match self {
+            Value::Str(s, _) | Value::Untyped(s) => Some(s),
+            _ => None,
         }
     }
 
     pub fn as_bool(&self) -> Option<bool> {
-        if let Value::Bool(b) = self {
-            Some(*b)
+        match self.inferred() {
+            Value::Bool(b) => Some(b),
+            _ => None,
+        }
+    }
+
+    pub fn as_object(&self) -> Option<&Fields> {
+        if let Value::Object(fields) = self {
+            Some(fields)
         } else {
             None
         }
     }
 
-    pub fn as_object(&self) -> Option<&HashMap<String, Value>> {
-        if let Value::Object(obj) = self {
-            Some(obj)
-        } else {
-            None
-        }
-    }
-
+    /// The items of a mixed, object or typed array
     pub fn as_array(&self) -> Option<&Vec<Value>> {
-        if let Value::Array(arr) = self {
-            Some(arr)
-        } else {
-            None
+        match self {
+            Value::Array(items) | Value::TypedArray(_, items) => Some(items),
+            _ => None,
         }
     }
 }
@@ -126,7 +154,7 @@ impl std::ops::Index<&str> for Value {
 
     fn index(&self, key: &str) -> &Self::Output {
         match self {
-            Value::Object(map) => map.get(key).unwrap_or(&Value::Null),
+            Value::Object(fields) => fields.get(key).unwrap_or(&Value::Null),
             _ => &Value::Null,
         }
     }

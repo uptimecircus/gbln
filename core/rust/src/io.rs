@@ -51,9 +51,9 @@ use xz2::write::XzEncoder;
 pub fn write_io(value: &Value, path: &Path, config: &GblnConfig) -> Result<(), Error> {
     // 1. Serialise based on mini_mode
     let content = if config.mini_mode {
-        crate::to_string(value)
+        crate::to_string(value)?
     } else {
-        crate::to_string_pretty(value)
+        crate::to_string_pretty(value)?
     };
 
     // 2. Optionally compress
@@ -105,15 +105,14 @@ pub fn read_io(path: &Path) -> Result<Value, Error> {
     let bytes = fs::read(path).map_err(|e| Error::io(e.to_string()))?;
 
     // 2. Decompress if needed
-    let text = if is_xz_compressed(&bytes) {
-        let decompressed = decompress_xz(&bytes)?;
-        String::from_utf8(decompressed).map_err(|e| Error::io(e.to_string()))?
+    let bytes = if is_xz_compressed(&bytes) {
+        decompress_xz(&bytes)?
     } else {
-        String::from_utf8(bytes).map_err(|e| Error::io(e.to_string()))?
+        bytes
     };
 
-    // 3. Parse
-    crate::parse(&text)
+    // 3. Parse, refusing bytes that are not UTF-8 where they stand
+    crate::parser::parse_bytes(&bytes)
 }
 
 /// Compress data using XZ compression

@@ -1,227 +1,168 @@
 // Copyright (c) 2025 Vivian Burkhard Voss
 // SPDX-License-Identifier: Apache-2.0
 
-use gbln::{parse, to_string, to_string_pretty, Value};
-use std::collections::HashMap;
+//! The writer: declared hints, bounds, untyped text and key order are
+//! written as held; what would not read back as itself is refused.
 
-#[test]
-fn t_serialize_single_value_i32() {
-    let value = Value::I32(42);
-    let result = to_string(&value);
-    assert_eq!(result, "<i32>(42)");
+use gbln::{parse, to_string, to_string_pretty, ErrorKind, Fields, TypeHint, Value};
+
+fn write(v: &Value) -> String {
+    to_string(v).expect("should write")
+}
+
+/// Parse, write, and expect exactly the given MINI GBLN
+fn mini(input: &str) -> String {
+    write(&parse(input).expect("should parse"))
 }
 
 #[test]
-fn t_serialize_single_value_string() {
-    let value = Value::Str("Hello".to_string());
-    let result = to_string(&value);
-    assert_eq!(result, "<s8>(Hello)");
+fn t_serialize_single_value_i32() {
+    assert_eq!(write(&Value::I32(42)), "<i32>(42)");
+}
+
+#[test]
+fn t_serialize_single_value_string_keeps_its_bound() {
+    assert_eq!(write(&Value::Str("Hello".to_string(), 64)), "<s64>(Hello)");
 }
 
 #[test]
 fn t_serialize_single_value_bool() {
-    let value = Value::Bool(true);
-    let result = to_string(&value);
-    assert_eq!(result, "<b>(t)");
+    assert_eq!(write(&Value::Bool(true)), "<b>(t)");
 }
 
 #[test]
 fn t_serialize_single_value_null() {
-    let value = Value::Null;
-    let result = to_string(&value);
-    assert_eq!(result, "<n>()");
+    assert_eq!(write(&Value::Null), "<n>()");
 }
 
 #[test]
-fn t_serialize_simple_object() {
-    let mut user = HashMap::new();
-    user.insert("name".to_string(), Value::Str("Alice".to_string()));
-    user.insert("age".to_string(), Value::I8(25));
-
-    let mut root = HashMap::new();
-    root.insert("user".to_string(), Value::Object(user));
-
-    let value = Value::Object(root);
-    let result = to_string(&value);
-
-    // Should contain both fields (order may vary due to HashMap)
-    assert!(result.contains("user{"));
-    assert!(result.contains("age<i8>(25)"));
-    assert!(result.contains("name<s8>(Alice)"));
+fn t_document_is_written_as_records_in_key_order() {
+    assert_eq!(
+        mini("zeta<i8>(1)\nalpha<s32>(Alice)"),
+        "zeta<i8>(1)alpha<s32>(Alice)"
+    );
 }
 
 #[test]
-fn t_serialize_nested_object() {
-    let mut profile = HashMap::new();
-    profile.insert("name".to_string(), Value::Str("Alice".to_string()));
-    profile.insert("age".to_string(), Value::I8(25));
-
-    let mut user = HashMap::new();
-    user.insert("profile".to_string(), Value::Object(profile));
-
-    let mut root = HashMap::new();
-    root.insert("user".to_string(), Value::Object(user));
-
-    let value = Value::Object(root);
-    let result = to_string(&value);
-
-    assert!(result.contains("user{"));
-    assert!(result.contains("profile{"));
-    assert!(result.contains("age<i8>(25)"));
+fn t_nested_objects_keep_their_order_and_hints() {
+    let input = "user{profile{name<s32>(Alice)age<i8>(25)}active<b>(t)}";
+    assert_eq!(mini(input), input);
 }
 
 #[test]
-fn t_serialize_typed_array() {
-    // Typed arrays at top level
-    let value = Value::Array(vec![
-        Value::Str("rust".to_string()),
-        Value::Str("python".to_string()),
-        Value::Str("golang".to_string()),
-    ]);
-
-    let result = to_string(&value);
-
-    // Top-level arrays can be typed: <s8>[...]
-    assert!(result.contains("<s8>[rust python golang]"));
+fn t_typed_array_keeps_its_hint_and_one_space_between_items() {
+    assert_eq!(
+        mini("tags<s16>[rust  python\n golang]"),
+        "tags<s16>[rust python golang]"
+    );
+    assert_eq!(mini("n<i32>[1 2 3]"), "n<i32>[1 2 3]");
+    assert_eq!(mini("f<b>[t f]  e<n>[n n]"), "f<b>[t f]e<n>[n n]");
 }
 
 #[test]
-fn t_serialize_typed_array_integers() {
-    // Typed arrays at top level
-    let value = Value::Array(vec![Value::I32(1), Value::I32(2), Value::I32(3)]);
-
-    let result = to_string(&value);
-
-    // Top-level arrays can be typed
-    assert!(result.contains("<i32>[1 2 3]"));
+fn t_array_of_objects() {
+    let input = "users[{id<u32>(1)name<s32>(Alice)}{id<u32>(2)name<s32>(Bob)}]";
+    assert_eq!(mini(input), input);
 }
 
 #[test]
-fn t_serialize_array_of_objects() {
-    let mut obj1 = HashMap::new();
-    obj1.insert("id".to_string(), Value::U32(1));
-    obj1.insert("name".to_string(), Value::Str("Alice".to_string()));
-
-    let mut obj2 = HashMap::new();
-    obj2.insert("id".to_string(), Value::U32(2));
-    obj2.insert("name".to_string(), Value::Str("Bob".to_string()));
-
-    let value = Value::Array(vec![Value::Object(obj1), Value::Object(obj2)]);
-    let result = to_string(&value);
-
-    assert!(result.starts_with('['));
-    assert!(result.ends_with(']'));
-    assert!(result.contains("id<u32>(1)"));
-    assert!(result.contains("name<s8>(Alice)")); // "Alice" = 5 chars → s8
-    assert!(result.contains("id<u32>(2)"));
-    assert!(result.contains("name<s4>(Bob)")); // "Bob" = 3 chars → s4
+fn t_mixed_array_with_every_kind_of_item() {
+    let input = "m[<i32>(1)<s8>(hello){a<i8>(1)}<i8>[1 2][<b>(t)]]";
+    assert_eq!(mini(input), input);
 }
 
 #[test]
-fn t_serialize_mixed_array() {
-    let value = Value::Array(vec![
-        Value::I32(1),
-        Value::Str("hello".to_string()),
-        Value::Bool(true),
-    ]);
-    let result = to_string(&value);
-
-    assert!(result.starts_with('['));
-    assert!(result.ends_with(']'));
-    assert!(result.contains("<i32>(1)"));
-    assert!(result.contains("<s8>(hello)"));
-    assert!(result.contains("<b>(t)"));
+fn t_untyped_values_stay_untyped() {
+    assert_eq!(
+        mini("name(Alice) age(007) price(19.990)"),
+        "name(Alice)age(007)price(19.990)"
+    );
+    assert_eq!(
+        mini("mixed[42 hello 3.14 true]"),
+        "mixed[42 hello 3.14 true]"
+    );
+    assert_eq!(mini("m[a <i8>(1) b]"), "m[a <i8>(1)b]");
 }
 
 #[test]
-fn t_serialize_string_type_inference() {
-    // s2: 0-2 chars
-    let v = Value::Str("Hi".to_string());
-    assert!(to_string(&v).contains("<s2>("));
-
-    // s8: 5-8 chars
-    let v = Value::Str("Hello".to_string());
-    assert!(to_string(&v).contains("<s8>("));
-
-    // s16: 9-16 chars
-    let v = Value::Str("Hello World!".to_string());
-    assert!(to_string(&v).contains("<s16>("));
-
-    // s32: 17-32 chars
-    let v = Value::Str("This is a longer string.".to_string());
-    assert!(to_string(&v).contains("<s32>("));
-
-    // s64: 33-64 chars
-    let v = Value::Str("This is an even longer string that exceeds 32 characters.".to_string());
-    assert!(to_string(&v).contains("<s64>("));
+fn t_text_is_escaped() {
+    assert_eq!(
+        mini("t<s32>(a\\(b\\)c\\\\d\\ne)"),
+        "t<s32>(a\\(b\\)c\\\\d\\ne)"
+    );
+    assert_eq!(mini("f<s32>(f(x))"), "f<s32>(f\\(x\\))");
+    assert_eq!(mini("u<s16>(http://x:|y)"), "u<s16>(http://x:|y)");
 }
 
 #[test]
-fn t_round_trip_simple_value() {
-    let original = "<i32>(42)";
-    let parsed = parse(original).unwrap();
-    let serialized = to_string(&parsed);
-    let reparsed = parse(&serialized).unwrap();
-
-    assert_eq!(parsed, reparsed);
+fn t_floats_take_the_shortest_text_and_the_special_spellings() {
+    assert_eq!(
+        mini("a<f64>(19.0) b<f64>(.5) c<f64>(1e300) d<f32>(nan) e<f64>(-inf)"),
+        "a<f64>(19.0)b<f64>(0.5)c<f64>(1e300)d<f32>(nan)e<f64>(-inf)"
+    );
 }
 
 #[test]
-fn t_round_trip_simple_object() {
-    let original = "user{name<s32>(Alice)age<i8>(25)}";
-    let parsed = parse(original).unwrap();
-    let serialized = to_string(&parsed);
-    let reparsed = parse(&serialized).unwrap();
-
-    assert_eq!(parsed, reparsed);
+fn t_round_trip_gives_the_same_value_and_the_same_bytes() {
+    let input = r#"
+        company{
+            name<s64>(Acme Corp)
+            employees[
+                {id<u32>(1) name<s32>(Alice) tags<s8>[dev rust]}
+                {id<u32>(2) name(Bob) notes[draft <n>()]}
+            ]
+            ratio<f32>(0.75)
+        }
+    "#;
+    let parsed = parse(input).unwrap();
+    let written = write(&parsed);
+    assert_eq!(parse(&written).unwrap(), parsed);
+    assert_eq!(write(&parse(&written).unwrap()), written);
+    let pretty = to_string_pretty(&parsed).unwrap();
+    assert_eq!(parse(&pretty).unwrap(), parsed);
 }
 
 #[test]
-fn t_round_trip_nested_object() {
-    let original = "user{profile{name<s32>(Alice)age<i8>(25)}}";
-    let parsed = parse(original).unwrap();
-    let serialized = to_string(&parsed);
-    let reparsed = parse(&serialized).unwrap();
-
-    assert_eq!(parsed, reparsed);
+fn t_pretty_writes_one_record_per_line_indented_by_two() {
+    let pretty = to_string_pretty(&parse("user{name<s32>(Alice)tags<s8>[a b]}").unwrap()).unwrap();
+    assert_eq!(pretty, "user{\n  name<s32>(Alice)\n  tags<s8>[a b]\n}");
 }
 
 #[test]
-fn t_round_trip_typed_array() {
-    // Note: tags<s16>[...] is parsed as Object with one field "tags"
-    // When serialized back, arrays in objects lose type hints
-    // So we test with a simpler object structure
-    let original = "user{name<s32>(Alice)age<i8>(25)}";
-    let parsed = parse(original).unwrap();
-    let serialized = to_string(&parsed);
-    let reparsed = parse(&serialized).unwrap();
-
-    assert_eq!(parsed, reparsed);
+fn t_refuses_a_string_over_its_bound() {
+    let e = to_string(&Value::Str("toolong".to_string(), 4)).unwrap_err();
+    assert_eq!((e.kind, e.line, e.column), (ErrorKind::StringTooLong, 0, 0));
+    assert_eq!(
+        to_string(&Value::Str(String::new(), 0)).unwrap_err().kind,
+        ErrorKind::StringTooLong
+    );
 }
 
 #[test]
-fn t_round_trip_complex_structure() {
-    let original = r#"company{name<s64>(Acme Corp)employees[{id<u32>(1)name<s32>(Alice)role<s16>(dev)}{id<u32>(2)name<s32>(Bob)role<s16>(pm)}]active<b>(t)}"#;
-    let parsed = parse(original).unwrap();
-    let serialized = to_string(&parsed);
-    let reparsed = parse(&serialized).unwrap();
-
-    assert_eq!(parsed, reparsed);
+fn t_refuses_typed_array_items_that_would_read_back_otherwise() {
+    let spaced = Value::TypedArray(TypeHint::Str(16), vec![Value::Str("a b".to_string(), 16)]);
+    let foreign = Value::TypedArray(TypeHint::I8, vec![Value::I16(1)]);
+    let empty = Value::TypedArray(TypeHint::Str(4), vec![Value::Str(String::new(), 4)]);
+    for v in [spaced, foreign, empty] {
+        assert_eq!(to_string(&v).unwrap_err().kind, ErrorKind::TypeMismatch);
+    }
 }
 
 #[test]
-fn t_pretty_format_has_newlines() {
-    let mut user = HashMap::new();
-    user.insert("name".to_string(), Value::Str("Alice".to_string()));
-    user.insert("age".to_string(), Value::I8(25));
+fn t_refuses_keys_that_are_no_identifiers_and_deep_nesting() {
+    let mut fields = Fields::new();
+    fields.insert("user-id".to_string(), Value::I8(1));
+    assert_eq!(
+        to_string(&Value::Object(fields)).unwrap_err().kind,
+        ErrorKind::InvalidSyntax
+    );
 
-    let mut root = HashMap::new();
-    root.insert("user".to_string(), Value::Object(user));
-
-    let value = Value::Object(root);
-    let result = to_string_pretty(&value);
-
-    // Pretty format should have newlines and indentation
-    assert!(result.contains('\n'));
-    assert!(result.contains("    ")); // Indentation
+    let mut deep = Value::Array(vec![]);
+    for _ in 0..128 {
+        deep = Value::Array(vec![deep]);
+    }
+    assert_eq!(
+        to_string(&deep).unwrap_err().kind,
+        ErrorKind::NestingTooDeep
+    );
 }

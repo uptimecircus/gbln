@@ -7,6 +7,7 @@
 
 pub mod config;
 pub mod error;
+pub mod fields;
 #[cfg(feature = "compression")]
 pub mod io;
 pub mod lexer;
@@ -17,10 +18,11 @@ pub mod value;
 
 pub use config::GblnConfig;
 pub use error::{Error, ErrorKind};
+pub use fields::Fields;
 #[cfg(feature = "compression")]
 pub use io::{read_io, write_io};
 pub use lexer::{Lexer, Token};
-pub use parser::parse;
+pub use parser::{parse, parse_bytes};
 pub use serializer::{to_string, to_string_pretty};
 pub use types::TypeHint;
 pub use value::Value;

@@ -113,7 +113,7 @@ impl TypeHint {
                         ),
                     ));
                 }
-                Ok(Value::Str(s.to_string()))
+                Ok(Value::Str(s.to_string(), *max_len))
             }
             TypeHint::Bool => match trim_whitespace(s).to_ascii_lowercase().as_str() {
                 "t" | "true" | "1" => Ok(Value::Bool(true)),

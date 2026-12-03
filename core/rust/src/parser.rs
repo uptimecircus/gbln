@@ -4,13 +4,15 @@
 //! GBLN Parser
 //!
 //! Recursive descent over the lexer's tokens. A document is a sequence of
-//! named records, one key scope; each object is a scope of its own.
+//! named records, one key scope; each object is a scope of its own. A single
+//! value without a name is read as a fragment, so that any Value written
+//! alone reads back.
 
 use crate::error::{Error, ErrorKind};
+use crate::fields::Fields;
 use crate::lexer::{Lexer, Token};
 use crate::types::TypeHint;
 use crate::value::Value;
-use std::collections::HashMap;
 
 /// Objects, arrays and typed arrays nested deeper than this are refused
 pub const MAX_NESTING: usize = 128;
@@ -19,7 +21,8 @@ pub const MAX_NESTING: usize = 128;
 pub struct Parser<'a> {
     lexer: Lexer<'a>,
     current_token: Token,
-    depth: usize,
+    /// One entry per open object or array: true for a mixed array
+    open: Vec<bool>,
 }
 
 impl<'a> Parser<'a> {
@@ -38,11 +41,12 @@ impl<'a> Parser<'a> {
         Ok(Parser {
             lexer,
             current_token,
-            depth: 0,
+            open: Vec::new(),
         })
     }
 
-    /// Parse the entire document: named records, or one value without a name
+    /// Parse the entire document: named records, or a fragment, one value
+    /// without a name
     pub fn parse(&mut self) -> Result<Value, Error> {
         let value = match self.current_token {
             Token::Key(_) | Token::Eof => Value::Object(self.parse_records()?),
@@ -59,8 +63,8 @@ impl<'a> Parser<'a> {
     }
 
     /// Parse named records until `}` or the end of input, as one key scope
-    fn parse_records(&mut self) -> Result<HashMap<String, Value>, Error> {
-        let mut fields = HashMap::new();
+    fn parse_records(&mut self) -> Result<Fields, Error> {
+        let mut fields = Fields::new();
 
         while !matches!(self.current_token, Token::RBrace | Token::Eof) {
             let (line, column) = (self.lexer.token_line(), self.lexer.token_column());
@@ -117,16 +121,16 @@ impl<'a> Parser<'a> {
     }
 
     /// Parse one item without a name: <type>(value), <type>[...], {...},
-    /// [...] or a bare word
+    /// [...] or, in a mixed array, a bare word
     fn parse_item(&mut self) -> Result<Value, Error> {
         match &self.current_token {
             Token::LAngle => self.parse_typed(),
             Token::LBrace => self.parse_object(),
             Token::LBracket => self.parse_array(),
-            Token::Key(word) => {
+            Token::Word(word) => {
                 let word = word.clone();
                 self.advance()?;
-                Ok(infer_value(&word))
+                Ok(Value::Untyped(word))
             }
             other => Err(self.error_at_token(
                 ErrorKind::UnexpectedToken,
@@ -148,9 +152,13 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// Parse type hint: <type>
+    /// Parse type hint: <type>. The name and `>` are always lexed as
+    /// tokens, also inside a mixed array.
     fn parse_type_hint(&mut self) -> Result<TypeHint, Error> {
-        self.expect(Token::LAngle)?;
+        if !matches!(self.current_token, Token::LAngle) {
+            return Err(self.error_at_token(ErrorKind::UnexpectedToken, "Expected '<'".to_string()));
+        }
+        self.advance_as_token()?;
         let (line, column) = (self.lexer.token_line(), self.lexer.token_column());
 
         let type_str = match &self.current_token {
@@ -160,7 +168,7 @@ impl<'a> Parser<'a> {
                     .error_at_token(ErrorKind::InvalidTypeHint, "Expected type hint".to_string()))
             }
         };
-        self.advance()?;
+        self.advance_as_token()?;
         self.expect(Token::RAngle)?;
 
         TypeHint::from_str(&type_str)
@@ -177,32 +185,32 @@ impl<'a> Parser<'a> {
             .map_err(|(kind, message)| Error::new(kind, line, column, message))
     }
 
-    /// Parse (value) without a hint, inferring its type
+    /// Parse (value) without a hint: kept as written, untyped
     fn parse_untyped_value(&mut self) -> Result<Value, Error> {
         let content = self.read_value_content()?;
-        Ok(infer_value(&content))
+        Ok(Value::Untyped(content))
     }
 
     /// Read raw content after the current `(` token up to its `)`
     fn read_value_content(&mut self) -> Result<String, Error> {
         let content = self.lexer.read_parenthesized_content()?;
-        self.current_token = self.lexer.next_token()?;
+        self.advance()?;
         Ok(content)
     }
 
     /// Parse object: {...}
     fn parse_object(&mut self) -> Result<Value, Error> {
-        self.enter_nesting()?;
+        self.open(false)?;
         self.expect(Token::LBrace)?;
         let fields = self.parse_records()?;
+        self.open.pop();
         self.expect(Token::RBrace)?;
-        self.depth -= 1;
         Ok(Value::Object(fields))
     }
 
     /// Parse mixed or object array: [...]
     fn parse_array(&mut self) -> Result<Value, Error> {
-        self.enter_nesting()?;
+        self.open(true)?;
         self.expect(Token::LBracket)?;
 
         let mut items = Vec::new();
@@ -210,15 +218,15 @@ impl<'a> Parser<'a> {
             items.push(self.parse_item()?);
         }
 
+        self.open.pop();
         self.expect(Token::RBracket)?;
-        self.depth -= 1;
         Ok(Value::Array(items))
     }
 
     /// Parse typed array: [item item ...], the lexer standing after `[`.
     /// Item errors stand at the item.
     fn parse_typed_array(&mut self, type_hint: &TypeHint) -> Result<Value, Error> {
-        self.enter_nesting()?;
+        self.open(false)?;
 
         let mut items = Vec::new();
         while let Some(item) = self.lexer.read_typed_array_item()? {
@@ -229,25 +237,34 @@ impl<'a> Parser<'a> {
             items.push(value);
         }
 
-        self.current_token = self.lexer.next_token()?;
-        self.depth -= 1;
-        Ok(Value::Array(items))
+        self.open.pop();
+        self.advance()?;
+        Ok(Value::TypedArray(type_hint.clone(), items))
     }
 
-    /// Count one more level of nesting, refusing more than MAX_NESTING
-    fn enter_nesting(&mut self) -> Result<(), Error> {
-        self.depth += 1;
-        if self.depth > MAX_NESTING {
+    /// Open one more level of nesting, refusing more than MAX_NESTING
+    fn open(&mut self, mixed_array: bool) -> Result<(), Error> {
+        if self.open.len() == MAX_NESTING {
             return Err(self.error_at_token(
                 ErrorKind::NestingTooDeep,
                 format!("Nesting too deep: more than {} levels", MAX_NESTING),
             ));
         }
+        self.open.push(mixed_array);
         Ok(())
     }
 
-    /// Advance to next token
+    /// Advance to the next token, never reading a bare word
+    fn advance_as_token(&mut self) -> Result<(), Error> {
+        self.lexer.set_in_mixed_array(false);
+        self.current_token = self.lexer.next_token()?;
+        Ok(())
+    }
+
+    /// Advance to the next token, lexed for the innermost open structure
     fn advance(&mut self) -> Result<(), Error> {
+        self.lexer
+            .set_in_mixed_array(self.open.last() == Some(&true));
         self.current_token = self.lexer.next_token()?;
         Ok(())
     }
@@ -280,30 +297,33 @@ impl<'a> Parser<'a> {
 }
 
 /// An identifier: a letter or `_`, then letters, digits or `_`
-fn is_identifier(s: &str) -> bool {
+pub(crate) fn is_identifier(s: &str) -> bool {
     let mut chars = s.chars();
     matches!(chars.next(), Some(c) if c.is_ascii_alphabetic() || c == '_')
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
-}
-
-/// Infer the type of content written without a hint: empty or `null` is
-/// null, `t`/`true`/`f`/`false` a boolean, an integer i64, a float f64,
-/// anything else a string without a bound.
-fn infer_value(content: &str) -> Value {
-    match content {
-        "" | "null" => Value::Null,
-        "t" | "true" => Value::Bool(true),
-        "f" | "false" => Value::Bool(false),
-        _ => content
-            .parse::<i64>()
-            .map(Value::I64)
-            .or_else(|_| content.parse::<f64>().map(Value::F64))
-            .unwrap_or_else(|_| Value::Str(content.to_string())),
-    }
 }
 
 /// Public parse function
 pub fn parse(input: &str) -> Result<Value, Error> {
     let mut parser = Parser::new(input)?;
     parser.parse()
+}
+
+/// Parse bytes: anything that is not UTF-8 is an Invalid encoding error at
+/// the line and column where it stands
+pub fn parse_bytes(input: &[u8]) -> Result<Value, Error> {
+    match std::str::from_utf8(input) {
+        Ok(text) => parse(text),
+        Err(e) => {
+            let valid = std::str::from_utf8(&input[..e.valid_up_to()]).unwrap_or_default();
+            let mut lexer = Lexer::new(valid);
+            while lexer.next_char().is_some() {}
+            Err(Error::new(
+                ErrorKind::InvalidEncoding,
+                lexer.current_line(),
+                lexer.current_column(),
+                "Bytes that are not valid UTF-8".to_string(),
+            ))
+        }
+    }
 }
