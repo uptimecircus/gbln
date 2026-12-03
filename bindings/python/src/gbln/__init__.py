@@ -6,7 +6,7 @@ GBLN - Goblin Bounded Lean Notation for Python
 
 Type-safe, memory-efficient, LLM-native data format.
 
-Current Status (v0.10.1 BETA):
+Current Status (v0.10.2 BETA):
 - ✅ Parse GBLN strings to Python (all types)
 - ✅ Serialise values to GBLN (compact and pretty)
 - ✅ I/O format support (.io.gbln.xz with XZ compression)
@@ -40,7 +40,7 @@ from .io import read_io, write_io
 from .parse import parse, parse_file
 from .serialise import to_string, to_string_pretty
 
-__version__ = "0.10.1"
+__version__ = "0.10.2"
 
 __all__ = [
     # Parser
