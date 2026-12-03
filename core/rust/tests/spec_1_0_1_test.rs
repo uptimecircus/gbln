@@ -275,7 +275,7 @@ fn t_untyped_values_are_kept_and_inferred_in_the_fixed_order() {
     for (content, expected) in cases {
         let value = field(&format!("x({})", content), "x");
         assert_eq!(value, Value::Untyped(content.into()));
-        let inferred = value.inferred();
+        let inferred = value.inferred().into_owned();
         match (&inferred, &expected) {
             (Value::F64(a), Value::F64(b)) if a.is_nan() => assert!(b.is_nan()),
             _ => assert_eq!(inferred, expected, "{}", content),

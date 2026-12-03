@@ -10,6 +10,7 @@
 
 use crate::fields::Fields;
 use crate::types::TypeHint;
+use std::borrow::Cow;
 
 /// A GBLN value
 #[derive(Debug, Clone, PartialEq)]
@@ -58,19 +59,19 @@ impl Value {
     /// specification: empty or `null` is null; `t`, `f`, `true`, `false` a
     /// boolean; a decimal integer that fits i64 an i64; a float f64; any
     /// other text stays untyped, a string without a bound. Every other value
-    /// is returned as it is.
-    pub fn inferred(&self) -> Value {
+    /// is lent as it is.
+    pub fn inferred(&self) -> Cow<'_, Value> {
         let Value::Untyped(text) = self else {
-            return self.clone();
+            return Cow::Borrowed(self);
         };
         match text.as_str() {
-            "" | "null" => Value::Null,
-            "t" | "true" => Value::Bool(true),
-            "f" | "false" => Value::Bool(false),
+            "" | "null" => Cow::Owned(Value::Null),
+            "t" | "true" => Cow::Owned(Value::Bool(true)),
+            "f" | "false" => Cow::Owned(Value::Bool(false)),
             _ => TypeHint::I64
                 .parse_value(text)
                 .or_else(|_| TypeHint::F64.parse_value(text))
-                .unwrap_or_else(|_| self.clone()),
+                .map_or(Cow::Borrowed(self), Cow::Owned),
         }
     }
 
@@ -84,11 +85,11 @@ impl Value {
 
     /// A string, typed or untyped text
     pub fn is_string(&self) -> bool {
-        matches!(self.inferred(), Value::Str(..) | Value::Untyped(_))
+        matches!(*self.inferred(), Value::Str(..) | Value::Untyped(_))
     }
 
     pub fn is_bool(&self) -> bool {
-        matches!(self.inferred(), Value::Bool(_))
+        matches!(*self.inferred(), Value::Bool(_))
     }
 
     pub fn is_object(&self) -> bool {
@@ -125,7 +126,7 @@ impl Value {
     }
 
     pub fn as_bool(&self) -> Option<bool> {
-        match self.inferred() {
+        match *self.inferred() {
             Value::Bool(b) => Some(b),
             _ => None,
         }

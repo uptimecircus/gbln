@@ -17,7 +17,7 @@ fn test_single_untyped_string() {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 1);
             assert_eq!(
-                obj.get("name").map(Value::inferred),
+                obj.get("name").map(|v| v.inferred().into_owned()),
                 Some(Value::Untyped("Alice".to_string()))
             );
         }
@@ -33,7 +33,10 @@ fn test_single_untyped_integer() {
     match result {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 1);
-            assert_eq!(obj.get("age").map(Value::inferred), Some(Value::I64(25)));
+            assert_eq!(
+                obj.get("age").map(|v| v.inferred().into_owned()),
+                Some(Value::I64(25))
+            );
         }
         _ => panic!("Expected Object, got {:?}", result),
     }
@@ -48,7 +51,7 @@ fn test_single_untyped_negative_integer() {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 1);
             assert_eq!(
-                obj.get("temperature").map(Value::inferred),
+                obj.get("temperature").map(|v| v.inferred().into_owned()),
                 Some(Value::I64(-15))
             );
         }
@@ -65,7 +68,7 @@ fn test_single_untyped_float() {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 1);
             assert_eq!(
-                obj.get("price").map(Value::inferred),
+                obj.get("price").map(|v| v.inferred().into_owned()),
                 Some(Value::F64(19.99))
             );
         }
@@ -82,7 +85,7 @@ fn test_single_untyped_boolean_true() {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 1);
             assert_eq!(
-                obj.get("active").map(Value::inferred),
+                obj.get("active").map(|v| v.inferred().into_owned()),
                 Some(Value::Bool(true))
             );
         }
@@ -99,7 +102,7 @@ fn test_single_untyped_boolean_false_short() {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 1);
             assert_eq!(
-                obj.get("disabled").map(Value::inferred),
+                obj.get("disabled").map(|v| v.inferred().into_owned()),
                 Some(Value::Bool(false))
             );
         }
@@ -115,7 +118,10 @@ fn test_single_untyped_null_empty() {
     match result {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 1);
-            assert_eq!(obj.get("optional").map(Value::inferred), Some(Value::Null));
+            assert_eq!(
+                obj.get("optional").map(|v| v.inferred().into_owned()),
+                Some(Value::Null)
+            );
         }
         _ => panic!("Expected Object, got {:?}", result),
     }
@@ -129,7 +135,10 @@ fn test_single_untyped_null_explicit() {
     match result {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 1);
-            assert_eq!(obj.get("optional").map(Value::inferred), Some(Value::Null));
+            assert_eq!(
+                obj.get("optional").map(|v| v.inferred().into_owned()),
+                Some(Value::Null)
+            );
         }
         _ => panic!("Expected Object, got {:?}", result),
     }
@@ -150,16 +159,19 @@ fn test_object_with_multiple_untyped_fields() {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 4);
             assert_eq!(
-                obj.get("name").map(Value::inferred),
+                obj.get("name").map(|v| v.inferred().into_owned()),
                 Some(Value::Untyped("Alice".to_string()))
             );
-            assert_eq!(obj.get("age").map(Value::inferred), Some(Value::I64(25)));
             assert_eq!(
-                obj.get("active").map(Value::inferred),
+                obj.get("age").map(|v| v.inferred().into_owned()),
+                Some(Value::I64(25))
+            );
+            assert_eq!(
+                obj.get("active").map(|v| v.inferred().into_owned()),
                 Some(Value::Bool(true))
             );
             assert_eq!(
-                obj.get("score").map(Value::inferred),
+                obj.get("score").map(|v| v.inferred().into_owned()),
                 Some(Value::F64(98.5))
             );
         }
@@ -181,14 +193,20 @@ fn test_object_mixed_typed_and_untyped() {
     match result {
         Value::Object(obj) => {
             assert_eq!(obj.len(), 4);
-            assert_eq!(obj.get("id").map(Value::inferred), Some(Value::U32(12345)));
             assert_eq!(
-                obj.get("name").map(Value::inferred),
+                obj.get("id").map(|v| v.inferred().into_owned()),
+                Some(Value::U32(12345))
+            );
+            assert_eq!(
+                obj.get("name").map(|v| v.inferred().into_owned()),
                 Some(Value::Untyped("Alice".to_string()))
             );
-            assert_eq!(obj.get("age").map(Value::inferred), Some(Value::I8(25)));
             assert_eq!(
-                obj.get("active").map(Value::inferred),
+                obj.get("age").map(|v| v.inferred().into_owned()),
+                Some(Value::I8(25))
+            );
+            assert_eq!(
+                obj.get("active").map(|v| v.inferred().into_owned()),
                 Some(Value::Bool(true))
             );
         }
@@ -207,11 +225,11 @@ fn test_array_untyped_integers() {
             match obj.get("numbers") {
                 Some(Value::Array(arr)) => {
                     assert_eq!(arr.len(), 5);
-                    assert_eq!(arr[0].inferred(), Value::I64(1));
-                    assert_eq!(arr[1].inferred(), Value::I64(2));
-                    assert_eq!(arr[2].inferred(), Value::I64(3));
-                    assert_eq!(arr[3].inferred(), Value::I64(4));
-                    assert_eq!(arr[4].inferred(), Value::I64(5));
+                    assert_eq!(arr[0].inferred().into_owned(), Value::I64(1));
+                    assert_eq!(arr[1].inferred().into_owned(), Value::I64(2));
+                    assert_eq!(arr[2].inferred().into_owned(), Value::I64(3));
+                    assert_eq!(arr[3].inferred().into_owned(), Value::I64(4));
+                    assert_eq!(arr[4].inferred().into_owned(), Value::I64(5));
                 }
                 _ => panic!("Expected Array"),
             }
@@ -231,9 +249,18 @@ fn test_array_untyped_strings() {
             match obj.get("tags") {
                 Some(Value::Array(arr)) => {
                     assert_eq!(arr.len(), 3);
-                    assert_eq!(arr[0].inferred(), Value::Untyped("rust".to_string()));
-                    assert_eq!(arr[1].inferred(), Value::Untyped("python".to_string()));
-                    assert_eq!(arr[2].inferred(), Value::Untyped("golang".to_string()));
+                    assert_eq!(
+                        arr[0].inferred().into_owned(),
+                        Value::Untyped("rust".to_string())
+                    );
+                    assert_eq!(
+                        arr[1].inferred().into_owned(),
+                        Value::Untyped("python".to_string())
+                    );
+                    assert_eq!(
+                        arr[2].inferred().into_owned(),
+                        Value::Untyped("golang".to_string())
+                    );
                 }
                 _ => panic!("Expected Array"),
             }
@@ -253,10 +280,13 @@ fn test_array_untyped_mixed_types() {
             match obj.get("mixed") {
                 Some(Value::Array(arr)) => {
                     assert_eq!(arr.len(), 4);
-                    assert_eq!(arr[0].inferred(), Value::I64(42));
-                    assert_eq!(arr[1].inferred(), Value::Untyped("hello".to_string()));
-                    assert_eq!(arr[2].inferred(), Value::F64(3.14));
-                    assert_eq!(arr[3].inferred(), Value::Bool(true));
+                    assert_eq!(arr[0].inferred().into_owned(), Value::I64(42));
+                    assert_eq!(
+                        arr[1].inferred().into_owned(),
+                        Value::Untyped("hello".to_string())
+                    );
+                    assert_eq!(arr[2].inferred().into_owned(), Value::F64(3.14));
+                    assert_eq!(arr[3].inferred().into_owned(), Value::Bool(true));
                 }
                 _ => panic!("Expected Array"),
             }
@@ -284,19 +314,24 @@ fn test_nested_object_untyped() {
         Value::Object(obj) => match obj.get("user") {
             Some(Value::Object(user)) => {
                 assert_eq!(
-                    user.get("name").map(Value::inferred),
+                    user.get("name").map(|v| v.inferred().into_owned()),
                     Some(Value::Untyped("Alice".to_string()))
                 );
-                assert_eq!(user.get("age").map(Value::inferred), Some(Value::I64(25)));
+                assert_eq!(
+                    user.get("age").map(|v| v.inferred().into_owned()),
+                    Some(Value::I64(25))
+                );
 
                 match user.get("settings") {
                     Some(Value::Object(settings)) => {
                         assert_eq!(
-                            settings.get("theme").map(Value::inferred),
+                            settings.get("theme").map(|v| v.inferred().into_owned()),
                             Some(Value::Untyped("dark".to_string()))
                         );
                         assert_eq!(
-                            settings.get("notifications").map(Value::inferred),
+                            settings
+                                .get("notifications")
+                                .map(|v| v.inferred().into_owned()),
                             Some(Value::Bool(true))
                         );
                     }
@@ -323,15 +358,15 @@ fn test_type_inference_with_special_strings() {
     match result {
         Value::Object(obj) => {
             assert_eq!(
-                obj.get("not_bool").map(Value::inferred),
+                obj.get("not_bool").map(|v| v.inferred().into_owned()),
                 Some(Value::Untyped("truthy".to_string()))
             );
             assert_eq!(
-                obj.get("not_null").map(Value::inferred),
+                obj.get("not_null").map(|v| v.inferred().into_owned()),
                 Some(Value::Untyped("nullable".to_string()))
             );
             assert_eq!(
-                obj.get("not_number").map(Value::inferred),
+                obj.get("not_number").map(|v| v.inferred().into_owned()),
                 Some(Value::Untyped("123abc".to_string()))
             );
         }
