@@ -81,9 +81,8 @@ class TestParseErrors:
             parse("<i32>(not_a_number)")
 
     def test_parse_empty_string(self):
-        """Empty string raises ParseError."""
-        with pytest.raises(ParseError):
-            parse("")
+        """An empty string is an empty document (specification 1.0.1)."""
+        assert parse("") == {}
 
     def test_parse_unterminated(self):
         """Unterminated value raises ParseError."""

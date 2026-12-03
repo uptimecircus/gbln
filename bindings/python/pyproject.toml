@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gbln"
-version = "0.9.0"
+version = "0.10.0"
 description = "Python bindings for GBLN (Goblin Bounded Lean Notation)"
 readme = "README.md"
 license = {text = "MIT"}
