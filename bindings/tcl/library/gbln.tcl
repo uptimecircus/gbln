@@ -8,7 +8,7 @@
 #	Provides convenience wrappers and utilities for GBLN operations.
 
 package require gbln
-package provide gbln 0.9.0
+package provide gbln 0.10.0
 
 namespace eval ::gbln {
     namespace export parse parse_file to_string to_string_pretty \
